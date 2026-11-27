@@ -949,7 +949,7 @@ def script_report(runs, steps, args):
     stalls = [t for t in turns if t["stall"]]
     delays = [r["delay6"] for r in runs if r.get("delay6") is not None]
     L = [f"## Script mode · {stamp()} IST · {BASE}", "",
-         f"- Part C steps {min(steps)} to {max(steps)}, {N} full run(s), one voice per run ({', '.join(r['voice'] for r in runs)}). Wall time per run: {', '.join(str(round(r['secs'])) + ' s' for r in runs)}.",
+         f"- Stage script steps {min(steps)} to {max(steps)}, {N} full run(s), one voice per run ({', '.join(r['voice'] for r in runs)}). Wall time per run: {', '.join(str(round(r['secs'])) + ' s' for r in runs)}.",
          f"- Median time to Nani's first sentence (`firstSayMs`, {len(turns)} voice turns incl. retries): {med(firsts)} ms (n={len(firsts)}); last self-test: 2300 ms.",
          f"- Turns that would start the wait music (no first sentence after {MUSIC_AFTER_MS / 1000:g} s, stalls included): {len(late)}/{len(turns)} ({round(100 * len(late) / max(1, len(turns)))}%).",
          f"- Kimi stalls (attempts that stalled and were repeated once): {len(stalls)}. Reminder delay after Routine's reply: {delays or 'none measured'} s.", "",
