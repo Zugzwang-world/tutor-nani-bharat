@@ -2,28 +2,26 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 28 Nov 2026, kickoff done, the kit loads here
+Updated: 28 Nov 2026, about 01:30 IST, during the Step 0 run
 
 ## Stage
 
-Kickoff done. The repo holds the kit's skeleton, the thinking-partner files filled from the carry-in, and the deck and video modules. No app code yet: the Step 0 run brings the working app in.
+Step 0 in progress: the working app is in this repo and live on its own Vercel project. The no-keys mode and Docker are being built in a lane; the docs lane is merged.
 
 ## What exists
 
-- **Repo:** https://github.com/Zugzwang-world/tutor-nani-bharat, public, MIT license, folder `~/code/tutor-nani-bharat`. No preview URL yet.
-- **Tempo:** marathon. Lanes commit on their branches; the Coordinator merges to main.
-- **Modules:** deck-template (smoke PASS) and video (smoke PASS), both on 28 Nov 2026. Neither needs a key, so `.env.example` lists none yet.
-- **No cloud projects** at kickoff: the Step 0 run creates the Vercel project and reuses the existing database (DECISIONS 5).
-- **Thinking-partner files:** BRIEF (concept, event and rules, judging lens, hard constraints, Decided 1 to 3), CHECKLIST (25 organiser requirements; the public repo is done), problem.md (the pain, the carried-in stack and known issues; prior art empty for office hours), OPEN (8 questions from the carry-in), DECISIONS (12 kickoff decisions), RESEARCH (the carry-in, verbatim). DEMO.md and PLAN.md are empty skeletons.
-- **The kit loads here:** the folder is trusted (the founder approved it, 28 Nov 2026), and `claude plugin list` from this folder shows `kit@skills-dir` enabled at project scope.
-- **Agents:** the kit's roster through `.claude/skills/kit`, plus `.claude/agents/expert.md` for the low-latency voice tutoring loop (Wispr Flow in, Nani's streamed voice and wall cues out).
-- **Private:** the Step 0 brief is in `private/` and the carry-in in `inbox/`, both gitignored.
+- **Live:** https://tutor-nani-bharat.vercel.app: `/stage` (the demo), `/` (parents' chat), `/toy`, `/home-base`, `/presenter`, `/pitch.html`, all public. Vercel project `tutor-nani-bharat` (team hrizzup, root `apps/web`, bom1, Node 26), deployed by the Git integration from `main`.
+- **Measured on 28 Nov (Step 0's own numbers):** the stage script 15 of 15 on both self-test runs; median time to Nani's first sentence 1.97 s over 22 voice turns; 1 of 22 turns fell back to Kimi (the first after the reset). The first pass was 14 of 15 (step 13, the call to Mumma); one persona line fixed it. Source: docs/SELFTEST.md.
+- **Preflight, 28 Nov:** Supabase, ElevenLabs (about 98,000 characters left), Anthropic and Kimi all pass.
+- **After a reset the stage shows "Ready"** (2.3 s after the second tap), with no page errors.
+- **Database:** the existing project through env vars (shared with an earlier deployment); a read-only check found everything in place, so no SQL ran. The schema of record is the one baseline migration.
+- **Seed dates** move with each reset, so the seed always ends yesterday.
+- **Docs:** CLAUDE.md (app sections added), HANDOFF.md, docs/CONTRACTS.md, docs/spec/ (guidance, nani, seed), docs/LOOKUPS.md (checked 28 Nov), docs/pitch/PITCH.md, DEMO (the 15 steps with the new URLs), OPEN (rows 9 to 18 added), DECISIONS (14 to 28), RESEARCH (digest appended).
 
 ## Next
 
-1. The Step 0 run: brings the app in from its brief in `private/` and rewrites NOW, OPEN, DECISIONS, DEMO and RESEARCH.
-2. The Project steps in `project/FOUNDER_STEPS.md`: create the Project, paste the instructions, add the GitHub sync for docs/ and CLAUDE.md, tap Sync now (step 5 there, the trust step, is done).
-3. Then "office hours" (`/kit:office-hours`): prior art, the unverified model ids, and OPEN rows 1 to 7 on the Wispr Flow hearing layer.
+1. Merge the no-keys and Docker lane, then the fresh-clone Docker check.
+2. README, the done checks and the morning report.
 
 ## Blockers
 
@@ -31,4 +29,4 @@ None.
 
 ## Founder asks
 
-- The state for the submission form (OPEN 8).
+None so far.

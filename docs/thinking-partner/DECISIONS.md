@@ -31,3 +31,4 @@
 | 25 | 28 Nov 2026 | The self-test reads `apps/web/.env.local`, defaults to the new production URL and writes `docs/SELFTEST.md`. | Step 0 brief. |
 | 26 | 28 Nov 2026 | Kimi k2.6 stays the backup brain for Round 2: the scout found it closed to new accounts with deprecation expected late December 2026, and our key still works (preflight, 28 Nov). | OPEN 6. |
 | 27 | 28 Nov 2026 | The judges' guided tour stays unbuilt: no engine existed to carry (its branches held only the contracts, and no tour deployment exists). | Step 0 brief; OPEN 16. |
+| 28 | 28 Nov 2026 | Nani's persona gained one line: after the child's yes to a call, the call marker goes in that same reply and the roar happens on the call. On Claude the stage script's step 13 failed 2 of 2 without it (Nani asked for a fresh roar first) and passed 2 of 2 with it. | One-attempt fix; docs/SELFTEST.md. |
