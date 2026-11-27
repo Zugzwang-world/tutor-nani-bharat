@@ -39,7 +39,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 
 ### 3 · The core
 - **The core: Nani's loop.** Hear, think, speak: in grandma's voice, in the language of home, with English as the goal.
-- Numbers row: **≈ 0 s** reaction sound · **1.97 s** first sentence (median, 28 Nov) · **≈ 1 s** first word, tagged **Target**.
+- Numbers row: **≈ 0 s** reaction sound · **2.46 s** first sentence (median, 28 Nov) · **≈ 1 s** first word, tagged **Target**.
 - Visual: three stations around Nani (Hear: speech to text; Think: the brain + five files; Speak: grandma's voice), a dot circling, small sound waves at Speak.
 
 ### 4 · Parents guide by chatting
@@ -66,7 +66,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 ## Facts to use
 
 - **Live:** https://tutor-nani-bharat.vercel.app (`/` parents' chat · `/toy` Nani · `/home-base` the wall · `/stage` the one-screen demo).
-- **Measurements** (the self-test on production, 28 Nov 2026, the source being `docs/SELFTEST.md`): the reaction sound plays about 0 s after the send tap; Nani's first sentence, median 1.97 s over 22 voice turns; the stage script 15 of 15 on both runs. Refresh the page's numbers from the latest self-test before claiming newer ones.
+- **Measurements** (the self-test on production, 28 Nov 2026, the source being `docs/SELFTEST.md`): the reaction sound plays about 0 s after the send tap; Nani's first sentence, median 2.46 s over 22 voice turns (the latest run; an earlier run the same night gave 1.97 s); the stage script 15 of 15 on both runs. Refresh the page's numbers from the latest self-test before claiming newer ones.
 - **Target:** first word about 1 s. Always labelled as a target.
 - **Stack:** voice `scribe_v3`, `eleven_v4_turbo`, `eleven_v4`; functions in Vercel `bom1` (Mumbai); Supabase in Mumbai (ap-south-1). Brain: `claude-haiku-5-5` live, thinking off, effort low, with `kimi-k2.6` as the backup on each call; `brain.provider` in `content/demo.config.json` is `kimi` and `BRAIN_PROVIDER=claude` overrides it.
 - **The five agents and their files:** Nani, `persona.md` · Routine, `heartbeat.md` · House rules, `parent.md` · Lessons, `planner.md` · Memory, `brain.md`.

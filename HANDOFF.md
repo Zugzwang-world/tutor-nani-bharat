@@ -1,15 +1,15 @@
 # Handoff
 
-Updated: 28 Nov 2026, after the Step 0 run (the working app brought into this repo).
+Updated: 28 Nov 2026, about 02:15 IST, after the Step 0 run (the working app brought into this repo).
 
 A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then docs/thinking-partner/NOW.md.
 
 ## State
 
 - The working app is on `main` and live: https://tutor-nani-bharat.vercel.app (`/stage` is the demo; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
-- On 28 Nov the stage script passed 15 of 15 on both self-test runs; the median time to Nani's first sentence was 1.97 s over 22 voice turns; 1 turn fell back to Kimi (the first after the reset). Results: docs/SELFTEST.md.
+- On 28 Nov the stage script passed 15 of 15 on both runs of the latest self-test, on the live code; the median time to Nani's first sentence was 2.46 s over 22 voice turns, with 0 turns on Kimi (an earlier run: 1.97 s, 1 fallback). Results: docs/SELFTEST.md.
 - `/preflight` passed on 28 Nov: Supabase, ElevenLabs (about 98,000 characters left of 171,111), Anthropic (claude-haiku-5-5) and Kimi (about 11.5 in balance).
-- No-keys mode and Docker: see NOW.md for whether the lane is merged and its check passed.
+- No keys and Docker: merged and checked on a fresh clone. `docker compose up --build` with no `.env` serves http://localhost:3000; every page renders from the seed in memory and keyed features say "key not set". The no-keys code: `apps/web/lib/keys.ts` (which keys are set), `apps/web/lib/local/` (in-memory store, query, bus, routes), `apps/web/app/api/local/[...path]/route.ts`, `apps/web/components/key-note/`. Docker: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, README.docker.md. Use `/Applications/Docker.app/Contents/Resources/bin/docker` (the `/usr/local/bin/docker` link is stale).
 - Round 2 work (the Wispr Flow hearing layer) has not started; it begins after office hours.
 
 ## Running
@@ -23,7 +23,7 @@ A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then 
 
 ## Branches
 
-See `git branch -r`. Lanes push `lane/*` branches; the Coordinator merges them into `main` and deletes them.
+None open: both Step 0 lanes are merged and deleted. Lanes push `lane/*` branches; the Coordinator merges them into `main` and deletes them.
 
 ## Next actions, in order
 

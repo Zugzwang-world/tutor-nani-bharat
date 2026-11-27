@@ -131,8 +131,10 @@ On **28 November 2026**, on the production URL, through the self-test (`scripts/
 | Check | Result |
 |---|---|
 | Stage script, steps 1 to 15 | **15 of 15**, on both runs |
-| Median time to Nani's first sentence | **1.97 s** (22 voice turns) |
-| Turns that fell back to Kimi | **1 of 22** (the first turn after the reset) |
+| Median time to Nani's first sentence | **2.46 s** (22 voice turns) |
+| Turns that fell back to Kimi | **0 of 22** |
+
+These are the latest run, on the code that is live. The run before it, an hour earlier, gave 1.97 s with 1 of 22 turns on Kimi (the first turn after a reset).
 
 ## Honest notes
 

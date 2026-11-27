@@ -90,3 +90,46 @@ Failures:
 | 13 | ✓ | ✓ |
 | 14 | ✓ | ✓ |
 | 15 | ✓ | ✓ |
+
+## Script mode · 2026-11-28 02:00 IST · https://tutor-nani-bharat.vercel.app
+
+- Stage script steps 1 to 15, 2 full run(s), one voice per run (adult female (Muskaan), adult male (Amit Bhawani)). Wall time per run: 85 s, 81 s.
+- Median time to Nani's first sentence (`firstSayMs`, 22 voice turns incl. retries): 2456 ms (n=22); last self-test: 2300 ms.
+- Turns that would start the wait music (no first sentence after 2.5 s, stalls included): 7/22 (32%).
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: [1.1, 1.06] s.
+
+| Step | What | Passed | Need 2/2 |
+|---|---|---|---|
+| 1 | Hello Nani! → greeting with Aarav and the letter M | 2/2 | ok |
+| 2 | raat ko Papa aayenge → a question about the sky or night | 2/2 | ok |
+| 3 | Chand! → Moon card and the MOON spelling board | 2/2 | ok |
+| 4 | M! → tile M right or a cheer | 2/2 | ok |
+| 5 | Lion kaise roar karta hai? + a roar → lion, then a cheer | 2/2 | ok |
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 2/2 | ok |
+| 7 | Pee liya abhi! → Routine note within 10 s | 2/2 | ok |
+| 8 | +2 h → exactly one more reminder | 2/2 | ok |
+| 9 | Mumma bubble: count both → House rules only, parent.md | 2/2 | ok |
+| 10 | ginti karein → count both cue, ek and one, House rules note | 2/2 | ok |
+| 11 | Papa bubble: mangoes → Lessons and Memory, two files | 2/2 | ok |
+| 12 | ab kya khelenge? → mango, surprise kept | 2/2 | ok |
+| 13 | Mumma ko roar sunana hai! + Haan! → call cue and the call flow | 2/2 | ok |
+| 14 | Papa bubble: talk about → Memory, 3 questions, 📈 card | 2/2 | ok |
+| 15 | progress report: today, week, month | 2/2 | ok |
+
+| Step | Run 1 | Run 2 |
+|---|---|---|
+| 1 | ✓ | ✓ |
+| 2 | ✓ | ✓ |
+| 3 | ✓ | ✓ |
+| 4 | ✓ | ✓ |
+| 5 | ✓ | ✓ |
+| 6 | ✓ | ✓ |
+| 7 | ✓ | ✓ |
+| 8 | ✓ | ✓ |
+| 9 | ✓ | ✓ |
+| 10 | ✓ | ✓ |
+| 11 | ✓ | ✓ |
+| 12 | ✓ | ✓ |
+| 13 | ✓ | ✓ |
+| 14 | ✓ | ✓ |
+| 15 | ✓ | ✓ |
