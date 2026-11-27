@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor Nani Bharat · Tech pitch</title>
+<meta name="description" content="Nani, an AI grandma who teaches English through Hindi, by voice: the concept and the software.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6efe3; --surface:#fffaf2; --ink:#1f1b16; --muted:#655c50; --line:#e0d4c1;
+  --accent:#b0560e; --signal:#1d6b73;
+  --accent-tint:color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --signal-tint:color-mix(in srgb, var(--signal) 12%, var(--surface));
+  --plush:color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --tummy:color-mix(in srgb, var(--accent) 7%, var(--surface));
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f141a; --surface:#151c24; --ink:#e5e9ed; --muted:#9ba7b3; --line:#2b3540;
+    --accent:#f0a259; --signal:#5cc2c9; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f141a; --surface:#151c24; --ink:#e5e9ed; --muted:#9ba7b3; --line:#2b3540;
+  --accent:#f0a259; --signal:#5cc2c9; color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-snap-type:y proximity}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--font-body);overflow-x:hidden}
+a{color:var(--signal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;letter-spacing:-.015em}
+p{margin:0}
+
+/* ---------- deck frame ---------- */
+.s{min-height:100vh;min-height:100svh;display:grid;align-content:center;scroll-snap-align:start;
+  padding:clamp(56px,9vh,96px) clamp(44px,6vw,104px) clamp(56px,9vh,96px) clamp(16px,6vw,96px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4.5vw,72px);align-items:center}
+.wrap.stack{grid-template-columns:minmax(0,1fr)}
+.eyebrow{font:500 12.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+.eyebrow b{color:var(--accent);font-weight:600;margin-right:8px}
+h1{font-weight:700;font-size:clamp(54px,9vw,128px);line-height:.92}
+h2{font-weight:700;font-size:clamp(34px,4.6vw,62px);line-height:1.02}
+.body{font-size:clamp(17px,1.45vw,21px);line-height:1.5;color:var(--muted);max-width:46ch;margin-top:20px}
+.body.wide{max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{font:500 13px/1 var(--font-mono);padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.chip.a{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-tint)}
+.chip.t{border-color:color-mix(in srgb,var(--signal) 45%,var(--line));background:var(--signal-tint)}
+.tag{display:inline-block;font:600 10.5px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:4px;border:1px solid currentColor;vertical-align:2px;white-space:nowrap}
+.note{font:400 13px/1.45 var(--font-mono);color:var(--muted);margin-top:12px}
+figure{margin:0;min-width:0}
+svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* rail + corner */
+.rail{position:fixed;right:clamp(8px,1.6vw,26px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.rail button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.35;transition:opacity .3s, transform .3s}
+.rail button:hover{opacity:.7}
+.rail button[aria-current="true"]{opacity:1;background:var(--accent);transform:scale(1.5)}
+.corner{position:fixed;left:clamp(12px,2vw,28px);bottom:clamp(10px,2vh,22px);font:500 12.5px/1 var(--font-mono);color:var(--muted);z-index:5;letter-spacing:.06em;background:color-mix(in srgb,var(--paper) 80%,transparent);padding:6px 8px;border-radius:6px}
+.corner b{color:var(--accent);font-weight:600}
+
+/* ---------- SVG vocabulary ---------- */
+.pS{fill:var(--plush);stroke:var(--accent);stroke-width:2.5}
+.pT{fill:var(--tummy);stroke:var(--accent);stroke-width:2}
+.pC{fill:var(--accent);opacity:.28}
+.pE{fill:var(--ink)}
+.pG{fill:none;stroke:var(--ink);stroke-width:2}
+.pM{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.box-a{fill:var(--accent-tint);stroke:var(--accent);stroke-width:2.5}
+.box-t{fill:var(--signal-tint);stroke:var(--signal);stroke-width:2.5}
+.box-n{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+.part{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.partf{fill:var(--ink)}
+.chipf{fill:var(--signal-tint);stroke:var(--ink);stroke-width:1.5}
+.ln{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.ln.d{stroke-dasharray:5 7}
+.ln.a{stroke:var(--accent)}
+.ln.t{stroke:var(--signal)}
+.dot-a{fill:var(--accent)}
+.dot-t{fill:var(--signal)}
+.ring{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:.35;transform-box:fill-box;transform-origin:center}
+.ring.t{stroke:var(--signal)}
+.tx{fill:var(--ink);font:600 17px var(--font-body)}
+.tx.sm{font-size:15px;font-weight:500}
+.tx.lg{font:700 20px var(--font-display)}
+.tx.a{fill:var(--accent)} .tx.t{fill:var(--signal)}
+.mo{fill:var(--muted);font:500 14px var(--font-mono)}
+.mo.t{fill:var(--signal)} .mo.a{fill:var(--accent)} .mo.k{fill:var(--ink)}
+.emo{font-size:40px}
+.glowR{fill:var(--accent);opacity:.22}
+.ghost{fill:none;stroke:var(--signal);stroke-width:2;stroke-dasharray:4 5}
+.ghostT{fill:var(--signal);font:500 13px var(--font-mono)}
+.pouch{fill:var(--accent-tint);stroke:var(--accent);stroke-width:2;stroke-dasharray:7 5}
+.wave{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;transform-box:fill-box;transform-origin:left center}
+.pk{opacity:0}
+.fill-paper{fill:var(--paper)}
+.fill-surf{fill:var(--surface);stroke:var(--line);stroke-width:2}
+
+/* ---------- 1 · title ---------- */
+.title-wrap{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.sub{font-size:clamp(18px,1.7vw,24px);line-height:1.45;color:var(--ink);max-width:34ch;margin-top:24px}
+
+/* ---------- 3 · numbers ---------- */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px;max-width:620px}
+.num{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px}
+.num b{display:block;font:700 clamp(28px,3vw,40px)/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.num span{display:block;font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.35}
+.num.target{border:2px dashed var(--accent);background:transparent}
+.num.target b{color:var(--accent)}
+.num .tag{color:var(--accent);margin-top:8px}
+
+/* ---------- 4 · chat ---------- */
+.chatdemo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.phone{background:var(--surface);border:2.5px solid var(--ink);border-radius:34px;padding:12px;box-shadow:0 18px 40px -24px rgba(0,0,0,.35);min-height:440px;display:flex;flex-direction:column}
+.ph-head{border-bottom:1px solid var(--line);padding:6px 8px 10px;margin-bottom:10px}
+.ph-head b{display:block;font:700 16px/1.2 var(--font-display)}
+.ph-sub{position:relative;display:block;font:500 12.5px/1.4 var(--font-mono);color:var(--muted);height:18px}
+.ph-sub span{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .3s}
+.ph-sub .typing{color:var(--signal);opacity:0}
+.ph-body{display:flex;flex-direction:column;gap:10px;padding:0 4px}
+.msg{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.4}
+.msg small{display:block;font:600 11px/1.3 var(--font-mono);letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.msg.me{align-self:flex-end;background:var(--accent-tint);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-bottom-right-radius:5px}
+.msg.ag{align-self:flex-start;background:var(--signal-tint);border:1px solid color-mix(in srgb,var(--signal) 35%,var(--line));border-bottom-left-radius:5px}
+.side{display:grid;gap:18px;min-width:0}
+.file{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fh{font:600 13px/1 var(--font-mono);padding:11px 14px;border-bottom:1px solid var(--line);color:var(--signal);display:flex;justify-content:space-between;gap:8px}
+.fh span{color:var(--muted);font-weight:500}
+.fl{font:400 13.5px/1.5 var(--font-mono);padding:5px 14px;color:var(--muted);overflow-wrap:anywhere}
+.fl.new{color:var(--ink);background:var(--accent-tint);border-left:3px solid var(--accent);position:relative}
+.toysay{display:flex;align-items:center;gap:12px}
+.toysay svg{width:74px;flex:none}
+.bub{position:relative;font:600 17px/1.3 var(--font-body);background:var(--accent-tint);border:1.5px solid var(--accent);padding:10px 14px;border-radius:16px 16px 16px 4px}
+.agents{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.agent{display:flex;gap:8px;align-items:center;font:500 13.5px/1 var(--font-body);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px 7px 9px;white-space:nowrap}
+.agent code{font:500 12px/1 var(--font-mono);color:var(--signal)}
+
+
+/* ---------- 6 · stack ---------- */
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--signal);border-radius:12px;padding:14px 18px}
+.layer.toy{border-left-color:var(--accent)}
+.layer b{font:600 12.5px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.layer.toy b{color:var(--accent)}
+.layer span{font-size:15.5px;line-height:1.4}
+.layer code{font:500 13px var(--font-mono);background:var(--signal-tint);padding:1px 5px;border-radius:4px}
+.swap{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swap i{font-style:normal;color:var(--accent);display:inline-block}
+
+
+/* ---------- 7 · safe ---------- */
+.safe{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;max-width:48ch}
+.safe li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;font-size:clamp(16px,1.3vw,19px);line-height:1.45;color:var(--muted)}
+.safe li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--signal);margin-top:7px}
+
+/* ---------- 8 · close ---------- */
+.close{text-align:center;justify-items:center}
+.close .wrap{justify-items:center}
+.close h2{font-size:clamp(38px,5.6vw,80px);max-width:16ch}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px;max-width:880px;width:100%}
+.lk{display:block;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);text-align:left;transition:transform .25s}
+.lk:hover{transform:translateY(-3px)}
+.lk b{display:block;font:700 18px/1.2 var(--font-display)}
+.lk span{display:block;font:500 12.5px/1.4 var(--font-mono);color:var(--signal);margin-top:6px;overflow-wrap:anywhere}
+.beta{margin-top:28px;font:600 12px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+}
+@media (max-width:900px){
+  .wrap,.title-wrap{grid-template-columns:minmax(0,1fr)}
+  .chatdemo{grid-template-columns:minmax(0,1fr)}
+  .phone{min-height:0;max-width:340px;width:100%;margin:0 auto}
+  .links{grid-template-columns:minmax(0,1fr)}
+  .s{align-content:start}
+}
+@media (max-width:520px){
+  .s{padding-left:16px;padding-right:34px}
+  .nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .num{padding:11px 9px 10px}
+  .num span{font-size:12px}
+  .layer{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 14px}
+  .corner{left:auto;right:4px;bottom:10px;padding:4px 5px;font-size:11.5px}
+  .corner .of{display:none}
+}
+
+/* ---------- motion: hidden starts live only here ---------- */
+@keyframes ring{from{transform:scale(.55);opacity:.85}to{transform:scale(1.9);opacity:0}}
+@keyframes travel{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx,0px),var(--dy,0px));opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wavey{0%{opacity:0;transform:scale(.7)}40%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes glow{0%,100%{opacity:.12}50%{opacity:.4}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+@media screen and (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .js .rvx{opacity:0;transform:translateX(-28px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .in .rv,.js .in .rvx{opacity:1;transform:none}
+  .d1{transition-delay:.12s!important}.d2{transition-delay:.24s!important}.d3{transition-delay:.36s!important}
+  .d4{transition-delay:.48s!important}.d5{transition-delay:.6s!important}.d6{transition-delay:.72s!important}
+  .d7{transition-delay:.84s!important}.d8{transition-delay:.96s!important}.d9{transition-delay:1.08s!important}
+  .d10{transition-delay:1.2s!important}.d11{transition-delay:1.32s!important}.d12{transition-delay:1.44s!important}
+
+  /* stepper: [data-i] gets .on (i <= step) and .now (i == step) */
+  .js [data-i]{transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+  .js [data-i]:not(.on){opacity:0}
+  .js .sq [data-i]:not(.on){opacity:0;transform:translateY(6px)}
+  .js .ar{transform-box:fill-box;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .ar.l{transform-origin:left center}.js .ar.r{transform-origin:right center}
+  .js .sq [data-i]:not(.on) .ar{transform:scaleX(0)}
+  .js .pk.now{animation:travel 1.15s ease-in-out both}
+  .js .pk.now.late{animation-delay:.45s}
+  .js .ring.now{animation:ring 1.2s ease-out both}
+  .js .glowR{opacity:0;transition:opacity .4s}
+  .js .glowR.on{opacity:.3}
+  .js .fl.new:not(.on){transform:translateX(-12px)}
+  .js .msg:not(.on){transform:translateY(10px) scale(.97)}
+  .js .ph-sub .typing.now{opacity:1}
+  .js .ph-sub .typing:not(.now){opacity:0}
+  .js .ph-sub .typing.now ~ .norm{opacity:0}
+  .js .toysay.now .plushmini{animation:beat .6s ease-in-out 2}
+  .js .mango.on{animation:beat .7s ease-in-out 1;transform-box:fill-box;transform-origin:center}
+
+  /* always-on gentle loops, only while the section is in view */
+  .in .ring.loop{animation:ring 2.7s ease-out infinite}
+  .in .ring.loop.b{animation-delay:.9s}.in .ring.loop.c{animation-delay:1.8s}
+  .in .trav{animation:travel 2.6s ease-in-out infinite}
+  .in .trav.b{animation-delay:.85s}.in .trav.c{animation-delay:1.7s}
+  .in .bob{animation:bob 3.6s ease-in-out infinite}
+  .in .orbit{animation:spin 6s linear infinite;transform-box:view-box;transform-origin:240px 215px}
+  .in .wave.loop{animation:wavey 1.8s ease-out infinite}
+  .in .wave.loop.b{animation-delay:.3s}.in .wave.loop.c{animation-delay:.6s}
+  .in .station{animation:beat 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .in .station.b{animation-delay:2s}.in .station.c{animation-delay:4s}
+  .in .swap i{animation:nudge 1.6s ease-in-out infinite}
+}
+
+/* ---------- print: one landscape page per section, final states ---------- */
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  html{scroll-snap-type:none}
+  .rail,.corner{display:none}
+  .s{min-height:0;height:auto;break-after:page;page-break-after:always;break-inside:avoid;border:0;padding:8mm 10mm}
+  .pk{display:none}
+  body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="plush" viewBox="0 0 200 240">
+      <ellipse class="pS" cx="72" cy="225" rx="23" ry="12"/>
+      <ellipse class="pS" cx="128" cy="225" rx="23" ry="12"/>
+      <ellipse class="pS" cx="100" cy="174" rx="64" ry="55"/>
+      <ellipse class="pT" cx="100" cy="184" rx="34" ry="30"/>
+      <ellipse class="pS" cx="41" cy="168" rx="15" ry="25" transform="rotate(28 41 168)"/>
+      <ellipse class="pS" cx="159" cy="168" rx="15" ry="25" transform="rotate(-28 159 168)"/>
+      <circle class="pS" cx="100" cy="28" r="15"/>
+      <circle class="pS" cx="55" cy="46" r="22"/><circle class="pT" cx="55" cy="46" r="11"/>
+      <circle class="pS" cx="145" cy="46" r="22"/><circle class="pT" cx="145" cy="46" r="11"/>
+      <circle class="pS" cx="100" cy="90" r="58"/>
+      <circle class="pC" cx="70" cy="106" r="9"/><circle class="pC" cx="130" cy="106" r="9"/>
+      <circle class="pE" cx="80" cy="86" r="4.5"/><circle class="pE" cx="120" cy="86" r="4.5"/>
+      <circle class="pG" cx="80" cy="86" r="12.5"/><circle class="pG" cx="120" cy="86" r="12.5"/><path class="pG" d="M92.5 86h15"/>
+      <ellipse class="pE" cx="100" cy="102" rx="6" ry="4.5"/>
+      <path class="pM" d="M91 112q9 8 18 0"/>
+    </symbol>
+    <symbol id="phone" viewBox="0 0 120 200">
+      <rect class="part" x="4" y="4" width="112" height="192" rx="18"/>
+      <rect class="fill-paper" x="13" y="22" width="94" height="158" rx="8"/>
+      <rect class="box-t" style="stroke-width:1.5" x="20" y="34" width="62" height="20" rx="10"/>
+      <rect class="box-a" style="stroke-width:1.5" x="40" y="64" width="60" height="20" rx="10"/>
+      <rect class="box-t" style="stroke-width:1.5" x="20" y="94" width="70" height="20" rx="10"/>
+      <rect class="box-a" style="stroke-width:1.5" x="52" y="124" width="48" height="20" rx="10"/>
+      <rect class="partf" x="48" y="10" width="24" height="5" rx="2.5"/>
+    </symbol>
+    <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dot-a"/></marker>
+    <marker id="mT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dot-t"/></marker>
+    <marker id="mN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+</svg>
+
+<nav class="rail" aria-label="Sections"></nav>
+<div class="corner" aria-live="polite"><b id="cn">01</b><span class="of"> / <span id="ct">8</span></span></div>
+
+<main>
+
+<!-- 1 · Title -->
+<section class="s s1" id="s1" data-title="Title">
+  <div class="wrap title-wrap">
+    <div>
+      <p class="eyebrow rv">Tech overview · beta</p>
+      <h1 class="rv d1">Tutor Nani Bharat</h1>
+      <p class="sub rv d2">Nani, an AI grandma who teaches children aged 5 to 8 English through Hindi, by voice and play. Parents guide her by chatting with her agents.</p>
+      <p class="note rv d3">In the vision, Nani lives in a soft toy and the projector or TV wall is part of the toy. This build runs in the browser.</p>
+      <div class="chips rv d4"><span class="chip a">Browser</span><span class="chip t">ElevenLabs</span><span class="chip t">Supabase</span><span class="chip t">Vercel</span></div>
+    </div>
+    <figure class="rv d2" aria-label="Nani with sound rings pulsing, linked to the wall and the parents' chat">
+      <svg viewBox="0 0 600 440" role="img" aria-label="Nani, wall and parents' chat linked together">
+        <line class="ln d" x1="430" y1="92" x2="545" y2="252"/>
+        <line class="ln d" x1="410" y1="360" x2="430" y2="92"/>
+        <line class="ln d" x1="410" y1="360" x2="545" y2="252"/>
+        <circle class="dot-a trav" cx="430" cy="92" r="6" style="--dx:115px;--dy:160px"/>
+        <circle class="dot-t trav b" cx="410" cy="360" r="6" style="--dx:20px;--dy:-268px"/>
+        <circle class="dot-t trav c" cx="410" cy="360" r="6" style="--dx:135px;--dy:-108px"/>
+        <g class="bob"><use href="#plush" x="20" y="74" width="236" height="283"/></g>
+        <circle class="ring loop" cx="138" cy="291" r="44"/>
+        <circle class="ring loop b" cx="138" cy="291" r="44"/>
+        <circle class="ring loop c" cx="138" cy="291" r="44"/>
+        <circle class="box-a" cx="430" cy="92" r="38"/>
+        <use href="#plush" x="408" y="62" width="44" height="54"/>
+        <text class="tx" x="430" y="152" text-anchor="middle">Nani</text>
+        <circle class="box-n" cx="545" cy="252" r="38"/>
+        <text class="emo" x="545" y="266" text-anchor="middle" style="font-size:32px">🥭</text>
+        <text class="tx" x="545" y="312" text-anchor="middle">Wall</text>
+        <circle class="box-t" cx="410" cy="360" r="38"/>
+        <use href="#phone" x="394" y="334" width="32" height="52"/>
+        <text class="tx" x="410" y="420" text-anchor="middle">Parents' chat</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- 2 · How it fits together -->
+<section class="s s2" id="s2" data-title="How it fits together" data-steps="4">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>02</b>How it fits together</p>
+      <h2 class="rv d1">Three pieces, one loop</h2>
+      <p class="body rv d2">Nani hears the child in the browser and answers in her own voice. The cloud thinks, guided by five agent files. The wall shows what Nani talks about. Parents shape it all from one group chat.</p>
+    </div>
+    <figure class="rv d2">
+      <svg viewBox="0 0 600 430" role="img" aria-label="System map: Nani and cloud exchange voice; the cloud cues the wall; the parents' chat updates the five files">
+        <!-- links -->
+        <line class="ln a" x1="132" y1="196" x2="198" y2="196" marker-end="url(#mA)"/>
+        <line class="ln t" x1="198" y1="240" x2="132" y2="240" marker-end="url(#mT)"/>
+        <line class="ln t" x1="402" y1="104" x2="468" y2="104" marker-end="url(#mT)"/>
+        <line class="ln t" x1="484" y1="300" x2="402" y2="300" marker-end="url(#mT)" marker-start="url(#mT)"/>
+        <!-- Nani -->
+        <rect class="box-a" x="10" y="140" width="122" height="150" rx="18"/>
+        <use href="#plush" x="31" y="150" width="80" height="96"/>
+        <text class="tx a" x="71" y="276" text-anchor="middle">Nani</text>
+        <circle class="ring pk" data-i="2" cx="71" cy="215" r="60"/>
+        <!-- cloud -->
+        <rect class="box-t" x="200" y="34" width="200" height="370" rx="22"/>
+        <text class="tx lg t" x="300" y="68" text-anchor="middle">Cloud</text>
+        <rect class="fill-surf" x="210" y="84" width="56" height="34" rx="17"/>
+        <rect class="fill-surf" x="272" y="84" width="56" height="34" rx="17"/>
+        <rect class="fill-surf" x="334" y="84" width="56" height="34" rx="17"/>
+        <text class="tx sm" x="238" y="106" text-anchor="middle">Hear</text>
+        <text class="tx sm" x="300" y="106" text-anchor="middle">Think</text>
+        <text class="tx sm" x="362" y="106" text-anchor="middle">Speak</text>
+        <text class="mo t" x="300" y="152" text-anchor="middle">five files</text>
+        <rect class="fill-surf" x="215" y="164" width="170" height="32" rx="8"/>
+        <rect class="fill-surf" x="215" y="202" width="170" height="32" rx="8"/>
+        <rect class="glowR" data-i="4" x="215" y="202" width="170" height="32" rx="8"/>
+        <rect class="fill-surf" x="215" y="240" width="170" height="32" rx="8"/>
+        <rect class="fill-surf" x="215" y="278" width="170" height="32" rx="8"/>
+        <rect class="fill-surf" x="215" y="316" width="170" height="32" rx="8"/>
+        <text class="mo k" x="230" y="185">persona.md</text>
+        <text class="mo k" x="230" y="223">heartbeat.md</text>
+        <text class="mo k" x="230" y="261">parent.md</text>
+        <text class="mo k" x="230" y="299">planner.md</text>
+        <text class="mo k" x="230" y="337">brain.md</text>
+        <text class="mo" x="300" y="384" text-anchor="middle">one agent per file</text>
+        <!-- wall -->
+        <rect class="box-n" x="470" y="40" width="120" height="118" rx="14"/>
+        <text class="emo mango" data-i="2" x="530" y="116" text-anchor="middle">🥭</text>
+        <text class="tx" x="530" y="182" text-anchor="middle">Wall</text>
+        <!-- parents' chat -->
+        <use href="#phone" x="486" y="226" width="88" height="146"/>
+        <text class="tx" x="530" y="398" text-anchor="middle">Parents' chat</text>
+        <!-- packets -->
+        <circle class="dot-a pk" data-i="1" cx="132" cy="196" r="7" style="--dx:66px;--dy:0px"/>
+        <circle class="dot-t pk" data-i="2" cx="198" cy="240" r="7" style="--dx:-66px;--dy:0px"/>
+        <circle class="dot-t pk" data-i="2" cx="402" cy="104" r="7" style="--dx:66px;--dy:0px"/>
+        <rect class="box-a pk" data-i="3" x="470" y="290" width="26" height="18" rx="9" style="--dx:-80px;--dy:-80px"/>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 · The core -->
+<section class="s s3" id="s3" data-title="The core">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>03</b>The core</p>
+      <h2 class="rv d1">The core: Nani's loop</h2>
+      <p class="body rv d2">Hear, think, speak: in grandma's voice, in the language of home, with English as the goal.</p>
+      <div class="nums rv d3">
+        <div class="num"><b>≈ 0 s</b><span>Reaction sound</span></div>
+        <div class="num"><b>2.3 s</b><span>First sentence (median, beta)</span></div>
+        <div class="num target"><b>≈ 1 s</b><span>First word</span><span class="tag">Target</span></div>
+      </div>
+    </div>
+    <figure class="rv d2">
+      <svg viewBox="0 0 480 430" role="img" aria-label="Loop of three stations around Nani: Hear, Think, Speak">
+        <circle class="ln d" cx="240" cy="215" r="140"/>
+        <g class="orbit"><circle class="dot-a" cx="240" cy="75" r="9"/></g>
+        <use href="#plush" x="190" y="158" width="100" height="120"/>
+        <text class="tx lg a" x="240" y="304" text-anchor="middle">Nani</text>
+        <g class="station"><circle class="box-t" cx="240" cy="75" r="44"/></g>
+        <text class="tx" x="240" y="81" text-anchor="middle">Hear</text>
+        <text class="mo" x="240" y="141" text-anchor="middle">speech to text</text>
+        <g class="station b"><circle class="box-t" cx="361" cy="285" r="44"/></g>
+        <text class="tx" x="361" y="291" text-anchor="middle">Think</text>
+        <text class="mo" x="361" y="352" text-anchor="middle">the brain</text>
+        <text class="mo" x="361" y="370" text-anchor="middle">+ five files</text>
+        <g class="station c"><circle class="box-a" cx="119" cy="285" r="44"/></g>
+        <text class="tx" x="119" y="291" text-anchor="middle">Speak</text>
+        <text class="mo" x="119" y="352" text-anchor="middle">grandma's voice</text>
+        <path class="wave loop" d="M64 268q-9 17 0 34"/>
+        <path class="wave loop b" d="M52 260q-13 25 0 50"/>
+        <path class="wave loop c" d="M40 252q-17 33 0 66"/>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- 4 · Parents guide by chatting -->
+<section class="s s4" id="s4" data-title="Parents guide by chatting" data-steps="6">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>04</b>Parents guide by chatting</p>
+      <h2 class="rv d1">Parents guide it like a group chat</h2>
+      <p class="body rv d2">Each of Nani's five files has its own agent. A parent says it once; the right agent updates its file; Nani follows on her next turn and reports back.</p>
+      <div class="agents rv d3">
+        <span class="agent">👵 Nani <code>persona.md</code></span>
+        <span class="agent">⏰ Routine <code>heartbeat.md</code></span>
+        <span class="agent">🏠 House rules <code>parent.md</code></span>
+        <span class="agent">📚 Lessons <code>planner.md</code></span>
+        <span class="agent">📔 Memory <code>brain.md</code></span>
+      </div>
+    </div>
+    <div class="chatdemo rv d2">
+      <div class="phone" aria-label="Parents' group chat">
+        <div class="ph-head"><b>Nani's family</b><span class="ph-sub"><span class="typing" data-i="2">⏰ Routine is typing…</span><span class="norm">5 agents · parents</span></span></div>
+        <div class="ph-body">
+          <div class="msg me" data-i="1"><small>Parent</small>Remind him to drink water every 2 hours</div>
+          <div class="msg ag" data-i="3"><small>⏰ Routine</small>Done! Every 2 hours from 10 to 6 💧</div>
+          <div class="msg ag" data-i="6"><small>⏰ Routine</small>He said "Pee liya abhi!" 💧</div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="file">
+          <div class="fh">heartbeat.md <span>⏰ Routine</span></div>
+          <div class="fl">on wake · say · Namaste beta!</div>
+          <div class="fl">at bedtime · story · one short story</div>
+          <div class="fl new" data-i="4">every 2 hours · say · Paani pi lo! Paani piya?</div>
+        </div>
+        <div class="toysay" data-i="5">
+          <svg class="plushmini" viewBox="0 0 200 240" aria-hidden="true"><use href="#plush"/></svg>
+          <span class="bub">Paani piya?</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Browser and cloud -->
+<section class="s s5" id="s5" data-title="Browser and cloud" data-steps="6">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>05</b>Browser and cloud</p>
+      <h2 class="rv d1">One small contract between browser and cloud</h2>
+      <p class="body rv d2">The browser sends what the child said; Nani's sentences stream back one by one, each with its wall cue. No AI keys in the browser.</p>
+      <p class="note rv d3">POST /api/turn → NDJSON stream: heard · say · fallback · done. Channels toy:aarav and wall:aarav.</p>
+    </div>
+    <figure class="sq rv d2">
+      <svg viewBox="0 0 560 470" role="img" aria-label="Sequence: the browser sends audio; cloud returns heard, say 0 with audio and cue (wall shows a mango), say 1, done with timings; toy:aarav events arrive in the browser">
+        <rect class="box-n" style="stroke-dasharray:5 6" x="4" y="14" width="92" height="34" rx="17"/>
+        <text class="mo t" x="50" y="36" text-anchor="middle">toy:aarav</text>
+        <rect class="box-a" x="122" y="14" width="96" height="34" rx="10"/><text class="tx a" x="170" y="37" text-anchor="middle">Browser</text>
+        <rect class="box-t" x="312" y="14" width="96" height="34" rx="10"/><text class="tx t" x="360" y="37" text-anchor="middle">Cloud</text>
+        <rect class="box-n" x="452" y="14" width="96" height="34" rx="10"/><text class="tx" x="500" y="37" text-anchor="middle">Wall</text>
+        <path class="ln d" d="M50 52V455M170 52V455M360 52V455M500 52V455"/>
+        <g data-i="1"><line class="ln a ar l" x1="172" y1="100" x2="356" y2="100" marker-end="url(#mA)"/><text class="mo a" x="265" y="91" text-anchor="middle">audio</text></g>
+        <g data-i="2"><line class="ln t ar r" x1="358" y1="150" x2="174" y2="150" marker-end="url(#mT)"/><text class="mo t" x="265" y="141" text-anchor="middle">heard</text></g>
+        <g data-i="3"><line class="ln t ar r" x1="358" y1="200" x2="174" y2="200" marker-end="url(#mT)"/><text class="mo t" x="265" y="191" text-anchor="middle">say 0 · audio + cue</text>
+          <line class="ln t ar l" x1="362" y1="200" x2="496" y2="200" marker-end="url(#mT)"/><text class="mo t" x="430" y="191" text-anchor="middle">cue</text>
+          <rect class="box-n" x="472" y="212" width="56" height="50" rx="10"/><text class="emo mango" x="500" y="250" text-anchor="middle" style="font-size:30px">🥭</text></g>
+        <g data-i="4"><line class="ln t ar r" x1="358" y1="290" x2="174" y2="290" marker-end="url(#mT)"/><text class="mo t" x="265" y="281" text-anchor="middle">say 1</text></g>
+        <g data-i="5"><line class="ln t ar r" x1="358" y1="340" x2="174" y2="340" marker-end="url(#mT)"/><text class="mo t" x="265" y="331" text-anchor="middle">done · timings</text></g>
+        <g data-i="6">
+          <line class="ln t ar l" x1="52" y1="388" x2="166" y2="388" marker-end="url(#mT)"/><text class="mo k" x="108" y="380" text-anchor="middle">reminder</text>
+          <line class="ln t ar l" x1="52" y1="418" x2="166" y2="418" marker-end="url(#mT)"/><text class="mo k" x="108" y="410" text-anchor="middle">call</text>
+          <line class="ln t ar l" x1="52" y1="448" x2="166" y2="448" marker-end="url(#mT)"/><text class="mo k" x="108" y="440" text-anchor="middle">clock</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- 6 · Software stack -->
+<section class="s s6" id="s6" data-title="Software stack">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>06</b>Software stack</p>
+      <h2 class="rv d1">Built on proven services</h2>
+      <p class="body rv d2">Each layer is swappable by config. The brain moves from Kimi to Claude Haiku with one value.</p>
+    </div>
+    <ol class="layers">
+      <li class="layer toy rvx d1"><b>Child</b><span>A browser page: <code>/toy</code> for Nani, <code>/home-base</code> for the wall</span></li>
+      <li class="layer rvx d2"><b>Edge</b><span>Next.js on Vercel, functions in Mumbai <code>bom1</code></span></li>
+      <li class="layer rvx d3"><b>Voice</b><span>ElevenLabs Scribe v3 (hearing) · Eleven v4 Turbo (live voice) · Eleven v4 (pre-made lines) · sound effects · music</span></li>
+      <li class="layer rvx d4"><b>Brain</b><span class="swap"><code>kimi-k2.6</code> now <i>→</i> <code>claude-haiku-5-5</code></span></li>
+      <li class="layer rvx d5"><b>Memory</b><span>Supabase (Postgres, Realtime, Storage), Mumbai</span></li>
+      <li class="layer rvx d6"><b>Screens</b><span>Parents' group chat · the wall · Nani's page</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 7 · Safe and never stuck -->
+<section class="s s7" id="s7" data-title="Safe and never stuck">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv"><b>07</b>Safe and never stuck</p>
+      <h2 class="rv d1">Safe, and never stuck</h2>
+      <ul class="safe">
+        <li class="rv d2">Keys stay in the cloud; the browser holds none.</li>
+        <li class="rv d3">If the brain or the voice stalls, Nani plays a pre-made line instead of going quiet.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Close -->
+<section class="s s8 close" id="s8" data-title="Close">
+  <div class="wrap stack">
+    <figure class="rv" style="width:min(220px,50vw)">
+      <svg viewBox="0 0 240 260" aria-hidden="true">
+        <circle class="ring loop" cx="120" cy="190" r="40"/><circle class="ring loop b" cx="120" cy="190" r="40"/><circle class="ring loop c" cx="120" cy="190" r="40"/>
+        <g class="bob"><use href="#plush" x="20" y="10" width="200" height="240"/></g>
+      </svg>
+    </figure>
+    <h2 class="rv d1">Nani's voice. Play-school learning, in Hindi and English.</h2>
+    <div class="links">
+      <a class="lk rv d2" href="https://tutor-nani-bharat.vercel.app/"><b>Parents' chat</b><span>tutor-nani-bharat.vercel.app/</span></a>
+      <a class="lk rv d3" href="https://tutor-nani-bharat.vercel.app/toy"><b>Nani</b><span>tutor-nani-bharat.vercel.app/toy</span></a>
+      <a class="lk rv d4" href="https://tutor-nani-bharat.vercel.app/home-base"><b>Wall</b><span>tutor-nani-bharat.vercel.app/home-base</span></a>
+    </div>
+    <p class="beta rv d5">Beta</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var secs=[].slice.call(document.querySelectorAll('.s'));
+  var rail=document.querySelector('.rail'), cn=document.getElementById('cn');
+  document.getElementById('ct').textContent=String(secs.length).padStart(2,'0');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  var idx=0, timer=null, cur=null;
+
+  secs.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.setAttribute('aria-label',(i+1)+' · '+(s.dataset.title||''));
+    b.addEventListener('click',function(){go(i)});
+    rail.appendChild(b);
+  });
+  var dots=[].slice.call(rail.children);
+
+  function setStep(sec,n){
+    sec.querySelectorAll('[data-i]').forEach(function(el){
+      var i=+el.dataset.i;
+      el.classList.toggle('on',i<=n);
+      el.classList.toggle('now',i===n);
+    });
+  }
+  function startStepper(sec){
+    clearInterval(timer); timer=null;
+    if(cur && cur!==sec){ setStep(cur,0); cur._s=0; }
+    cur=sec;
+    var n=+sec.dataset.steps||0;
+    if(!n) return;
+    if(reduce.matches){ setStep(sec,99); return; }
+    sec._s=0; setStep(sec,0);
+    var hold=n===2?0:1;
+    timer=setInterval(function(){
+      var s=sec._s+1;
+      if(s>n+hold){ s=n===2?1:0; }
+      sec._s=s; setStep(sec,s);
+    },n===2?1500:1250);
+    setTimeout(function(){ if(cur===sec && sec._s===0){ sec._s=1; setStep(sec,1);} },350);
+  }
+  function setCurrent(i){
+    idx=i;
+    cn.textContent=String(i+1).padStart(2,'0');
+    dots.forEach(function(d,j){ d.setAttribute('aria-current',j===i?'true':'false'); });
+    startStepper(secs[i]);
+  }
+
+  // reveal
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('in'); else e.target.classList.remove('in'); });
+  },{rootMargin:'0px 0px -12% 0px',threshold:0});
+  // current section = the one crossing the middle of the viewport
+  var io2=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ var i=secs.indexOf(e.target); if(i!==idx || !cur) setCurrent(i);} });
+  },{rootMargin:'-50% 0px -50% 0px',threshold:0});
+  secs.forEach(function(s){ io.observe(s); io2.observe(s); });
+
+  function go(i){
+    i=Math.max(0,Math.min(secs.length-1,i));
+    secs[i].scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'});
+    setCurrent(i);
+  }
+  function step(dir){
+    var r=secs[idx].getBoundingClientRect(), vh=innerHeight, b=reduce.matches?'auto':'smooth';
+    if(dir>0 && r.top<=24 && r.bottom>vh+24){ scrollBy({top:Math.min(vh*.85,r.bottom-vh),behavior:b}); return; }
+    if(dir<0 && r.top<-24 && r.bottom>0){ scrollBy({top:-Math.min(vh*.85,-r.top),behavior:b}); return; }
+    go(idx+dir);
+  }
+  addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    var k=e.key, t=e.target;
+    if(t && t.closest && t.closest('input,textarea,select,[contenteditable]')) return;
+    var dir=0;
+    if(k==='ArrowDown'||k==='PageDown'||k==='ArrowRight'||(k===' '&&!e.shiftKey)) dir=1;
+    else if(k==='ArrowUp'||k==='PageUp'||k==='ArrowLeft'||(k===' '&&e.shiftKey)) dir=-1;
+    else if(k==='Home'){ e.preventDefault(); go(0); return; }
+    else if(k==='End'){ e.preventDefault(); go(secs.length-1); return; }
+    if(!dir) return;
+    if(k===' ' && t && t.closest && t.closest('a,button,label')) return;
+    e.preventDefault(); step(dir);
+  });
+  setCurrent(0);
+})();
+</script>
+</body>
+</html>
