@@ -1,0 +1,21 @@
+# Tutor Nani Bharat: `docker compose up --build` at the repo root, then open http://localhost:3000.
+#
+# No .env: the no-keys mode (data in memory from content/, each keyed feature says "key not set").
+# With keys: copy .env.example to .env and fill it in. The two NEXT_PUBLIC_* values go in as build args (the
+# browser's copy is baked in at build time); every key goes in at run time through env_file. Change .env, then
+# `docker compose up --build` again.
+name: tutor-nani-bharat
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+    image: tutor-nani-bharat-web
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
