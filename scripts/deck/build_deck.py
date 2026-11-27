@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["python-pptx>=1.0.2", "pyyaml>=6"]
 # ///
-"""Build a deck on the organizers' PowerPoint template (generalised from the Innodata run's build_slides.py).
+"""Build a deck on the organizers' PowerPoint template.
 
     uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --list-layouts
     uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx

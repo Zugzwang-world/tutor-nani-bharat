@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["playwright==1.64.0", "python-pptx>=1.0.2"]
 # ///
-"""Render a .pptx to one PNG per slide and a PDF, for checking by eye and for portals that want a PDF (generalised from the Innodata run's render_slides.py).
+"""Render a .pptx to one PNG per slide and a PDF, for checking by eye and for portals that want a PDF.
 
     uv run scripts/deck/render_deck.py out/deck/deck.pptx [--out-dir out/deck] [--google-font "League Spartan:400,700"] [--max-mb 5]
 

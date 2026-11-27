@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Assemble the demo video with ffmpeg (generalised from the Innodata run's make_video.sh).
+# Assemble the demo video with ffmpeg.
 #
 #   scripts/video/make_video.sh                  # the founder's clips and voice memo from inbox/
 #   scripts/video/make_video.sh --placeholders   # labelled slates for every missing shot: proves the pipeline

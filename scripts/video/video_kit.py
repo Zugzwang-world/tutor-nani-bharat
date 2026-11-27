@@ -3,7 +3,7 @@
 # dependencies = ["pyyaml>=6", "pillow>=10"]
 # ///
 # ruff: noqa: E501  (script and caption copy is prose)
-"""The demo video kit from one edit list (generalised from the Innodata run's video_kit.py).
+"""The demo video kit from one edit list.
 
     uv run scripts/video/video_kit.py docs                  # script.md, shot_list.md, captions.srt
     uv run scripts/video/video_kit.py plan [--placeholders] # work/plan.tsv, cards, captions (make_video.sh calls it)

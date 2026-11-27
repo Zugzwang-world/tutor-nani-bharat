@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["playwright==1.64.0"]
 # ///
-"""Frame-stepped screen recorder: a web page (or a terminal replay) to an H.264 MP4 (generalised from the Innodata run's record_screens/record.py).
+"""Frame-stepped screen recorder: a web page (or a terminal replay) to an H.264 MP4.
 
     uv run scripts/video/record_page.py timeline PAGE OUT.mp4 --seconds 10
     uv run scripts/video/record_page.py scroll   PAGE OUT.mp4 --seconds 8 --to "#results"
