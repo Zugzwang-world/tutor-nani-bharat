@@ -3,11 +3,14 @@
 // After the brief is posted, today's progress row is refreshed, never alongside the brief's brain call.
 import { after } from "next/server";
 import { runBrief } from "@/lib/agents/memory-brief";
+import { needKeys } from "@/lib/keys";
 import { getToday } from "../progress/build";
 
 export const maxDuration = 60;
 
 export async function POST() {
+  const noKey = needKeys(["brain"], "the evening brief needs {keys}");
+  if (noKey) return noKey;
   const t0 = Date.now();
   try {
     const r = await runBrief();

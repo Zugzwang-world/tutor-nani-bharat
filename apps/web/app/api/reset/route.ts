@@ -2,6 +2,7 @@ import { brainComplete } from "@/lib/brain";
 import { broadcastSafe } from "@/lib/broadcast";
 import { CHILD_ID } from "@/lib/config";
 import { tts } from "@/lib/eleven";
+import { hasBrain, hasEleven, missingFor } from "@/lib/keys";
 import { resetToSeed } from "@/lib/seed";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { channelName } from "@/lib/types";
@@ -26,9 +27,13 @@ async function timed(name: string, f: (signal: AbortSignal) => Promise<unknown>,
  * isn't the slowest. One brain request only (Kimi throttles bursts); the three run side by side.
  */
 async function warmUp(): Promise<Record<string, number | string>> {
+  const skip = (name: string, f: "brain" | "voice"): Promise<[string, string]> =>
+    Promise.resolve([name, `key not set: ${missingFor([f]).join(", ")}`]);
   const r = await Promise.all([
-    timed("brainMs", (signal) => brainComplete({ messages: [{ role: "user", content: "Say ok." }], maxTokens: 1, signal, label: "warm-up" })),
-    timed("voiceMs", (signal) => tts("Haan.", { signal })),
+    hasBrain()
+      ? timed("brainMs", (signal) => brainComplete({ messages: [{ role: "user", content: "Say ok." }], maxTokens: 1, signal, label: "warm-up" }))
+      : skip("brainMs", "brain"),
+    hasEleven() ? timed("voiceMs", (signal) => tts("Haan.", { signal })) : skip("voiceMs", "voice"),
     timed("dbMs", async () => {
       const { error } = await supabaseAdmin().from("agent_files").select("id").eq("child_id", CHILD_ID).limit(1);
       if (error) throw new Error(error.message);

@@ -1,6 +1,7 @@
 import { broadcast } from "@/lib/broadcast";
 import { isCallId } from "@/lib/call/shared";
 import { CHILD_ID, config } from "@/lib/config";
+import { needKeys } from "@/lib/keys";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { channelName } from "@/lib/types";
 
@@ -24,6 +25,8 @@ const EXT: Record<string, string> = {
 };
 
 export async function POST(req: Request) {
+  const noKey = needKeys(["data"], "call clips need {keys} to be stored");
+  if (noKey) return noKey;
   let form: FormData;
   try {
     form = await req.formData();
