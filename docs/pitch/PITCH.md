@@ -54,8 +54,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 
 ### 6 · Software stack
 - **Built on proven services.** Each layer is swappable by config. The brain switches between Claude Haiku and Kimi with one value.
-- Layers sliding in, top to bottom: Child (a browser page: `/toy` for Nani, `/home-base` for the wall) · Edge (Next.js on Vercel, functions in Mumbai `bom1`) · Voice (ElevenLabs Scribe v3 for hearing, Eleven v4 Turbo for the live voice, Eleven v4 for pre-made lines, sound effects, music) · Brain (`kimi-k2.6` now → `claude-haiku-5-5`) · Memory (Supabase: Postgres, Realtime, Storage, Mumbai) · Screens (parents' group chat, the wall, Nani's page).
-- Note: the page's Brain row and its sub-line say Kimi now and Haiku next. Production already runs Claude Haiku 5.5 (`BRAIN_PROVIDER=claude`) with Kimi `kimi-k2.6` as the backup on each call (see Facts to use); the page copy is behind the code.
+- Layers sliding in, top to bottom: Child (a browser page: `/toy` for Nani, `/home-base` for the wall) · Edge (Next.js on Vercel, functions in Mumbai `bom1`) · Voice (ElevenLabs Scribe v3 for hearing, Eleven v4 Turbo for the live voice, Eleven v4 for pre-made lines, sound effects, music) · Brain (`claude-haiku-5-5`, with `kimi-k2.6` as the backup on each call) · Memory (Supabase: Postgres, Realtime, Storage, Mumbai) · Screens (parents' group chat, the wall, Nani's page).
 
 ### 7 · Safe and never stuck
 - **Safe, and never stuck.** Keys stay in the cloud; the browser holds none. If the brain or the voice stalls, Nani plays a pre-made line instead of going quiet.
