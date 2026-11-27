@@ -30,7 +30,7 @@ The thinking partner reads these live; the Coordinator keeps them current. Names
 - `PLAN`: the work items, their lanes and status.
 - `CHECKLIST`: each requirement the organisers state, with its evidence.
 - `RESEARCH`: the carry-in and findings.
-- `problem`: the problem, researched, with sources and dates.
+- `problem.md`: the problem, researched, with sources and dates.
 - [briefs/](briefs/): briefs from the thinking partner, one file each; the Coordinator builds from them.
 
 ## At the repo root

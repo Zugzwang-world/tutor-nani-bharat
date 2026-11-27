@@ -80,7 +80,7 @@ System events post on their own: Routine says what it did when a job fires ("Rem
 
 ## Calls
 
-A call to a parent starts only after the child's clear yes. Nani offers in words first ("Mumma ko dikhaoge?") and uses `[[call mumma]]` only after he says yes; the server drops the cue unless his words were a yes, and the toy rings once her reply has finished playing. A Routine `call` job plays `line_call_mumma` or `line_call_papa`, then rings. Either way `/api/call` posts Nani's call bubble ("📞 Aarav wants to show you something!") with Join; Join opens a sheet with a hold-to-talk button, the toy's clips play as they arrive, and either side can End. It is a walkie-talkie: clips are short 16 kHz WAV files stored in the `audio` bucket and announced on `toy:aarav`. The call ends on End or after 2 minutes with no clip, and Nani posts "Call with Mumma ended ❤️".
+A call to a parent starts only after the child's clear yes. Nani offers in words first ("Mumma ko dikhaoge?") and uses `[[call mumma]]` only after he says yes; the server drops the cue unless his words were a yes, and the toy rings once her reply has finished playing. A Routine `call` job plays `line_call_mumma` or `line_call_papa`, then rings. Either way `/api/call` posts Nani's call bubble ("📞 Aarav wants to show you something!") with Join; Join opens a sheet with a hold-to-talk button, the toy's clips play as they arrive, and either side can End. It is a walkie-talkie: clips are short 16 kHz WAV files stored in the `audio` bucket and announced on `toy:aarav`. The call ends on End, or when the toy or the parent's panel sees 2 minutes with no clip, and Nani posts "Call with Mumma ended ❤️".
 
 ## Principles
 
