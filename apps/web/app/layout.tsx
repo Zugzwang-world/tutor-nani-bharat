@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Color_Emoji, Noto_Sans_Devanagari, Nunito } from "next/font/google";
+import { KeyNote } from "@/components/key-note/key-note";
 import "./globals.css";
 
 // Rounded Latin, Devanagari, and one bundled colour-emoji font so emoji match on every screen.
@@ -21,7 +22,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${nunito.variable} ${devanagari.variable} ${emoji.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* "Running without keys": renders only in an app built without its keys */}
+        <KeyNote />
+      </body>
     </html>
   );
 }

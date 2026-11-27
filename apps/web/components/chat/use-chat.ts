@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { CHILD_ID } from "@/lib/config";
+import { KEY_NOT_SET, readKeyNotSet } from "@/lib/keys";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { channelName, type BotKey, type Message } from "@/lib/types";
 import { isBotKey, uid } from "./ui";
@@ -168,6 +169,12 @@ export function useChat(sender: string | null) {
             clientId: p.clientId,
           }),
         });
+        if (!res.ok && (await readKeyNotSet(res))) {
+          // No brain key: the server kept the message and posted a "Key not set" line; both arrive by catch-up.
+          patch(p.clientId, { status: "failed", error: KEY_NOT_SET });
+          void catchUp();
+          return;
+        }
         if (!res.ok) throw new Error(`chat ${res.status}`);
         void catchUp(); // in case a realtime event was missed
       } catch {
@@ -189,6 +196,10 @@ export function useChat(sender: string | null) {
         const fd = new FormData();
         fd.append("file", p.blob, `voice.${ext}`);
         const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+        if (!res.ok && (await readKeyNotSet(res))) {
+          patch(p.clientId, { status: "failed", error: `voice ${KEY_NOT_SET}` }); // no ElevenLabs key: nothing to write it down
+          return;
+        }
         if (!res.ok) throw new Error(`transcribe ${res.status}`);
         const j = (await res.json()) as { text?: string; audioUrl?: string | null };
         text = (j.text ?? "").trim();

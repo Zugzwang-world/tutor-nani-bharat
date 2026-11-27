@@ -199,6 +199,8 @@ export function useToy(opts: { bus?: WallBus } = {}) {
     /** The caption: what Aarav said this turn, then the sentence Nani is saying now. */
     heard: t.stats.heard,
     naniSaying: t.naniSaying,
+    /** "Key not set: …" when the server could not answer this turn (no voice or brain key). */
+    notice: t.stats.notice,
     tap,
     wake,
     say,

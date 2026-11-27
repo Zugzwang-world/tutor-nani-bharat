@@ -1,12 +1,13 @@
 "use client";
 // ▶ under Nani's messages: POST /api/say {text} -> {url}, then play it. Quiet failure if the voice isn't ready.
 import { useEffect, useRef, useState } from "react";
+import { readKeyNotSet } from "@/lib/keys";
 
 const cache = new Map<string, string>(); // text -> url, for this visit
 let current: HTMLAudioElement | null = null; // one Nani line at a time
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
-type State = "idle" | "loading" | "playing" | "failed";
+type State = "idle" | "loading" | "playing" | "failed" | "nokey";
 
 export function SayButton({ text }: { text: string }) {
   const [state, setState] = useState<State>("idle");
@@ -21,8 +22,8 @@ export function SayButton({ text }: { text: string }) {
     [],
   );
 
-  const fail = () => {
-    setState("failed");
+  const fail = (why: "failed" | "nokey" = "failed") => {
+    setState(why);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setState("idle"), 2500);
   };
@@ -49,6 +50,10 @@ export function SayButton({ text }: { text: string }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text }),
         });
+        if (!res.ok && (await readKeyNotSet(res))) {
+          a.pause();
+          return fail("nokey");
+        }
         if (!res.ok) throw new Error(`say ${res.status}`);
         const j = (await res.json()) as { url?: string };
         if (!j.url) throw new Error("no url");
@@ -59,7 +64,7 @@ export function SayButton({ text }: { text: string }) {
       a.src = url;
       a.onended = () => setState("idle");
       a.onpause = () => setState((s) => (s === "playing" ? "idle" : s));
-      a.onerror = fail;
+      a.onerror = () => fail();
       await a.play();
       setState("playing");
     } catch {
@@ -68,7 +73,16 @@ export function SayButton({ text }: { text: string }) {
   };
 
   const label =
-    state === "loading" ? "Getting Nani's voice…" : state === "playing" ? "Stop" : state === "failed" ? "Voice not ready yet" : "Hear Nani";
+    state === "loading"
+      ? "Getting Nani's voice…"
+      : state === "playing"
+        ? "Stop"
+        : state === "failed"
+          ? "Voice not ready yet"
+          : state === "nokey"
+            ? "Voice: key not set"
+            : "Hear Nani";
+  const off = state === "failed" || state === "nokey";
 
   return (
     <button
@@ -76,11 +90,11 @@ export function SayButton({ text }: { text: string }) {
       onClick={onClick}
       aria-label={state === "playing" ? "Stop Nani's voice" : "Hear this in Nani's voice"}
       className={`tg-press mt-2 inline-flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-[13px] font-bold transition-colors ${
-        state === "failed" ? "bg-line/70 text-muted" : "bg-marigold-soft text-[#a65f00]"
+        off ? "bg-line/70 text-muted" : "bg-marigold-soft text-[#a65f00]"
       }`}
     >
       <span
-        className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${state === "failed" ? "bg-muted/60" : "bg-marigold"}`}
+        className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${off ? "bg-muted/60" : "bg-marigold"}`}
       >
         {state === "loading" ? (
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />

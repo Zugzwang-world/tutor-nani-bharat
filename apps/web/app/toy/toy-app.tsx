@@ -83,6 +83,11 @@ export function ToyApp() {
                 : "Tap to talk, or press the space bar"}
           </p>
         )}
+        {st.notice && (
+          <p className="rounded-2xl bg-marigold-soft px-4 py-2 text-center text-sm font-bold text-[#a65f00]" role="status">
+            {st.notice}
+          </p>
+        )}
         <p className="min-h-5 text-center text-xs text-muted/80">
           {st.heard !== undefined && <span>heard “{st.heard}”  ·  </span>}
           {timing}
