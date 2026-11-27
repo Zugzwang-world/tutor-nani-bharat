@@ -1,0 +1,3 @@
+# Submission form
+
+<!-- One heading per form field, named as the portal names it, with its limit, for example "## Prototype Brief (max 1024 characters)". Under each heading, the field's text exactly as it will be pasted. Kickoff writes the headings from CHECKLIST.md when the rules list form fields; /kit:deck checks them with check_form.py, counting every character, spaces and line breaks included. When the portal shows an AI evaluation score, state in plain words the problem, the fit with the chosen challenge, the architecture and the working proof. No form fields: leave this file as it is. -->

@@ -1,0 +1,23 @@
+# The deck content, built on the organizers' template with scripts/deck/build_deck.py.
+# Find the template's layout names with:
+#   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --list-layouts
+# {{KEY}} is filled from docs/deck/numbers.json (never type a number twice).
+slides:
+  - layout: Title Slide
+    title: Idea name
+    subtitle: One line that says what it does
+    notes: Open with the problem, not the product.
+
+  - layout: Title and Content
+    title: The problem
+    bullets:
+      - Who feels it, in one line
+      - What they do today
+      - "  - and why that fails"
+    notes: One idea per slide.
+
+  - layout: Title and Content
+    title: What we built
+    bullets:
+      - "{{HEADLINE_NUMBER}} {{HEADLINE_UNIT}}: the one number that matters"
+      - How it works in one sentence

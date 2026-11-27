@@ -1,0 +1,52 @@
+# Secrets: keys live in ~/.config/kit/keys.env, never in a repo
+.env
+.env.*
+!.env.example
+
+# Kit: lane files, the founder's drops, generated output
+.kit/
+private/*
+!private/.gitkeep
+inbox/*
+!inbox/.gitkeep
+out/
+renders/
+
+# Agent worktrees and local agent settings
+.claude/worktrees/
+.claude/settings.local.json
+.playwright-mcp/
+
+# Node
+node_modules
+dist/
+.next/
+.vercel/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Blender backups and temp files
+*.blend1
+*.blend2
+*.blend@
+*.blend~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*

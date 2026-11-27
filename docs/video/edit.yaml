@@ -1,0 +1,43 @@
+# The demo video's edit list: the one source for docs/video/script.md, shot_list.md, the captions
+# and scripts/video/make_video.sh (via scripts/video/video_kit.py).
+#
+# kinds:
+#   card    a generated title card (colours optional); voice-over optional
+#   camera  the founder on camera, own sound (alias: desk); matched from inbox/ in recording order, or by name (D1.mov)
+#   screen  a recorded segment (src); voice-over
+#   still   an image with a slow push-in (src); voice-over
+# seconds: the planned length; a voice-over or camera clip that runs longer stretches the shot
+# say:     the exact spoken words, also the burnt-in captions. {{KEY}} is filled from docs/video/numbers.json
+# pending: true for a shot whose source does not exist yet; the build uses a labelled slate until it does
+# caption: top | raised moves that shot's captions out of the way of something on screen
+#
+# Numbers: keep every figure in docs/video/numbers.json ({"KEY": "value"}) and refresh that file from
+# the one source of truth (see the deck module); never type a number into a `say` twice.
+
+version: 1
+shots:
+  - id: C1
+    kind: card
+    seconds: 3
+    card:
+      title: Your idea in five words
+      subtitle: One line that says what it does
+      foot: Event name · Track
+      bg: "#0f1016"
+    say: Here is the problem, in one sentence.
+
+  - id: S1
+    kind: screen
+    seconds: 8
+    src: docs/video/segments/demo.mp4
+    pending: true
+    shows: The main screen, doing the one thing.
+    say: >-
+      This is the whole demo. {{HEADLINE_NUMBER}} in {{HEADLINE_UNIT}}.
+
+  - id: C2
+    kind: card
+    seconds: 3
+    card:
+      title: Thank you
+      subtitle: Link or repo here
