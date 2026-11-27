@@ -16,13 +16,14 @@
 //
 // It uses its OWN Supabase client: supabase-js returns the same channel object for the same topic, so
 // re-using the page's toy:aarav channel would throw on `.on()` after subscribe. One extra socket is cheap.
-import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
+import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { audioById } from "@/lib/audio";
 import { clockParts, demoNow } from "@/lib/clock";
 import { CHILD_ID } from "@/lib/config";
 import { parseJobs } from "@/lib/jobs";
 import { RoutineScheduler, fireId, type ClockReading, type DueJob } from "@/lib/routine";
+import { supabaseBrowserOwn } from "@/lib/supabase/browser";
 import { channelName, type Job, type NaniEvent } from "@/lib/types";
 
 export type CallWho = "mumma" | "papa";
@@ -149,11 +150,7 @@ export function useRoutine(opts: RoutineOptions): { offsetMs: number; jobs: Job[
   }, [enabled, opts.talkState]);
 
   useEffect(() => {
-    const sb: SupabaseClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false } },
-    );
+    const sb: SupabaseClient = supabaseBrowserOwn();
     let dead = false;
     let toyCh: RealtimeChannel | null = null;
     const sched = new RoutineScheduler();
