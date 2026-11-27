@@ -1,0 +1,10 @@
+{
+  "name": "tutor-nani-bharat",
+  "description": "Tutor Nani Bharat: an AI grandma who teaches Indian kids aged 5 to 8 English through their home language, guided by parents in a group chat of AI agents.",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build"
+  }
+}

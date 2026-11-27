@@ -16,6 +16,11 @@ renders/
 .claude/worktrees/
 .claude/settings.local.json
 .playwright-mcp/
+.claude/usage-now.json
+
+# Self-test cache and raw results
+scripts/selftest/.cache/
+scripts/selftest/out/
 
 # Node
 node_modules
