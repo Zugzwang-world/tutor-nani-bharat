@@ -1,0 +1,216 @@
+# Contracts
+
+The contracts of record for Tutor Nani Bharat: the shared code, the tables, the Realtime channels, the job line format, the child turn, and the sandbox and tour contracts. The code is the source: types live in `apps/web/lib/types.ts`, and where this file and the code differ, the code wins. A change to a contract goes through the Coordinator first (CLAUDE.md, Lanes).
+
+## Shared code (`apps/web/lib`)
+
+Use these; do not write a second copy.
+
+| File | Gives you | Where |
+|---|---|---|
+| `config.ts` | `config` (all of `content/demo.config.json`), `CHILD_ID` ("aarav"), `BUBBLES`, `brainSettings(provider?)` (the committed provider's settings; the live choice is `brainProvider()` in `brain.ts`) | both |
+| `types.ts` | `FileName`, `BotKey`, `BOTS`, `BOT_OF_FILE`, `Message`, `MessageMeta`, `Turn`, `TurnTimings`, `Cue`, `Note`, `Job`, `TurnEvent`, `FallbackId`, `BoardState`, `NaniEvent`, `AudioEntry`, `Bubble`, `ProgressDayData`, `channelName`, the event unions | both |
+| `supabase/server.ts` | `supabaseAdmin()` (secret key) | server |
+| `supabase/browser.ts` | `supabaseBrowser()` (publishable key: reads, Realtime and broadcast only) | client |
+| `files.ts` | `getLatest`, `getAllLatest`, `getHistory`, `getChangesSince`, `replaceSection`, `writeFile`; `WriteResult` = `{file, fromVersion, toVersion, changedLines, removedLines, changed}` | server |
+| `files-pure.ts` | `getSection`, `sectionLines`, `replaceSectionText`, `diffLines`, `removedLines` | both |
+| `messages.ts` | `post(child, sender, senderKind, text, meta?, audioUrl?)`, `recent(child, n)`, `updateMeta(id, meta)` | server |
+| `markers.ts` | `parseMarker`, `parseMarkers(text)` → `{speech, cues, notes, invalid}`, `stripMarkers`, `hasOpenMarker`, `cueToMarker` | both |
+| `jobs.ts` | `parseJobs`, `parseJobLine`, `parseWhen`, `formatJob`, `jobKey`, `stampOnceDate`, `jobSecondsOn(job, "17 Nov")` (seconds after midnight), `jobTimesOn` (minutes), `toSeconds`, `fromSeconds`, `summarizeJobs` | both |
+| `routine/index.ts` | the pure routine scheduler: `dueJobs`, `catchUpJobs`, `nextJob`, `nextSlot`, `RoutineScheduler`, `fireId` | both |
+| `clock.ts` | `clockParts(date)` → `{hhmm, minutes, dayLabel, dateKey, label}` in India time, `demoNow(offsetMs)`, `offsetToJumpTo("12:00", offsetMs)` | both |
+| `demo-state.ts` | `getDemoState(child)`, `setDemoState(child, {clock_offset_ms?, show_timings?})` | server |
+| `brain.ts` | `brainProvider()`, `brainComplete`, `brainJson`, `brainStream`, `brainStreamRetry` (see "The brain switch") | server |
+| `eleven.ts` | `stt(blob, {filename?, languageCode?, keyterms?, signal?})` (`scribe_v3`), `ttsStream`, `tts` (Nani's voice, `eleven_v4_turbo`) | server |
+| `broadcast.ts` | `broadcast(topic, event, payload)`, `broadcastSafe(...)` (REST, secret key) | server |
+| `audio.ts` | `AUDIO`, `audioById(id)`, `audioByKind(kind, area?)` | both |
+| `seed.ts` | `seedRows(child)`, `resetToSeed(child)`, `seedShiftDays`, `shiftText`, `shiftDeep` | server |
+| `wall-bus.ts` | `createWallBus()`, `WallBus`: the in-page wall feed used on `/stage` | client |
+| `voice/` | `player.ts` (`NaniPlayer`, Web Audio), `split.ts` (`SentenceSplitter`), `speech.ts` (`cleanSpeech`, `checkClip`), `pauses.ts` | both |
+| `call/` | `shared.ts` (names and limits), `client.ts` (clip recorder, WAV, `callApi`), `listen.ts` | client |
+| `agents/` | the guidance system: `sorter`, `apply`, `prompt`, `changes`, `memory`, `memory-answer`, `memory-brief`, `turn-notes` (see `docs/spec/guidance.md`) | server |
+| `child.ts`, `child-context.tsx`, `tour-bus.ts` | the sandbox and tour contracts (see the last section) | both |
+
+Theme tokens in `globals.css`: `cream paper ink muted line marigold(-soft) routine(-soft) rules(-soft) lessons(-soft) memory(-soft) wall`. The `.emoji` class uses the bundled Noto Color Emoji.
+
+Next.js is 16.4.6 with `cacheComponents` on. Pages that show live data are client components that read Supabase in the browser. API routes run on Node (never `edge`); the long ones set `maxDuration` (60 s for `turn`, `chat`, `say`, `brief`, `transcribe`; 30 s for `progress`, `call`, `clip`).
+
+### Environment variable names
+
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY`, `KIMI_API_KEY`, and `BRAIN_PROVIDER` (`claude`, `anthropic` or `kimi`; it wins over `brain.provider` in `content/demo.config.json`). `NEXT_PUBLIC_*` values are inlined at build time.
+
+### The brain switch (`lib/brain.ts`)
+
+- The live provider is `BRAIN_PROVIDER`, else `brain.provider` from the config (committed as `kimi`; production sets `claude`). Provider, model and key name come from `brain.providers` in the config, never from code.
+- Claude: `claude-haiku-5-5` through `@anthropic-ai/sdk`, streaming, thinking disabled, `output_config.effort` from the config (`low`), no `temperature` (Haiku 5.5 returns 400), `maxRetries: 0`.
+- Kimi: `kimi-k2.6` on `https://api.moonshot.ai/v1` (OpenAI-style), thinking disabled; no `temperature` (the API fixes it).
+- With Claude primary, attempt 1 of a call is Claude and every later attempt is Kimi; a failed non-stream call, an empty reply or bad JSON goes to Kimi once. Never two requests in flight for one call, and never a switch after the first token.
+- `brainStreamRetry` cancels a request with no first token after `retryAfterMs` and starts one fresh request (`/api/turn`: 2.3 s, up to 3 attempts; the sorter: 4 s). `onServed` reports `{provider: "claude" | "kimi", attempt}` for the first token.
+
+## Database (Supabase, RLS off)
+
+The schema of record is `supabase/migrations/20261128000000_baseline.sql`. Every statement is idempotent.
+
+- `agent_files(id, child_id, name, version, content, changed_by, change_note, created_at)`: `name` is one of `persona`, `planner`, `brain`, `heartbeat`, `parent`; unique `(child_id, name, version)`; the latest file is the highest `version` per `(child_id, name)`. `changed_by` is `seed`, an agent key, or a name.
+- `messages(id, child_id, sender, sender_kind, text, audio_url, meta, created_at)`: `sender_kind` is `parent`, `bot` or `system`; order by `id`. `sender` is a `BotKey` for agents and the parent's name for parents.
+- `turns(id, child_id, session_id, kind, child_text, nani_text, cues, file_versions, timings, meta, created_at)`: `kind` is `talk`, `job`, `call` or `song` (nothing writes `song` today). A talk turn is written only when Nani spoke: `nani_text` is the spoken sentences joined, `cues` all the cues sent, `file_versions` the version of each file the prompt used, `timings` the per-hop milliseconds plus `brainProvider` and `brainAttempt`, `meta` holds `reply`, `notes`, `invalid`, `board`, `lastEvent`, `newChanges` and, when they happened, `voiceFailed` or `brainError`.
+- `turns_job_once`: a unique partial index on `(child_id, meta->>'jobKey', meta->>'dueAt')` where `kind = 'job'`. Each routine job fires once per child per due time, even with several pages open.
+- `demo_state(child_id, clock_offset_ms, show_timings, updated_at)`: one row per child.
+- `progress_days(child_id, day, data, updated_at)`, primary key `(child_id, day)`: `data` is `ProgressDayData`. Not in the Realtime publication.
+- Browser: read with `supabaseBrowser()` and subscribe with `postgres_changes`, filter `child_id=eq.aarav`. `messages`, `agent_files`, `turns` and `demo_state` are in the `supabase_realtime` publication with full replica identity. Writes happen only in API routes, with the server helpers.
+- Storage bucket `audio` (public). Paths: `voice/<uuid>.<ext>` (parent voice notes), `say/<sha1 of voice|model|text>.mp3` (cached Nani lines), `clips/<callId>/<ms since epoch>.<ext>` (call clips; the clients send 16 kHz mono WAV so every browser can play them). Public URL: `${NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/audio/<path>`.
+
+## Job lines (heartbeat.md, `## Jobs`; `lib/jobs.ts`)
+
+One line per job: `- <when> | <action> | <text> | set by <Who>`. Times are India time, 24-hour.
+
+- `daily at HH:MM[:SS]`
+- `every N minutes|hours from HH:MM[:SS] to HH:MM[:SS]`: a window, every day.
+- `every N minutes|hours from HH:MM[:SS]`: no end. Due at the start, then every N until the end of each day, until the line is removed. "Now, and then every 2 hours" is `every 2 hours from <now>`.
+- `once on DD Mon at HH:MM[:SS]`: one day only.
+- `once at HH:MM[:SS]`: the old form with no date, today only; `/api/chat` stamps today's date on new ones (`stampOnceDate`).
+
+`<action>` is `say` (Nani says the text on the toy), `call` (rings the toy; the text names who: Mumma or Papa), `brief` (the evening brief) or `song`. To remove a job, delete its line. Invalid lines are skipped. A job's key is `jobKey(line)` (`job_<hash>`), stable while the line is unchanged; a fire's `dueAt` is `YYYY-MM-DDTHH:MM` on the demo clock.
+
+## Wall markers and cues (`lib/markers.ts`, `Cue` in `types.ts`)
+
+Markers sit inside Nani's reply and are never spoken. An invalid marker is dropped.
+
+| Marker | Cue |
+|---|---|
+| `[[show 🌙 Moon \| chand \| ⭐ 🌟]]` (everything after the first `\|` is optional; at most 2 extras) | `{type:"show", emoji, word, hindi?, extras?}` |
+| `[[spell MOON 1 M S T]]` (gap is 1-based; up to 3 tiles) | `{type:"spell", word, gap, tiles}` |
+| `[[tile M right]]` / `[[tile S wrong]]` | `{type:"tile", letter, result}` |
+| `[[count 🥭 3]]`, `[[count 🥭 1+1]]`, either with a trailing `both` | `{type:"count", emoji, a, b?, both?}` (`both`: each number shows its Hindi and English names) |
+| `[[choices 🎵 Song, 🔤 Letters, 🔢 Count]]` (2 to 4 items) | `{type:"choices", items}` |
+| `[[cheer 🥭]]` | `{type:"cheer", emoji}` |
+| `[[sound lion]]` | `{type:"sound", name}`: plays `animal_<name>` |
+| `[[song]]` | `{type:"song"}`: plays `song` |
+| `[[call mumma]]` / `[[call papa]]` | `{type:"call", who}`: starts a call; `/api/turn` drops it unless the child's words were a yes |
+| `[[note routine: text]]` (agents: `routine`, `rules`, `lessons`, `memory`, `nani`) | `Note {bot, text}`: a hint for the parents' chat, not sent to the wall |
+
+## Idea bubbles and progress data
+
+- **Idea bubbles** (`bubbles` in the config, `Bubble` in `types.ts`, `BUBBLES` in `config.ts`): `{id, parent, situation, line, agents: BotKey[], scene, step?, image?}`. A bubble always sends as its `parent`. The phone's "Try saying" chips use the same lines.
+- **Progress data** (`progress_days`, `ProgressDayData`): `words`, `letters`, `counting`, `areas`, `moods`, `tricky`, `routine`, `highlights`, `starters`, and an optional `summary` (the day's three lines). History comes from `content/progress-seed.json` (`ProgressSeed`); today is built live by `/api/progress`.
+
+## API routes
+
+| Route | Request | Response |
+|---|---|---|
+| `POST /api/chat` | JSON `{sender, text, audioUrl?, clientId?}` | `{ok, actions: [{bot, kind, changed, file?, toVersion?}], ms}` once every reply is posted |
+| `POST /api/transcribe` | multipart `file` (webm, ogg, mp4, m4a, aac, mp3 or wav) | `{text, audioUrl}`; the audio is stored at `voice/…`, and `audioUrl` is `null` if only the upload failed |
+| `POST /api/say` | JSON `{text, voiceId?}` | `{url, cached}`: a public mp3 in Nani's voice, cached by hash |
+| `POST /api/turn` | multipart, see "The child turn contract" | an NDJSON stream of `TurnEvent` lines |
+| `POST /api/event` | JSON `{bot, text?, meta?, turn?: {kind, child_text?, nani_text?, meta?}}` | `{ok, turnId?, messageId?}`, or `{ok: true, duplicate: true}` |
+| `POST /api/call` | JSON `{action: "start"\|"join"\|"end", callId?, who?, sender?, reason?}` | `{ok, callId, who, state, …}` |
+| `POST /api/clip` | multipart `file`, `callId`, `from` ("toy" or "parent"), `sender` | `{ok, url, ms: {store, broadcast}}` |
+| `POST /api/brief` | none | `{ok, messageId, toVersion}`: Memory posts the evening brief |
+| `GET /api/progress` | `?view=today\|week\|month\|all[&quick=1]` | `ReportData` (`components/report/types.ts`), `Cache-Control: no-store` |
+| `POST /api/presenter` | JSON `{action: "clock", addMs}`, `{action: "jump", hhmm}`, `{action: "real"}`, `{action: "timings", show}` or `{action: "fire_next"}` | `{ok, state}` |
+| `POST /api/reset` | none; `?warm=0` skips the warm-up | `{ok, ready: true, files, messages, progressDays, shiftDays, warm: {brainMs, voiceMs, dbMs} \| null}` |
+
+**`/api/chat`.**
+1. The parent's message is posted first (`sender_kind` "parent", meta `{clientId}`; a voice note adds `kind: "voice"`, `transcript`, and `audio_url`).
+2. `chat:aarav` gets `working`. `bots` is the full set writing now (replace, do not merge); `on: false` clears all. At the start it lists all five agents; once the sorter has chosen, only those still to reply.
+3. Each agent's reply is posted as soon as its edit has landed, with a typing gap of 0.8 to 1.6 s after the previous one. When its file changed, the reply's meta carries `{file, fromVersion, toVersion, changedLines, removedLines?}`. A removal has empty `changedLines` and the removed line in `removedLines`. Memory's replies to "what did he learn", "how was his week" and "what should I talk to him about" also carry `progress: {view}`.
+4. If the sorter yields nothing usable twice, Nani posts "Sorry, say that again?".
+
+**`/api/event`.** Posts `text` as that bot (message meta `{kind: "event", …meta}`). With `turn`, it also writes a `turns` row. A job fire sends `turn: {kind: "job", meta: {jobKey, dueAt, action, text}}`; a second fire of the same `jobKey` and `dueAt` returns `duplicate: true` and posts nothing.
+
+**`/api/reset`.** Restores the seed for the child (files at their seed versions, the seed chat, no turns, the progress history, the clock at real time; see `docs/spec/seed.md`), warms up (one tiny brain call, one voice call and one database read, side by side, each capped at 8 s; a failure shows as text in `warm`), then broadcasts `reset` on `toy:aarav` and `wall:aarav`. Only the Coordinator calls it: it wipes the shared chat and turns.
+
+**`/api/call`.** `start` posts Nani's call bubble ("📞 Aarav wants to show you something!", meta `{kind: "call", callId, callState: "ringing", who, startedAt}`), closes any call left ringing or open, and broadcasts `call ringing` on the toy channel. `join` moves ringing to open and posts "<name> joined the call 📞". `end` moves to ended, posts "Call with <name> ended ❤️" and writes a `turns` row (`kind: "call"`, meta `{callId, who, clips, reason}`). `join` and `end` change the row only if its state still allows it, so two devices racing produce one post. The message row's meta is the only call state. A call ends after 2 minutes with no clip either way (`CALL_IDLE_MS`), counted from ringing. Clips are 0.3 to 30 s.
+
+## Realtime channels
+
+Topics come from `channelName` in `types.ts`. A browser sends with `channel.send({type: "broadcast", event, payload})` after subscribing; servers use `broadcast()`. One page must never subscribe to the same topic twice (supabase-js returns the same channel object, and listeners cannot be added after it has joined): on `/stage` the wall reads the in-page bus instead of `wall:<child>`.
+
+- `chat:aarav` (server sends): `working {bots, on}`.
+- `wall:aarav` (the toy page sends, the wall listens): `cue {cue, turnId?}` (one per cue, as its sentence starts), `thinking {on}`, `speaking {on}`, `timings {show, ms?}` (the presenter sends `{show}`, the toy adds `ms` after each turn), `reset {}`.
+- `toy:aarav`: `clock {offsetMs}`, `reset {}`, `fire_next_job {}`, `call {callId, state, who}`, `clip {callId, from, url, sender}`, and `job {job, dueAt}` (typed in `ToyEvent` and listened for, but nothing sends it today).
+- `reset` on the toy or the wall means `location.reload()` (the wall also clears today's stickers first).
+
+## Messages meta (`MessageMeta`)
+
+- An agent reply with an edit: `{file, fromVersion, toVersion, changedLines, removedLines?}` shows the "what changed" link. A brief that logged the day carries the same.
+- `kind`: `voice` (with `transcript`, and `audio_url` set), `call` (with `callId`, `callState`), `call_clip`, `note` (an outcome note from a turn, with `reason` "reminder", "followed" or "moment", plus `forVersions` or `forEvent`), `event` (a system line: a reminder played, the song, a call joined or ended), `brief`.
+- `progress: {view}` on Memory's replies that carry a 📈 card.
+
+## Audio manifest (`content/audio.json`)
+
+A JSON array of `AudioEntry {id, file, kind, area?, text?, duration}`, written by `scripts/audio/generate.mjs`; `file` is a public path under `/audio/`, `duration` is in seconds. Code skips a missing id quietly. Kinds: `reaction`, `filler`, `fallback`, `line`, `sfx`, `sting`, `song`, `snippet`, `music`. The ids:
+
+- Reactions: `reaction_ooh`, `reaction_achha`, `reaction_hmm`, `reaction_haanji`, `reaction_oho`, `reaction_achha_achha`. Only `hmm`, `achha`, `achha_achha` and `haanji` are played (calm ones).
+- Fillers: `filler_<area>_<n>` for areas `numbers`, `animals`, `letters`, `fruits`, `body`, `colours`, `shapes`, `manners`, `feelings`, `review`, and `filler_wait_chashma` (area `wait`). Kept in the manifest; nothing plays them any more.
+- Fallbacks (id = the `TurnEvent` fallback id): `not_heard`, `voice_failed`, `slow_brain`, `offline`.
+- Lines: `line_call_mumma`, `line_call_papa`, `line_good_night`.
+- Animal sounds (`sfx`, area `animals`): `animal_lion`, `animal_cow`, `animal_cat`, `animal_dog`, `animal_elephant`, `animal_monkey`, `animal_duck`, `animal_sheep`, `animal_horse`, `animal_rooster`.
+- Effects (`sfx`): `sfx_ticktock`, `sfx_tada`, `sfx_pop`, `sfx_whoosh`, `sfx_cheer`, `sfx_oops`. Played: `tada` and `oops` on a tile, `cheer` on a cheer, `pop` when a call connects.
+- `song` (the full song) and `song_snippet` (6 to 8 s; not played). `wait_music` (kind `music`, a 10 s loop).
+
+Eye states on the toy: `idle`, `listening`, `thinking`, `speaking`, `calling`, `offline`.
+
+## The child turn contract
+
+One child turn is one request: `POST /api/turn`. The `/toy` page and the stage's toy core speak it; any other client can.
+
+### Request
+
+`multipart/form-data`:
+
+| Field | Value |
+|---|---|
+| `audio` | The recorded speech (webm/opus, mp4/aac, ogg or wav). The page records with the first supported of `audio/webm;codecs=opus`, `audio/webm`, `audio/mp4`, `audio/ogg;codecs=opus`. |
+| `text` | What the child said, instead of `audio`. It skips speech-to-text (`stt` is 0 in the timings). Used by typed turns (`/toy?type`, the stage's text box), by the self-test, and by the coming Wispr Flow hearing layer. |
+| `sessionId` | Any string; the page makes one per load. |
+| `board` | JSON `BoardState`: what the wall shows, e.g. `{"spell":{"word":"MOON","gap":1,"tiles":["M","S","T"],"filled":false}}`, or `{}`. |
+| `lastEvent` | JSON `NaniEvent` or `null`: the last thing Nani did that was not a reply, e.g. `{"kind":"reminder","text":"Aarav beta, paani pi lo!","jobKey":"job_…","at":"<ISO>"}`. The page sends it once. |
+| `clockOffsetMs` | The presenter's demo clock offset (`demo_state.clock_offset_ms`, or the latest `toy:aarav` `clock`). `0` is real time. |
+
+Neither a non-empty `text` nor a non-empty `audio` is an empty `heard` and the `not_heard` fallback. There is no `child` field: the route serves `CHILD_ID`.
+
+### Response
+
+`application/x-ndjson`, streamed, one `TurnEvent` per line:
+
+1. `{"t":"heard","text":"…"}`: the transcript, always first. An empty `text` is followed by `{"t":"fallback","id":"not_heard"}`.
+2. `{"t":"say","i":0,"text":"Wah, Aarav!","cues":[…],"audio":"<base64 mp3>"}`, then `i` = 1, 2, …: one sentence each, strictly in order. `i` counts the lines actually sent. `text` is the speakable text (markers and emoji removed). `audio` is a base64 mp3 (44.1 kHz, 64 kbps, mono) to play as soon as it arrives, back to back, or `""` for a cue-only line (a reply of only `[[song]]` or `[[sound lion]]`). `cues` (possibly empty) go to the wall when that sentence starts playing.
+3. `{"t":"fallback","id":"not_heard"|"voice_failed"|"slow_brain"|"offline"}`: play the pre-made line `/audio/<id>.mp3`. It can come after some `say` lines (`voice_failed` when one sentence's voice is empty, far too short for its text, or later than 5 s); play it after the sentence that is playing. `slow_brain` means no usable reply (the brain gave no first token in 7 s, errored, or the files could not be read). `offline` is the page's own, when the request itself fails with no network.
+4. `{"t":"done","ms":{"stt":…,"brainFirst":…,"voiceFirst":…,"total":…,"brainProvider":"claude","brainAttempt":1}}`: last. A step that did not run is `-1`. `brainProvider` ("claude" or "kimi") and `brainAttempt` (1 is the first request, 2 or more a retry or the Kimi backup) say which request gave the first token; both are missing when no token came. If a stream ends without `done`, the page ends the turn itself.
+
+The server also saves the turn row after `done` (only when Nani spoke), and decides the outcome note and the song event once the response has closed, so they never slow a turn. When the client goes away (a barge-in), the brain and the voice stop at once.
+
+### What the page does around it
+
+- At the send tap it plays one calm reaction (under 1 s), puts the eyes on `thinking` and sends `thinking {on: true}` to the wall.
+- No first sentence 2.5 s after the tap: the soft `wait_music` fades in. The first sentence starts the moment it is ready, with the music fading out under it.
+- No first sentence at 8 s: the page aborts the request and plays `slow_brain` ("Ek baar phir bolo").
+- At the start of each sentence it sends that sentence's cues to `wall:aarav` and plays any animal sound, then the speech, then the song if asked for.
+- A tap while Nani speaks stops playback, aborts the request and starts recording.
+
+### The other contracts the page uses
+
+- **`toy:aarav`**: see "Realtime channels". `reset` reloads the page, `clock` moves the demo clock, `fire_next_job` fires the next routine job now, `call` and `clip` drive a call.
+- **Routine jobs** fire on the page: `POST /api/event` with `{bot: "routine", text, turn: {kind: "job", meta: {jobKey, dueAt, action, text}}}`. A reply with `duplicate: true` means another page fired it. Otherwise play the line (`POST /api/say {text}` returns `{url}`).
+- **Calls**: `POST /api/call {"action":"start","who":"mumma"}` returns `{callId}`; `join` and `end` take `{callId, sender}`. A clip is `POST /api/clip` with `file` (16 kHz mono WAV), `callId`, `from: "toy"` and `sender: "Aarav"`; the parent's phone plays it at once.
+
+## Sandbox and tour contracts
+
+The judges' guided tour at `/tour` is planned. The `/tour` engine itself is not built: there is no `app/tour`, no `lib/tour/`, no replay route and no recorded tape. What exists is the shared contract code and the tour's copy. The contract code is defined but not yet wired: no page or route reads `child` today, and every route serves `CHILD_ID` ("aarav"). `/api/reset` takes only `?warm=0`.
+
+**Child ids (`lib/child.ts`).** The default child is `aarav`; a tour sandbox is `t-` plus 6 lowercase letters or digits (`CHILD_RE = /^(aarav|t-[a-z0-9]{6})$/`). `isChildId`, `cleanChild(v)` (a valid id, else `CHILD_ID`), `childFromUrl(url)` (reads `?child=`) and `newSandboxId()`. `lib/child-context.tsx` gives `<ChildProvider child=…>` and `useChild()`; with no provider the child is `CHILD_ID`.
+
+**Already per child.** `seedRows(child)` and `resetToSeed(child)` take a child, and the `turns_job_once` index is per child, so a second child can be restored and can fire its jobs independently.
+
+**Intended wiring (not built).**
+- `?child=<id>` on `/stage`, `/`, `/toy`, `/home-base` and `/presenter`; JSON bodies and multipart forms carry `child`; `GET` routes and `/api/reset` take `?child=`; every route runs `cleanChild(...)` at its edge; channel names and `postgres_changes` filters use the child.
+- One sandbox per browser tab (`sessionStorage`, made with `newSandboxId()`). On load: reset that child with the warm-up, jump the sandbox clock with `POST /api/presenter {action: "jump", hhmm}`, then mount the stage.
+- Each chapter starts at its own demo time: 08:30, 09:30, 12:00, 15:00, 17:30, 19:30 (chosen to avoid the seed jobs at 19:00 and 20:30 and the water job's two-hour slots).
+
+**The tour's stage hook (`lib/tour-bus.ts`).** A module-level bus: with no listener every emit is a no-op, so `/stage` behaves as before. Nothing calls it yet.
+- Events (`onTour(fn)`, `tourEmit`): `nani {on, source}`, `saying {i, text}`, `heard {text}`, `cue {cue}`, `chat {message}`, `turnDone {heard, said, fallback?, aborted}`, `sayAgain {fallback}`, `status {awake, listening, busy, mic}`, `profile {agent | null}`, `report {view | null}`.
+- Commands (`tour.*`, registered with `registerTourCommand`): `sendLine(text, {ms})`, `typeLine(text)`, `tapPaw()`, `tapBubble(id)`, `playTurn(events)` (plays a recorded turn through the stage's own talk loop; `RecordedTurnEvent` lets a `say` carry `audioUrl` instead of base64), `wake({mic})`, `stop()`. `tourReady(name)` says whether the stage has registered.
+- No `data-tour` attributes are placed on the stage or the chat yet.
+
+**The tour's copy (`content/tour.json`).** `version`, `rail`, `sayThis`, `phoneGate`, `opening` (5 cards), `anatomy` (3), `story`, `chapters` (6), `finale`, `tech`, `explore`. Each chapter is `{id, emoji, time, clock, title, steps, helps}`; a step is `{mode: "watch"|"turn"|"auto", kind, speaker, line, bubble?, beat?, target, waitFor?, note?}` (watch steps name a `beat`; turn steps wait for the visitor). Copy changes only through the Coordinator.
