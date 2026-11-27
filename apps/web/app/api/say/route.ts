@@ -2,6 +2,7 @@
 // `audio` bucket at say/<sha1 of voice|model|text>.mp3. Used by the parent chat's ▶ and routine reminders.
 import { createHash } from "node:crypto";
 import { config } from "@/lib/config";
+import { needKeys } from "@/lib/keys";
 import { tts } from "@/lib/eleven";
 import { stripMarkers } from "@/lib/markers";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -11,6 +12,9 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const t0 = performance.now();
+  // The voice needs ElevenLabs, and its cache is the Supabase `audio` bucket.
+  const noKey = needKeys(["voice", "data"], "Nani's voice needs {keys}");
+  if (noKey) return noKey;
   let body: { text?: unknown; voiceId?: unknown };
   try {
     body = await req.json();

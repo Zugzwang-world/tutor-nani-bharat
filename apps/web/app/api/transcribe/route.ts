@@ -1,4 +1,5 @@
 import { stt } from "@/lib/eleven";
+import { needKeys } from "@/lib/keys";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 // Parent voice note: store it at audio/voice/<uuid>.<ext> and transcribe it at the same time.
@@ -19,6 +20,8 @@ const EXT: Record<string, string> = {
 };
 
 export async function POST(req: Request) {
+  const noKey = needKeys(["voice"], "voice notes need {keys} to be written down");
+  if (noKey) return noKey;
   let file: FormDataEntryValue | null = null;
   try {
     file = (await req.formData()).get("file");

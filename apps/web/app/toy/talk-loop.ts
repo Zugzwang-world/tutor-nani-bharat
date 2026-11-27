@@ -4,6 +4,7 @@
 // first sentence plays the moment it is ready, with the music fading out under it. No spoken fillers.
 // No React here; use-talk.ts wraps it.
 import { audioById } from "@/lib/audio";
+import { readKeyNotSet } from "@/lib/keys";
 import type { BoardState, Cue, FallbackId, NaniEvent, TurnEvent } from "@/lib/types";
 import type { Clip, NaniPlayer } from "@/lib/voice/player";
 import { WAIT_MUSIC_ID, WaitPicker, type Today } from "./fillers";
@@ -29,6 +30,7 @@ export interface TalkStats {
   musicFadeLagMs?: number; // first sentence ready (or the fallback) -> the wait music silent
   server?: { stt: number; brainFirst: number; voiceFirst: number; total: number };
   fallback?: FallbackId;
+  notice?: string; // "Key not set: …": the server has no voice or brain key (lib/keys.ts); shown where Nani answers
 }
 
 export interface TalkDeps {
@@ -241,6 +243,8 @@ export class TalkLoop {
       fd.append("lastEvent", JSON.stringify(this.d.lastEvent()));
       fd.append("clockOffsetMs", String(this.d.clockOffsetMs()));
       const res = await fetch("/api/turn", { method: "POST", body: fd, signal: t.ac.signal });
+      const noKey = res.ok ? null : await readKeyNotSet(res);
+      if (noKey) return this.endWithNotice(t, noKey.note, input.text);
       if (!res.ok || !res.body) throw new Error(`turn ${res.status}`);
       const reader = res.body.getReader();
       const dec = new TextDecoder();
@@ -434,6 +438,20 @@ export class TalkLoop {
     const clip = this.d.player.playId(id);
     if (clip) await clip.ended;
     t.playing = false;
+    this.finish(t);
+  }
+
+  /**
+   * The server cannot answer without its keys: no fallback line (that would sound like a slow Nani), the turn just
+   * ends at once and the notice is shown where Nani's answer goes (the stage's caption, the toy's line).
+   */
+  private endWithNotice(t: Turn, note: string, typed?: string): void {
+    if (t.over) return;
+    if (typed) t.stats.heard = typed;
+    t.stats.notice = note;
+    t.voiceStarted = true; // no wait music
+    console.warn(`[toy] turn ${t.n}: ${note}`);
+    this.stats(t);
     this.finish(t);
   }
 

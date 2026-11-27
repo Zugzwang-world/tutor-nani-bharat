@@ -8,6 +8,7 @@
 // retries (they would eat the retry window).
 import Anthropic from "@anthropic-ai/sdk";
 import { brainSettings, type BrainProvider } from "./config";
+import { brainProvider as liveProvider, requireKey } from "./keys";
 
 export interface BrainMessage {
   role: "system" | "user" | "assistant";
@@ -30,10 +31,7 @@ export interface BrainServed {
 
 /** The live provider: BRAIN_PROVIDER (claude or anthropic means Claude, kimi means Kimi), else the config. */
 export function brainProvider(): BrainProvider {
-  const env = (process.env.BRAIN_PROVIDER ?? "").trim().replace(/^["']|["']$/g, "").toLowerCase();
-  if (env === "claude" || env === "anthropic") return "anthropic";
-  if (env === "kimi") return "kimi";
-  return brainSettings().provider;
+  return liveProvider(); // lib/keys.ts: the one place that reads the switch
 }
 
 const tag = (p: BrainProvider): BrainServed["provider"] => (p === "anthropic" ? "claude" : "kimi");
@@ -42,10 +40,9 @@ const legProvider = (primary: BrainProvider, attempt: number): BrainProvider =>
   primary === "anthropic" && attempt === 1 ? "anthropic" : "kimi";
 const errText = (e: unknown) => ((e as Error)?.message ?? String(e)).slice(0, 300);
 
+/** The key's value; a missing or placeholder key ("your-…") throws at once, before any request goes out. */
 function key(envName: string): string {
-  const k = process.env[envName];
-  if (!k) throw new Error(`${envName} missing`);
-  return k.replace(/^["']|["']$/g, "");
+  return requireKey(envName);
 }
 
 // ---------- Kimi (request unchanged) ----------

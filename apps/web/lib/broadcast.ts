@@ -1,8 +1,15 @@
 // Server-side Realtime broadcast over REST. Topics: channelName.toy/wall/chat in types.ts.
+// Without Supabase keys (lib/keys.ts) it goes to the in-memory bus, which /api/local/events streams to the pages.
+import { clean, hasSupabaseServer } from "./keys";
+import { publish } from "./local/bus";
+
 export async function broadcast(topic: string, event: string, payload: unknown): Promise<void> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase env missing");
+  if (!hasSupabaseServer()) {
+    publish({ kind: "broadcast", topic, event, payload });
+    return;
+  }
+  const url = clean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const key = clean(process.env.SUPABASE_SECRET_KEY);
   const res = await fetch(`${url}/realtime/v1/api/broadcast`, {
     method: "POST",
     headers: { apikey: key, "Content-Type": "application/json" },

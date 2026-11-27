@@ -106,9 +106,11 @@ export function Stage() {
     ? { who: "", text: callLabel(call.call!) }
     : toy.naniSaying
       ? { who: "Nani", text: toy.naniSaying }
-      : toy.heard
-        ? { who: "Aarav", text: toy.heard }
-        : null;
+      : toy.notice
+        ? { who: "", text: toy.notice, note: true }
+        : toy.heard
+          ? { who: "Aarav", text: toy.heard }
+          : null;
 
   const pawLabel = toy.listening
     ? "Listening… tap to send"
@@ -141,7 +143,12 @@ export function Stage() {
             </span>
           </div>
           <div className="stg-talk-col">
-            <p className="stg-caption" data-who={caption?.who || undefined} aria-live="polite">
+            <p
+              className="stg-caption"
+              data-who={caption?.who || undefined}
+              data-note={(caption && "note" in caption) || undefined}
+              aria-live="polite"
+            >
               {caption ? (
                 <>
                   {caption.who && <span className="stg-caption-who">{caption.who}</span>}

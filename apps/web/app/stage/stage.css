@@ -116,6 +116,14 @@
   font-weight: 700;
   color: rgb(255 248 238 / 0.42);
 }
+/* No voice or brain key: the server's "Key not set: …" line, calm and smaller, in place of Nani's answer. */
+.stg-caption[data-note] {
+  height: calc(2 * 1.22 * 3.3vh); /* the caption's own box: three smaller lines fit where two big ones go */
+  -webkit-line-clamp: 3;
+  font-size: 2.2vh;
+  font-weight: 700;
+  color: #ffd58a;
+}
 
 .stg-type-form {
   display: flex;

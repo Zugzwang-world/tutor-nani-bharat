@@ -1,10 +1,10 @@
 // ElevenLabs basics shared by routes (server-only).
 import { config } from "./config";
+import { ELEVEN_KEY, requireKey } from "./keys";
 
+/** The key's value; a missing or placeholder key ("your-…") throws at once, before any request goes out. */
 function key(): string {
-  const k = process.env.ELEVENLABS_API_KEY;
-  if (!k) throw new Error("ELEVENLABS_API_KEY missing");
-  return k.replace(/^["']|["']$/g, "");
+  return requireKey(ELEVEN_KEY);
 }
 
 export const STT_MODEL = "scribe_v3";

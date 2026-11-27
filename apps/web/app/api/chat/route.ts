@@ -9,6 +9,7 @@ import { stampOnceDate } from "@/lib/jobs";
 import { CHILD_ID } from "@/lib/config";
 import { getDemoState } from "@/lib/demo-state";
 import { getAllLatest, type WriteResult } from "@/lib/files";
+import { hasBrain, keyNotSet, listNames, missingFor } from "@/lib/keys";
 import { post, recent } from "@/lib/messages";
 import { BOTS, BOT_KEYS, channelName, type BotKey, type MessageMeta } from "@/lib/types";
 
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
   if (!text) return Response.json({ ok: false, error: "text is required" }, { status: 400 });
 
   const child = CHILD_ID;
+  if (!hasBrain()) return withoutBrain(child, sender, text, audioUrl, clientId);
   // "working" broadcasts go out in order on one chain; the chain is awaited before returning.
   let chain: Promise<void> = Promise.resolve();
   const working = (bots: BotKey[]) => {
@@ -206,4 +208,23 @@ export async function POST(req: Request) {
     await chain;
     return Response.json({ ok: false, actions: results, error: (e as Error).message });
   }
+}
+
+/**
+ * No brain key (lib/keys.ts): the parent's message still lands in the chat, then one system line says why no agent
+ * answers. Answers 503 "key not set", which the composer shows on the message if the line has not arrived yet.
+ */
+async function withoutBrain(child: string, sender: string, text: string, audioUrl: string | null, clientId?: string): Promise<Response> {
+  const keys = missingFor(["brain"]);
+  const note = `Key not set: Nani's agents need ${listNames(keys)} to answer.`;
+  try {
+    const meta: MessageMeta = { clientId };
+    if (audioUrl) Object.assign(meta, { kind: "voice", transcript: text });
+    await post(child, sender, "parent", text, meta, audioUrl);
+    await post(child, "system", "system", `🔑 ${note}`, { keyNotSet: keys });
+  } catch (e) {
+    console.error(`[chat] without brain: ${(e as Error).message}`);
+  }
+  console.log(`[chat] ${JSON.stringify({ text: text.slice(0, 60), keyNotSet: keys })}`);
+  return keyNotSet(keys, note);
 }

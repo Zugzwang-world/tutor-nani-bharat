@@ -25,6 +25,7 @@ import { clockParts, demoNow } from "@/lib/clock";
 import { CHILD_ID, config } from "@/lib/config";
 import { stt, tts } from "@/lib/eleven";
 import { getAllLatest } from "@/lib/files";
+import { needKeys } from "@/lib/keys";
 import { parseMarkers, stripMarkers } from "@/lib/markers";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { FILE_NAMES, type AgentFile, type BoardState, type Cue, type FileName, type NaniEvent, type Note, type Turn, type TurnEvent } from "@/lib/types";
@@ -73,6 +74,9 @@ type Timings = Record<string, number>;
 export async function POST(req: Request) {
   const t0 = performance.now();
   const since = () => Math.round(performance.now() - t0);
+  // Without the voice or brain key there is no turn: a 503 "key not set" the toy shows (lib/keys.ts).
+  const noKey = needKeys(["voice", "brain"], "Nani needs {keys} to answer");
+  if (noKey) return noKey;
 
   const form = await req.formData();
   const input = {

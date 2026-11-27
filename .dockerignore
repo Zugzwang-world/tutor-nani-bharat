@@ -1,0 +1,24 @@
+# What never goes into the Docker build context. Env files first: the checkout keeps real keys in
+# apps/web/.env.local, and Next's standalone output would copy any env file it finds into the image.
+**/.env
+**/.env.*
+!.env.example
+
+# Packages and build output (the image installs and builds its own)
+**/node_modules
+**/.next
+**/.vercel
+**/*.tsbuildinfo
+out
+renders
+
+# Git, agents, the founder's files, self-test cache and results
+.git
+.claude
+.kit
+private
+inbox
+scripts/selftest/.cache
+scripts/selftest/out
+.playwright-mcp
+**/.DS_Store

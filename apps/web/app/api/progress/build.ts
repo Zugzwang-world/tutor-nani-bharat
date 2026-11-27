@@ -13,6 +13,7 @@ import { clockParts } from "@/lib/clock";
 import { CHILD_ID, config } from "@/lib/config";
 import { getLatest } from "@/lib/files";
 import { getSection } from "@/lib/files-pure";
+import { hasBrain } from "@/lib/keys";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import type { Cue, MessageMeta, ProgressArea, ProgressDayData, ProgressFeeling, TurnKind } from "@/lib/types";
 import type { ReportData, ReportDay, ReportMoment, ReportView, ReportWord } from "@/components/report/types";
@@ -437,7 +438,7 @@ export async function getToday(opts: { quick?: boolean; rows?: Row[] } = {}): Pr
     stored?.data.summary?.length ? { summary: stored.data.summary, moods: stored.data.moods ?? [], starters: stored.data.starters ?? [] } : null;
   if (fresh) return { day: dayKey, data: assemble(storedLines()!), play: true, pending: false, source: "cache" };
 
-  const noBrain = process.env.PROGRESS_NO_BRAIN === "1";
+  const noBrain = process.env.PROGRESS_NO_BRAIN === "1" || !hasBrain(); // no brain key: the plain lines
   if (opts.quick || noBrain || Date.now() - lastFail < RETRY_AFTER_FAIL_MS) {
     // quick: a full request will write the lines. After a recent failure, the plain lines stand for now.
     return { day: dayKey, data: assemble(storedLines() ?? fallbackLines(f)), play: true, pending: !!opts.quick && !noBrain, source: "fallback" };
