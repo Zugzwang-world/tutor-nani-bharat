@@ -28,20 +28,19 @@
 }
 
 /* Where it sits: clear of each page's own controls. */
-/* The chat: just under its header on a phone; in the free margin at the bottom left on a wide screen. */
-.kn-note[data-place="chat"] {
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(env(safe-area-inset-top, 0px) + 4.6rem);
+/* Centred ones span the width (so the pill can be as wide as its text) and centre the pill inside. */
+.kn-note[data-place="chat"],
+.kn-note[data-place="toy"] {
+  left: 1rem;
+  right: 1rem;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-@media (min-width: 1024px) {
-  .kn-note[data-place="chat"] {
-    left: 1rem;
-    top: auto;
-    bottom: 1rem;
-    transform: none;
-    max-width: calc(50vw - 17rem);
-  }
+/* The chat: just under its header, over the oldest messages in view. */
+.kn-note[data-place="chat"] {
+  top: calc(env(safe-area-inset-top, 0px) + 4.6rem);
 }
 .kn-note[data-place="stage"] {
   left: 1.2vh;
@@ -54,8 +53,6 @@
 }
 /* The toy: at the top, with the toy's own column moved down to make room (the toy's <main> is a body child). */
 .kn-note[data-place="toy"] {
-  left: 50%;
-  transform: translateX(-50%);
   top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
 }
 body:has(> .kn-note[data-place="toy"]) > main {
@@ -132,6 +129,7 @@ body:has(> .kn-note[data-place="toy"]) > main {
 
 .kn-panel {
   pointer-events: auto;
+  max-width: 34rem;
   margin-top: 0.25rem;
   padding: 0.7rem 0.9rem 0.75rem;
   border: 1px solid var(--kn-line);
