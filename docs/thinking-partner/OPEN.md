@@ -2,7 +2,7 @@
 
 <!-- Agree these before a brief is written. Move answered rows to DECISIONS.md. -->
 
-<!-- Rows 1 to 8 from the carry-in (section 7, 28 Nov 2026), in its words. -->
+<!-- Rows 1 to 7 from the carry-in (section 7, 28 Nov 2026), in its words. -->
 
 | # | Question | Options | Recommendation | Status |
 | --- | --- | --- | --- | --- |
@@ -13,4 +13,3 @@
 | 5 | Naming tools in the deck: an earlier rule named only Wispr Flow, but the deck must list its dependencies | Name every dependency on the dependencies slide / keep to Wispr Flow only | Name them on the dependencies slide, because the rules ask for it | open |
 | 6 | The backup brain (Kimi k2.6) is expected to retire in late December 2026 | Keep for Round 2 / pick another backup now | Keep for Round 2; re-check before the finale (unverified date) | open |
 | 7 | Nani's voice is a library stand-in ("Dulari Didi") | Keep / clone the grandma's voice | Keep for Round 2; say so in the honest notes | open |
-| 8 | State on the submission form | The founder's state | Founder to say | open |

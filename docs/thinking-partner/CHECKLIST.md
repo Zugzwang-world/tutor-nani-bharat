@@ -27,5 +27,5 @@
 | 21 | Live link (optional): a public URL showing the same prototype as the repo, reachable during evaluation, self-hosted | Build requirements and FAQ, Live link | The production URL in the form | Coordinator | open |
 | 22 | Repo public at least until the Round 2 results, and until Round 3 ends if shortlisted; everything public and working until 2 Dec | FAQ and submission form, Keep public | Repo and links checked on 1 and 2 Dec | Coordinator | open |
 | 23 | Submit once, by Mon 30 Nov, 11:59 pm IST; Submit is final | Dashboard and Round 2 FAQ | The form's submitted state | Coordinator | open |
-| 24 | Submission form: build type, project name, theme, state, GitHub link, YouTube link, deck PDF, live link | Submission form | Each field filled before Submit (state: OPEN.md row 8) | Coordinator | open |
+| 24 | Submission form: build type, project name, theme, state, GitHub link, YouTube link, deck PDF, live link | Submission form | Each field filled before Submit (state: Maharashtra, DECISIONS 13) | Coordinator | open |
 | 25 | Four checks: repo public and starts without keys; video public or unlisted; deck is a PDF; build instructions read and followed | Submission form | Rows 6 to 10, 14 and 15 done | Coordinator | open |
