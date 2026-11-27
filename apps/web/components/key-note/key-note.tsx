@@ -37,27 +37,26 @@ function summary(st: KeyStatus): string[] {
 }
 
 export function KeyNote() {
-  const [st, setSt] = useState<KeyStatus | null>(null);
-  const [place, setPlace] = useState<Place>("chat");
+  const [shown, setShown] = useState<{ st: KeyStatus; place: Place } | null>(null);
   const [open, setOpen] = useState(false);
   const built = hasSupabasePublic(); // inlined at build: true on Vercel, so nothing below ever runs there
 
   useEffect(() => {
     if (built) return;
     let alive = true;
-    setPlace(placeOf(window.location.pathname));
     fetch("/api/local/status", { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<KeyStatus>) : FALLBACK))
       .catch(() => FALLBACK)
-      .then((s) => {
-        if (alive) setSt(s);
+      .then((st) => {
+        if (alive) setShown({ st, place: placeOf(window.location.pathname) });
       });
     return () => {
       alive = false;
     };
   }, [built]);
 
-  if (built || !st || st.all) return null;
+  if (built || !shown || shown.st.all) return null;
+  const { st, place } = shown;
   const none = !st.voice.set && !st.brain.set && !st.data.set;
   const rows = [
     { name: "Voice", set: st.voice.set, keys: st.voice.keys, off: "Nani's hearing and voice (ElevenLabs)" },
