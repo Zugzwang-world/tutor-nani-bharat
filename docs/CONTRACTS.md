@@ -1,6 +1,6 @@
 # Contracts
 
-The contracts of record for Tutor Nani Bharat: the shared code, the tables, the Realtime channels, the job line format, the child turn, and the sandbox and tour contracts. The code is the source: types live in `apps/web/lib/types.ts`, and where this file and the code differ, the code wins. A change to a contract goes through the Coordinator first (CLAUDE.md, Lanes).
+The contracts of record for Tutor Nani Bharat: the shared code, the tables, the Realtime channels, the job line format, the child turn, and the sandbox and tour contracts. The code is the source: types live in `apps/web/lib/types.ts`, and where this file and the code differ, the code wins. A change to a contract goes through the Coordinator first (CLAUDE.md, Lanes). Production: https://tutor-nani-bharat.vercel.app.
 
 ## Shared code (`apps/web/lib`)
 
@@ -168,7 +168,7 @@ One child turn is one request: `POST /api/turn`. The `/toy` page and the stage's
 | `lastEvent` | JSON `NaniEvent` or `null`: the last thing Nani did that was not a reply, e.g. `{"kind":"reminder","text":"Aarav beta, paani pi lo!","jobKey":"job_…","at":"<ISO>"}`. The page sends it once. |
 | `clockOffsetMs` | The presenter's demo clock offset (`demo_state.clock_offset_ms`, or the latest `toy:aarav` `clock`). `0` is real time. |
 
-Neither a non-empty `text` nor a non-empty `audio` is an empty `heard` and the `not_heard` fallback. There is no `child` field: the route serves `CHILD_ID`.
+With neither a non-empty `text` nor a non-empty `audio`, `heard` is empty and the `not_heard` fallback follows. There is no `child` field: the route serves `CHILD_ID`.
 
 ### Response
 
