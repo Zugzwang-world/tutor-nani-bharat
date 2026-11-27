@@ -39,7 +39,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 
 ### 3 · The core
 - **The core: Nani's loop.** Hear, think, speak: in grandma's voice, in the language of home, with English as the goal.
-- Numbers row: **≈ 0 s** reaction sound · **2.3 s** first sentence (median, beta) · **≈ 1 s** first word, tagged **Target**.
+- Numbers row: **≈ 0 s** reaction sound · **1.97 s** first sentence (median, 28 Nov) · **≈ 1 s** first word, tagged **Target**.
 - Visual: three stations around Nani (Hear: speech to text; Think: the brain + five files; Speak: grandma's voice), a dot circling, small sound waves at Speak.
 
 ### 4 · Parents guide by chatting
@@ -53,7 +53,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 - Visual: an animated sequence diagram with lanes Browser · Cloud · Wall, steps in order: `audio`, `heard`, `say 0 · audio + cue` (the wall shows 🥭), `say 1`, `done · timings`. A side lane `toy:aarav` shows events (reminder, call, clock) arriving.
 
 ### 6 · Software stack
-- **Built on proven services.** Each layer is swappable by config. The brain moves from Kimi to Claude Haiku with one value.
+- **Built on proven services.** Each layer is swappable by config. The brain switches between Claude Haiku and Kimi with one value.
 - Layers sliding in, top to bottom: Child (a browser page: `/toy` for Nani, `/home-base` for the wall) · Edge (Next.js on Vercel, functions in Mumbai `bom1`) · Voice (ElevenLabs Scribe v3 for hearing, Eleven v4 Turbo for the live voice, Eleven v4 for pre-made lines, sound effects, music) · Brain (`kimi-k2.6` now → `claude-haiku-5-5`) · Memory (Supabase: Postgres, Realtime, Storage, Mumbai) · Screens (parents' group chat, the wall, Nani's page).
 - Note: the page's Brain row and its sub-line say Kimi now and Haiku next. Production already runs Claude Haiku 5.5 (`BRAIN_PROVIDER=claude`) with Kimi `kimi-k2.6` as the backup on each call (see Facts to use); the page copy is behind the code.
 
@@ -67,7 +67,7 @@ A short pitch deck that explains the concept and the software of Tutor Nani Bhar
 ## Facts to use
 
 - **Live:** https://tutor-nani-bharat.vercel.app (`/` parents' chat · `/toy` Nani · `/home-base` the wall · `/stage` the one-screen demo).
-- **Beta measurements** (the beta self-test on production): the reaction sound plays about 0 s after the send tap; Nani's first sentence, median 2.3 s. The numbers on the page are typed by hand and later runs differ (the tour's tech card in `content/tour.json` quotes a median of 2.45 s to first audio); refresh them from the latest self-test results (`docs/SELFTEST.md`) before claiming newer ones.
+- **Measurements** (the self-test on production, 28 Nov 2026, the source being `docs/SELFTEST.md`): the reaction sound plays about 0 s after the send tap; Nani's first sentence, median 1.97 s over 22 voice turns; the stage script 15 of 15 on both runs. Refresh the page's numbers from the latest self-test before claiming newer ones.
 - **Target:** first word about 1 s. Always labelled as a target.
 - **Stack:** voice `scribe_v3`, `eleven_v4_turbo`, `eleven_v4`; functions in Vercel `bom1` (Mumbai); Supabase in Mumbai (ap-south-1). Brain: `claude-haiku-5-5` live, thinking off, effort low, with `kimi-k2.6` as the backup on each call; `brain.provider` in `content/demo.config.json` is `kimi` and `BRAIN_PROVIDER=claude` overrides it.
 - **The five agents and their files:** Nani, `persona.md` · Routine, `heartbeat.md` · House rules, `parent.md` · Lessons, `planner.md` · Memory, `brain.md`.
