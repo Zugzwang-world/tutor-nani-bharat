@@ -181,13 +181,11 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
             e.preventDefault();
             sendNowRef.current();
           }}
-          onBlur={(e) => {
-            // Lost the cursor to nothing (a click on the wall or the page): take it back. A click on a button or
-            // another field has a relatedTarget, and the window losing focus keeps this box as activeElement.
-            if (e.relatedTarget) return;
-            setTimeout(() => {
-              if (document.activeElement === document.body || document.activeElement === null) focusHome();
-            }, 0);
+          onBlur={() => {
+            // Lost the cursor to nothing or to a button (a chat bubble, an agent chip, a drawer button): take it back,
+            // so Flow's next paste has somewhere to land. focusHome() never takes it from a text field (the chat
+            // composer) or a dialog (a profile, the call panel); the window losing focus keeps this box as activeElement.
+            setTimeout(() => focusHome(), 0);
           }}
           placeholder={placeholder}
           className="hear-input"
