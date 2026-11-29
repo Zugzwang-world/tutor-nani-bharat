@@ -1,0 +1,179 @@
+<!--
+GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block between
+`<!-- numbers:NAME -->` and `<!-- /numbers:NAME -->` from the JSON file named on the line above it, writes "pending"
+while a value is null, and touches nothing else. Never type a number inside a block or anywhere else in this file.
+Each block is one sentence or one Markdown table, as its source line says. (The README's numbers use a different marker,
+`<!--n:KEY-->`, which `node scripts/wispr/numbers.mjs` fills; do not mix the two.)
+Block names in this file:
+  training, dataset, heldout-prompts, asr-rows, judge-test, judge-dev, hypotheses, misread-share, weights, onDevice
+-->
+
+# The Kid Learner Model: model card
+
+A research prototype. It is the model behind Learner Mode for Wispr Flow ([spec](../spec/learner-mode.md)), built for Tutor Nani Bharat on 30 Nov 2026, in one unattended run ([brief TN-03](../briefs/TN-03-kid-learner-model-8h.md)). The numbers are in `content/kid-model.json` and `content/learner-judge.json`; the benchmark they come from is described in [BENCH.md](BENCH.md).
+
+Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0.
+
+The dataset asks to be cited as: D. Agarwal, J. Gupchup and N. Baghel, "A Dataset for Measuring Reading Levels In India At Scale", ICASSP 2020, DOI 10.1109/ICASSP40776.2020.9053380.
+
+## What it is
+
+One base model and two heads.
+
+- **Base:** OpenAI Whisper small (`openai/whisper-small`), or Whisper base if 50 timed training steps showed a useful number of epochs would not fit the training window. The block below says which was used and how long it took.
+- **Kid ASR** is a LoRA fine-tune of the base on children's voices. It is for hearing what a child meant. It is trained on clips the examiner marked as read correctly, with the prompt text as the target, the language token set per item and no timestamps.
+- **The Learner Judge** is a verifier. It reads the same audio together with the target word, and gives a score and one of three verdicts: `correct`, `close` or `wrong`. It does not transcribe. It is a small classifier trained on the examiner's `isCorrect` label, on features the Kid ASR head computes.
+
+It runs on device, on the stage Mac, on Apple's MPS. The audio never has to leave the machine.
+
+<!-- source: content/kid-model.json → base, lora, training; sentence plus table -->
+<!-- numbers:training -->
+pending
+<!-- /numbers:training -->
+
+## Why
+
+Dictation is built to fix what you said. For a child learning English, the mistake is the point. Flow writes "Moon" when he said "mun", and a teacher needs to know he said "mun". We call a system's text equalling the prompt on a clip the examiner marked misread a **snap**: the system snapped the child's attempt onto the word he was asked to read, and hid the mistake. The model has two jobs: hear a child's English better than the base model does, and say whether the word was right, so that Nani can answer a near miss with "phir se bolo" and not with a wrong word.
+
+Wispr Flow is the customer this is built for. A model like this is what Flow would need to serve children who are learning English from their home language, in India first.
+
+## Intended use, and not
+
+- **Intended:** a demonstration, to show that the idea works and to give Wispr Flow a recipe it can repeat on its own data; and Nani's pronunciation feedback in this repo's demo.
+- **Not intended:** grading or ranking a child; any decision about a child's schooling; any use with a child outside a demo with a parent present; any commercial use of the weights (the data licence forbids it); any claim about a child's exact age or about children in general.
+- **A verdict is a nudge, not a mark.** Nani says "phir se bolo" for a near miss and never tells a child he is wrong unless the judge is sure (the "wrong" threshold is set so that a correct reading is rarely judged wrong; the rate is in the results).
+
+## Data
+
+The ASER dataset, from Pratham, collected in 2019: children reading aloud in a field assessment, recorded with an Android app, with the examiner's mark of whether each item was read correctly. Its address is https://github.com/PrathamOrg/ASER-Dataset. Its licence is CC BY-NC-SA 4.0 (non-commercial, credit, share-alike). No audio, no clip and no weight is in this repo. [LOOKUPS.md](../LOOKUPS.md) holds what we checked and when.
+
+What we used:
+
+- **Children in classes 1 to 3** from the Hindi RJ and Hindi UP folders (Rajasthan and Uttar Pradesh). Classes 4 and 5 only as extra training data, never as test. No Marathi.
+- **English:** capital letters, small letters, words (three-letter words such as sun, cat and man) and sentences. **Hindi:** letters and words. No paragraphs or stories.
+- **Converted** from the dataset's AMR-WB clips to 16 kHz mono WAV.
+- **Anonymised.** Children are `k-0001` and so on; the map back to the dataset's zip names stays in a private file. The dataset's JSON carries device IDs, which are never committed.
+
+<!-- source: content/wispr-bench.json → dataset.{children,clips,hours,split}; one sentence -->
+<!-- numbers:dataset -->
+pending
+<!-- /numbers:dataset -->
+
+**The split is by child, never by clip,** so no child is in two sets. 70% to train, 10% dev and 20% test, stratified by class and region; the 70% is cut into `asr` (trains the Kid ASR head, 56% of children) and `judge` (trains the judges only, 14%, on children the head never saw). `noOfMistakes` is a section total with `200` as a placeholder, so it is never used per clip.
+
+**Held-out prompts.** The English prompt set is small: 24 capital letters, 23 small letters, 28 three-letter words and 22 sentences. So about a fifth of the words and of the letters is held out of all training, and a letter counts in both cases. That gives two test conditions, always reported apart: **new children on seen prompts**, and **new children on unseen prompts**. The second one is the honest test of whether the model learned to hear English, or only learned these 70-odd prompts.
+
+<!-- source: content/wispr-bench.json → dataset.heldoutPrompts; one sentence -->
+<!-- numbers:heldout-prompts -->
+pending
+<!-- /numbers:heldout-prompts -->
+
+## Training
+
+- **Method:** LoRA through transformers and peft on MPS, on the attention layers of the encoder and the decoder of the base. The adapter's rank, alpha, dropout and trainable parameters are in the training block above.
+- **Which clips:** correct readings of the `asr` children, with `que_text` as the text.
+- **Which checkpoint:** the one with the lowest character error rate on the dev children, with early stopping, saving often so a stop loses little. The test children were never looked at before the final evaluation.
+- **The judge:** logistic regression or a small gradient-boosted model, trained on the `judge` children's `isCorrect`, on features computed by the Kid ASR head: the log-likelihood of the target text, the log-likelihood of the model's own free decode, the difference between the two, the edit and sound distance between that decode and the target, the clip's duration, the item type and the language. The two thresholds are chosen on the dev children, then the test children are evaluated once.
+- **The cloud judge** (the fallback on Vercel) is a logistic regression on features of an ElevenLabs Scribe transcript made without keyterms, trained on the same splits, as JSON weights. It is reported next to the on-device judge.
+- **Normalisation.** One module, in Python and TypeScript, passes the same cases in `content/learner-normalize-cases.json`: case and punctuation; English letter names in Roman letters and in Devanagari ("ay", "bee", "em" and ए, बी, एम), since the Vaani Hindi model writes them so; a capital and a small letter count as the same letter; for Hindi, Unicode NFC and the nukta and chandrabindu variants, with Devanagari to Roman transliteration for comparing across scripts.
+
+## Results
+
+Every number below comes from the JSON files. The test conditions are written under each block. The full tables, with n clips, n children and the condition next to each cell, are in [BENCH.md](BENCH.md).
+
+### The hearing head, against the base model (H1)
+
+The fair comparison is the base Whisper small run in the same runtime with the same decoding (greedy, no prompt, the language set per item). On children in classes 1 to 3, for English letters and words read correctly: exact match after normalising, and character error rate, for seen and for unseen prompts.
+
+<!-- source: content/kid-model.json → asr.rows, paired with the base rows of content/wispr-bench.json; Markdown table -->
+<!-- numbers:asr-rows -->
+pending
+<!-- /numbers:asr-rows -->
+
+### The judge (H2)
+
+Test children (held out), the examiner's label as the truth. Accuracy and balanced accuracy (the mean of the recall on correct readings and the recall on misreads), the false-alarm rate (a correct reading judged `wrong`), the share of misreads caught (judged `wrong` or `close`), the verdict counts, and the same numbers for "his text equals the prompt", the shortcut a dictation system implies, with base Whisper small and with Scribe. The on-device judge and the cloud judge are shown side by side. For English sentences it is set against the dataset paper's 86%, which is a different test (see Limits).
+
+<!-- source: content/kid-model.json → judge.test, and content/learner-judge.json → metrics.test; Markdown table -->
+<!-- numbers:judge-test -->
+pending
+<!-- /numbers:judge-test -->
+
+The thresholds were chosen on the dev children:
+
+<!-- source: content/kid-model.json → judge.thresholds and judge.dev; one sentence -->
+<!-- numbers:judge-dev -->
+pending
+<!-- /numbers:judge-dev -->
+
+### The hypotheses
+
+These were written before any training, in brief TN-03 (committed as d78b759 on 30 Nov 2026). A result counts only on held-out children. Each is reported whether it held or not.
+
+- **H1.** On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base Whisper small run in the same runtime with the same decoding: higher exact match and lower CER, for seen and unseen prompts.
+- **H2.** On test children the Learner Judge has higher balanced accuracy than "his text equals the prompt", using base Whisper small and using Scribe. On English sentences it beats the paper's 86%. Report how far it is from 95%, the bar the paper says field use needs, the false-alarm rate and the share of misreads caught.
+- **H3.** Report every system's snap rate. Fine-tuning on correct readings may make the Kid ASR head snap more than the base model; say so if it does. Report how many misreads each dictation system hid that the judge recovers.
+- **H4.** Kid Guard catches a red-team set (crude words in Hindi and English, in both scripts, mishearings, invented phrases) with few false alarms on clean test transcripts ([GUARD.md](GUARD.md)).
+- **H5.** (Stretch.) Replaying each test child's items in order, with recognition biased by his own earlier words, raises accuracy; report the snap rate it costs.
+
+<!-- source: content/kid-model.json → hypotheses[].{id,held,result}; Markdown table, one row per hypothesis -->
+<!-- numbers:hypotheses -->
+pending
+<!-- /numbers:hypotheses -->
+
+## Limits
+
+Read these before reading any number above.
+
+- **There are no human transcripts of what a child said on a misread clip.** The only truth on a misread clip is the examiner's mark. A clip marked correct can use the prompt as its reference; a clip marked misread cannot. So a snap means "the text equals the prompt on a clip an examiner marked misread". It can also mean the examiner was wrong, or that the clip was marked on something other than the word. We cannot tell which.
+- **Letters are rarely misread.** In the scout's sample of 240 children (RESEARCH.md), examiners marked capital letters misread 12% of the time and small letters 8%, against about 25% for words and 23% for sentences. A test set with so few misreads makes accuracy easy to inflate, so every metric is reported with its class balance, balanced accuracy is used for the judge, and the snap rate is taken from words and sentences first. The share on our own test children:
+
+<!-- source: content/wispr-bench.json → dataset.misreadShare; one sentence -->
+<!-- numbers:misread-share -->
+pending
+<!-- /numbers:misread-share -->
+- **Classes 1 to 3 stand for "ages 5 to 8", and no exact age is claimed.** The dataset's `ageGroup` field is unreliable (it has buckets such as "less than 5 years" and "15-18years", against a README that says 6 to 14), so we filter on `studClass`. In the sample, children in classes 1 to 3 were mostly aged 7 to 10, some 5 to 7, a few younger or older.
+- **The paper's test set differs from ours.** The dataset paper's 86% is for telling whether a child is at sentence level, from a commercial speech-to-text service's output and confidence, with a random forest, on a split the paper does not state. Our judge answers a different question, per clip, on held-out children. We show both numbers side by side because the paper gives the only reference point, and we never present it as a like-for-like win.
+- **The spot check of 14 clips is not evidence.** The scout's first look at whisper.cpp and the Vaani model on 14 clips from two children is how we chose what to test. We never quote it as a result.
+- **One dataset, one app, one year.** Test children come from the same collection as the training children: same app, same field assessment, same examiners, two states. We have no test on another dataset or in a classroom. The Wispr Flow sample (50 clips played through a speaker) is the only out-of-distribution check, and it is indicative.
+- **Reading aloud, not talking.** The clips are a child reading a prompt. Nani's turns are conversation. We have not tested the model on a child talking to Nani.
+- **Accent is not mistake, and we cannot separate them.** The examiner's mark decides. If examiners were lenient or strict about Indian-English pronunciation, the model learned that.
+- **Letters and words only for Hindi, and no Marathi.**
+- **Sending clips to a commercial service.** The baselines send test clips to ElevenLabs Scribe (and the Flow sample sends 50 clips through Flow's cloud transcription, with its "Improve the model" setting off). Under the "never send audio anywhere but the call that checks it" rule that is allowed. Whether non-commercial research on a hackathon is within the licence is our reading, not legal advice; ElevenLabs' retention of API audio was not checked; and Flow's default for Dictation Cloud Storage is not stated on its page ([LOOKUPS.md](../LOOKUPS.md)).
+- **Size.** About 1,800 children in classes 1 to 3 is extrapolated from a sample of 240, and the exact counts are in the dataset block above.
+
+## The licence, and what it means
+
+The data is CC BY-NC-SA 4.0: use for non-commercial purposes only, credit required, and anything shared that is built from it carries the same licence. Our reading, not legal advice:
+
+- The audio, the clips cut from it and the trained weights stay out of git and off Vercel. They live on this Mac in a folder outside the repo.
+- The weights are a research demo under that licence. We upload them to Hugging Face, under CC BY-NC-SA 4.0, only if a token is already on the Mac; otherwise it is a founder ask.
+- This repo's code is MIT. The code is not built from the data; the weights are.
+- The credit line and the paper's citation, given at the top of this card, go wherever these numbers go: the README, `/wispr-flow`, the deck and the video.
+
+<!-- source: content/kid-model.json → weights.{where,license,huggingFace}; one sentence -->
+<!-- numbers:weights -->
+pending
+<!-- /numbers:weights -->
+
+## How the model runs
+
+`uv run scripts/learner/serve.py` starts the on-device service at `http://127.0.0.1:8765/check`; it speaks the same contract as the cloud route `/api/learner` ([spec](../spec/learner-mode.md), [CONTRACTS.md](../CONTRACTS.md)). Latency per clip on this Mac:
+
+<!-- source: content/kid-model.json → onDevice.latencyMs; one sentence -->
+<!-- numbers:onDevice -->
+pending
+<!-- /numbers:onDevice -->
+
+## How Wispr Flow would retrain it
+
+Our weights prove the recipe on public research data under a non-commercial licence. They are not a product. Flow would run the same steps on its own data, with its own consent:
+
+1. **Collect consented reading audio from parents,** for children with a parent present: a prompt, the audio, and a mark of read correctly or not from a parent or a teacher. Flow's own terms put the age floor at 13 in the US and 16 elsewhere, so this needs Flow to change its terms or ship a parent-held profile ([LOOKUPS.md](../LOOKUPS.md)).
+2. **Split by child.** One part trains the hearing head, a second trains the judge (children the head never saw), a third picks thresholds, a fourth is looked at once.
+3. **Train the hearing head** with LoRA on correct readings, the checkpoint chosen on the dev children.
+4. **Train the judge** on features from that head, and pick the "wrong" threshold so that a correct reading is rarely judged wrong.
+5. **Test on held-out children,** on seen and unseen prompts, and publish the snap rate next to the accuracy.
+6. **Keep it getting better per child.** The data engine's word profiles feed each child's Dictionary and each turn's context; a replay of held-out children shows the loop.
+
+The code for every step is `scripts/learner/`, in this repo under the MIT licence; `uv run scripts/learner/run.py all` runs the stages from the manifest to the JSON.
