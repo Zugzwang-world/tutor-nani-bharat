@@ -14,7 +14,18 @@
 //                           ages 5 to 9 are equally large; the census is from 2011)
 //   DICTIONARY_ROWS         lines in docs/wispr/dictionary.csv (written by scripts/wispr/export.mjs)
 //   SNIPPET_COUNT           entries in docs/wispr/snippets.json
+//   LEARNER_*               the Learner Mode numbers (TN-03), read from content/wispr-bench.json, kid-model.json,
+//                           learner-judge.json and learner-engine.json (written by `uv run scripts/learner/run.py all`).
+//                           The unit is inside the value ("37%", "412 ms", "1,234"), so a deck line or a README line
+//                           never adds one; a value not yet measured (null in the JSON) is the word "pending".
+//                           Listed in LEARNER_KEYS below, each with the JSON path it is read from.
 // Where each sourced number comes from: docs/deck/numbers.md.
+//
+// Two marker systems, kept apart:
+//   <!--n:KEY-->value<!--/n-->            README.md and docs/spec/flow-settings.md; this script fills them.
+//   <!-- numbers:NAME --> ... <!-- /numbers:NAME -->   blocks (tables and sentences) in docs/learner/*.md; the bench script
+//                                          (scripts/learner/run.py) fills them. This script never touches docs/learner/.
+// `uv run scripts/learner/run.py all` should end by running this script, so one command refreshes everything.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -36,6 +47,73 @@ const dict = join(ROOT, "docs/wispr/dictionary.csv");
 if (existsSync(dict)) numbers.DICTIONARY_ROWS = String(readFileSync(dict, "utf8").split("\n").filter(Boolean).length);
 const snips = join(ROOT, "docs/wispr/snippets.json");
 if (existsSync(snips)) numbers.SNIPPET_COUNT = String(JSON.parse(readFileSync(snips, "utf8")).length);
+
+// ---- Learner Mode numbers (TN-03) ----
+const readJson = (rel) => {
+  const f = join(ROOT, rel);
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
+};
+const bench = readJson("content/wispr-bench.json") ?? {};
+const kid = readJson("content/kid-model.json") ?? {};
+const judge = readJson("content/learner-judge.json") ?? {};
+const engine = readJson("content/learner-engine.json") ?? {};
+
+const PENDING = "pending";
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const pct = (v) => (isNum(v) ? `${(Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, "")}%` : PENDING);
+const count = (v) => (isNum(v) ? v.toLocaleString("en-US") : PENDING);
+const ms = (v) => (isNum(v) ? `${Math.round(v)} ms` : PENDING);
+const hours = (v) => (isNum(v) ? `${(Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "")} hours` : PENDING);
+const held = (id) => {
+  const h = (kid.hypotheses ?? []).find((x) => x.id === id);
+  return !h || h.held === null || h.held === undefined ? PENDING : h.held ? "held" : "did not hold";
+};
+const headline = bench.headline ?? {};
+const judgeTest = kid.judge?.test ?? judge.metrics?.test ?? null; // the on-device judge's test metrics, else the cloud judge's
+const sysLabel = (id) => (bench.systems ?? []).find((x) => x.id === id)?.label ?? id ?? null;
+// The Wispr Flow sample's snap rate: among rows for system "wispr-flow" in English with a snap rate, the "all" item group, else the row with the most misreads.
+const flowRows = (bench.rows ?? []).filter((r) => r.system === "wispr-flow" && r.lang === "en" && isNum(r.snapRate));
+const flowRow = flowRows.find((r) => r.item === "all") ?? [...flowRows].sort((a, b) => (b.nMisread ?? 0) - (a.nMisread ?? 0))[0] ?? null;
+const bar = isNum(headline.fieldBar) ? headline.fieldBar : 0.95;
+const paper = isNum(headline.paperBaseline) ? headline.paperBaseline : 0.86;
+const gap = isNum(headline.judgeAcc) ? Math.round((bar - headline.judgeAcc) * 1000) / 10 : null; // percentage points from the field bar
+
+// key -> [value, the JSON path it comes from]. Add a key here, then use <!--n:KEY--> in the README or {{KEY}} in the deck.
+const LEARNER_KEYS = {
+  LEARNER_STATUS: [bench.status ?? "placeholder", "wispr-bench.json status"],
+  LEARNER_CREDIT: [bench.credit ?? "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0.", "wispr-bench.json credit"],
+  LEARNER_PAPER_BASELINE: [pct(paper), "wispr-bench.json headline.paperBaseline"],
+  LEARNER_FIELD_BAR: [pct(bar), "wispr-bench.json headline.fieldBar"],
+  LEARNER_DATASET_CHILDREN: [count(bench.dataset?.children), "wispr-bench.json dataset.children"],
+  LEARNER_DATASET_CLIPS: [count(bench.dataset?.clips), "wispr-bench.json dataset.clips"],
+  LEARNER_DATASET_HOURS: [hours(bench.dataset?.hours), "wispr-bench.json dataset.hours"],
+  LEARNER_TEST_CHILDREN: [count(headline.children), "wispr-bench.json headline.children"],
+  LEARNER_TEST_CLIPS: [count(headline.clips), "wispr-bench.json headline.clips"],
+  LEARNER_SNAP_RATE: [pct(headline.snapRate), "wispr-bench.json headline.snapRate"],
+  LEARNER_SNAP_SYSTEM: [headline.snapSystem ? sysLabel(headline.snapSystem) : PENDING, "wispr-bench.json headline.snapSystem (label from systems[])"],
+  LEARNER_FLOW_SNAP_RATE: [flowRow ? pct(flowRow.snapRate) : PENDING, 'wispr-bench.json rows, system "wispr-flow", lang en, item "all" else most misreads'],
+  LEARNER_FLOW_SAMPLE_N: [flowRow ? `${count(flowRow.nClips)} clips` : PENDING, "the same row's nClips"],
+  LEARNER_JUDGE_ACC: [pct(headline.judgeAcc), "wispr-bench.json headline.judgeAcc (English sentences, test children)"],
+  LEARNER_JUDGE_BAL_ACC: [pct(headline.judgeBalancedAcc), "wispr-bench.json headline.judgeBalancedAcc"],
+  LEARNER_JUDGE_GAP_TO_BAR: [gap === null ? PENDING : gap > 0 ? `${gap} points` : "at or above the bar", "headline.fieldBar minus headline.judgeAcc, in points"],
+  LEARNER_JUDGE_VS_PAPER: [isNum(headline.judgeAcc) ? (headline.judgeAcc > paper ? "above" : headline.judgeAcc < paper ? "below" : "level with") : PENDING, "headline.judgeAcc against headline.paperBaseline"],
+  LEARNER_FALSE_ALARM: [pct(judgeTest?.falseAlarmRate), "kid-model.json judge.test.falseAlarmRate (else learner-judge.json metrics.test)"],
+  LEARNER_MISREADS_CAUGHT: [pct(judgeTest?.misreadCaught), "kid-model.json judge.test.misreadCaught"],
+  LEARNER_GUARD_CATCH: [pct(bench.guard?.redTeam?.rate), "wispr-bench.json guard.redTeam.rate"],
+  LEARNER_GUARD_FALSE_ALARM: [pct(bench.guard?.clean?.rate), "wispr-bench.json guard.clean.rate"],
+  LEARNER_H1: [held("H1"), "kid-model.json hypotheses H1.held"],
+  LEARNER_H2: [held("H2"), "kid-model.json hypotheses H2.held"],
+  LEARNER_H3: [held("H3"), "kid-model.json hypotheses H3.held"],
+  LEARNER_H4: [held("H4"), "kid-model.json hypotheses H4.held"],
+  LEARNER_H5: [held("H5"), "kid-model.json hypotheses H5.held"],
+  LEARNER_MODEL_BASE: [kid.base ?? PENDING, "kid-model.json base"],
+  LEARNER_ONDEVICE_MS: [ms(kid.onDevice?.latencyMs?.median), "kid-model.json onDevice.latencyMs.median"],
+  LEARNER_ENGINE_CHILDREN: [count(engine.children), "learner-engine.json children"],
+  LEARNER_ENGINE_WORDS: [count(engine.wordsChecked), "learner-engine.json wordsChecked"],
+  LEARNER_ENGINE_CAUGHT: [count(engine.mistakesCaught), "learner-engine.json mistakesCaught"],
+  LEARNER_ENGINE_HIDDEN: [count(engine.hiddenByDictation), "learner-engine.json hiddenByDictation"],
+};
+for (const [key, [value]] of Object.entries(LEARNER_KEYS)) numbers[key] = String(value);
 
 const body = JSON.stringify(numbers, null, 2) + "\n";
 if (readFileSync(NUMBERS, "utf8") !== body) {
@@ -60,5 +138,7 @@ for (const rel of FILES) {
 }
 
 console.log(`${CHECK ? "checked" : "filled"} ${filled} number markers in ${FILES.join(", ")}; ${Object.keys(numbers).length} numbers in docs/deck/numbers.json`);
+const pendingLearner = Object.entries(LEARNER_KEYS).filter(([, [v]]) => v === PENDING).map(([k]) => k);
+console.log(`learner numbers: ${Object.keys(LEARNER_KEYS).length - pendingLearner.length} of ${Object.keys(LEARNER_KEYS).length} measured (bench status: ${bench.status ?? "no file"})${pendingLearner.length ? `; pending: ${pendingLearner.join(", ")}` : ""}`);
 for (const s of stale) console.log(`stale: ${s}`);
 if (CHECK && stale.length) process.exit(1);
