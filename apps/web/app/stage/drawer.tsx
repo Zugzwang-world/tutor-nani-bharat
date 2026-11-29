@@ -248,7 +248,7 @@ export function PresenterDrawer({ p, open, onClose }: { p: Presenter; open: bool
         </button>
       </div>
       <p className="stg-dr-hint">
-        Space or the paw: tap to talk, tap to send · <kbd>⌥P</kbd> this drawer
+        Flow writes in Aarav's line and sends by itself · the paw: tap to talk, tap to send · the shortcuts work in the line box · <kbd>⌥P</kbd> this drawer
       </p>
 
       <h3 className="stg-dr-sub">Last 10 turns (ms)</h3>
