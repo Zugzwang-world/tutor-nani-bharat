@@ -42,6 +42,7 @@ Facts the app, the scripts or the plans rely on, checked on the web on 28 Nov 20
 | Wispr Flow: plans | Free on desktop: 2,000 words a week; sources conflict (3,000 on Android, a 5,000 hard ceiling resetting Sunday midnight PT). Pro $15 a month or $144 a year; students 50% off; no hackathon offer found | docs.wisprflow.ai/articles/9559327591-flow-plans-and-what-s-included; wisprflow.ai/pricing; wisprflow.ai/students | 2026-11-28 | Excerpt, pages not opened; the word limits conflict |
 | Wispr Flow: Notetaker | A meeting notetaker in beta; copy as Markdown (notes, chat, transcript) on Mac and Windows, no file download; share links show the summary only; a read-only connector to Claude on the free plan | docs.wisprflow.ai/articles/5073796184-sharing-meeting-notes-from-notetaker-beta; wisprflow.ai/notetaker | 2026-11-28 | Excerpt, pages not opened |
 | Wispr Flow: latency | No measured figure published; a 700 ms design target in an engineering post; transcription runs in the cloud | wisprflow.ai/post/technical-challenges | 2026-11-28 | Excerpt; a target, not a measurement |
+| Chrome: a clipboard paste into a text field | In headless Chromium (Playwright 1.64.1), a real clipboard paste (Meta+V) fires an `input` event with `inputType` `insertFromPaste`; `keyboard.insertText` fires `insertText` with no key events. Wispr Flow's own paste into Chrome is still unverified (OPEN 28) | This repo's gates and the hearing lane's checks (`scripts/selftest/stage-page.mjs`) | 2026-11-29 | Confirmed for Chrome's paste; Flow's: unverified |
 
 ## What follows from them
 

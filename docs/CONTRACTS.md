@@ -231,6 +231,7 @@ export function isTouchDevice(): boolean;
 
 - On a desktop, an insertion is a dictation when `inputType` is `insertFromPaste`, `insertFromDrop` or `insertReplacementText`, or it is any `insert…` with no plain typing key (one printable character without Cmd, Ctrl or Alt) in about the previous 100 ms. A short value poll catches insertions that fire no input event.
 - On a touch device there are no reliable key events: `touchRule: "any"` (Nani's box) counts every insertion; `"multiword"` (the composer) counts an insertion of two or more words in one input event (the Flow keyboard and the Flow Bubble insert the whole transcript at once).
+- In a React-controlled field, the `onInsert` callback must not set the field's state itself (React would redraw the old text and lose the words): act in `onChange`, as the composer does.
 - What happens next belongs to the caller: Nani's box auto-sends a dictation after a short quiet gap (folding a trailing Enter or a second paste into one send); the composer shows a short "Sending…" countdown that a tap cancels, and Enter sends at once, never twice.
 
 ### The session by voice (TN-01)

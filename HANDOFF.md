@@ -1,43 +1,41 @@
 # Handoff
 
-Updated: 28 Nov 2026, about 02:15 IST, after the Step 0 run (the working app brought into this repo).
+Updated: 29 Nov 2026, about 18:45 IST, after run TN-01 (the Wispr Flow layer, unattended).
 
 A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then docs/thinking-partner/NOW.md.
 
 ## State
 
-- The working app is on `main` and live: https://tutor-nani-bharat.vercel.app (`/stage` is the demo; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
-- On 28 Nov the stage script passed 15 of 15 on both runs of the latest self-test, on the live code; the median time to Nani's first sentence was 2.46 s over 22 voice turns, with 0 turns on Kimi (an earlier run: 1.97 s, 1 fallback). Results: docs/SELFTEST.md.
-- `/preflight` passed on 28 Nov: Supabase, ElevenLabs (about 98,000 characters left of 171,111), Anthropic (claude-haiku-5-5) and Kimi (about 11.5 in balance).
-- No keys and Docker: merged and checked on a fresh clone. `docker compose up --build` with no `.env` serves http://localhost:3000; every page renders from the seed in memory and keyed features say "key not set". The no-keys code: `apps/web/lib/keys.ts` (which keys are set), `apps/web/lib/local/` (in-memory store, query, bus, routes), `apps/web/app/api/local/[...path]/route.ts`, `apps/web/components/key-note/`. Docker: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, README.docker.md. Use `/Applications/Docker.app/Contents/Resources/bin/docker` (the `/usr/local/bin/docker` link is stale).
-- Round 2 work (the Wispr Flow hearing layer) has not started; it begins after office hours.
+- Main (405ee7f) is live at https://tutor-nani-bharat.vercel.app (`/stage` is the demo; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
+- Run TN-01 merged three candidates, each gated on its merged tree (the 15-step self-test, the no-keys Docker check, the build and key scan): (1) the contract, the gates, the hearing layer and the docs; (2) Nani's side (`source`, "Bye Nani!" and the session note, the persona lines, the reminder-answer fix) and the parents' dictation; (3) the new turn client as the default, the old loop deleted. The last gate: `script --via flow` 15 of 15 plus step 16. The run log: `docs/verify/TN-01-run.md`; the calls: DECISIONS 50 to 78.
+- Production at T0 scored 13 of 15 (step 10 failing twice); the counting line in the persona fixed it. Step 13 (the call after "Haan!") is brain variance (OPEN 29).
+- `/preflight` at the end: Supabase, Anthropic and Kimi working; ElevenLabs 82,286 characters left (reserve 50,000).
+- Not built: the Flow API adapter (OPEN 32). Unverified: a real Flow paste into Chrome and whether the page sees the Flow key (OPEN 28), children's voices on Flow (OPEN 25), real phones (OPEN 15, 30, 31).
 
 ## Running
 
-- **Vercel:** project `tutor-nani-bharat`, team hrizzup (`--scope hrizzup`), root `apps/web`, functions in bom1, Node 26.x, files outside the root on. `main` deploys to production through the Git integration; pushed branches get previews behind the Vercel login. Env vars (Production and Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY`, `KIMI_API_KEY`, `BRAIN_PROVIDER=claude`. Env changes apply only to new deployments.
-- **Supabase:** the existing project, reached only through those env vars, and shared with an earlier deployment that also writes to it. The schema of record is `supabase/migrations/20261128000000_baseline.sql` (idempotent). Never run destructive SQL on it. A read-only look: `supabase db query --remote=<ref> --read-only "<sql>"` from a scratch folder (the ref is in the project URL in `apps/web/.env.local`).
-- **Brain:** `BRAIN_PROVIDER=claude` overrides `brain.provider` ("kimi") in content/demo.config.json. To roll back, set it to `kimi` in Vercel and push any commit. `done.ms` and `turns.timings` carry `brainProvider` and `brainAttempt`.
-- **Keys:** `apps/web/.env.local` in the main checkout (gitignored), the same values as Vercel. Never print one. The repo is public.
-- **Reset:** `curl -X POST https://tutor-nani-bharat.vercel.app/api/reset` restores the seed (every date moved so it ends yesterday), the sample history and the real clock, then warms the brain, the voice and the database. `?warm=0` skips the warm-up. On the stage: Alt+P, Reset, tap again, "Ready".
-- **Self-test, one at a time, against production:** `python3 -I scripts/selftest/selftest.py script --runs 2` (about 3 minutes), then `bubbles`, then `offscript`. Each appends to docs/SELFTEST.md; `all` overwrites it.
+- **Vercel:** project `tutor-nani-bharat`, team hrizzup, root `apps/web`, bom1, Node 26.x. `main` deploys to production through the Git integration; pushed branches get previews behind the Vercel login. Protection Bypass for Automation exists (note "TN-01 self-test automation"); its secret is `VERCEL_AUTOMATION_BYPASS_SECRET` in `apps/web/.env.local` (never print it; the key scan greps for it).
+- **Supabase:** shared with an earlier deployment; never destructive SQL. A reset from a preview writes that branch's seed into the database production reads: after a preview gate that does not end in a merge, reset production.
+- **Brain:** `BRAIN_PROVIDER=claude` in Vercel; Kimi is the per-call backup.
+- **Gates, one at a time, from a worktree of the candidate:**
+  - `SELFTEST_ENV_FILE=<main checkout>/apps/web/.env.local SELFTEST_BASE=<preview> python3 -I scripts/selftest/selftest.py script --via flow --runs 1` (the gate; step 16 is reported). The env file setting is needed in any worktree outside `.claude/worktrees/`.
+  - The API mode: the same without `--via flow`.
+  - `scripts/selftest/docker-check.sh <ref> [port]` (the no-keys Docker check on a fresh clone; it cleans up after itself; it refuses below 6 GB free).
+  - `pnpm build` and the key scan of `git diff origin/main..HEAD`.
+- **Worktrees:** a symlinked `node_modules` breaks Turbopack (every page 500, or "Could not find the Next.js package"); run `pnpm install --frozen-lockfile --offline` in the worktree instead (store hardlinks, seconds).
+- **Docker:** the Desktop credential helper hangs in an unattended shell; `docker-check.sh` uses a private config without it.
 
 ## Branches
 
-None open: both Step 0 lanes are merged and deleted. Lanes push `lane/*` branches; the Coordinator merges them into `main` and deletes them.
+None open: every lane and candidate branch of TN-01 is merged and deleted. `lane/turn`'s history is in main through `lane/turn-default`.
 
 ## Next actions, in order
 
-1. `/kit:scope` on the chosen approach (BRIEF, Approach; office hours done 29 Nov, DECISIONS 33 to 49), with OPEN 22 to 27.
-2. Before any demo: `/preflight`, then `selftest.py script --runs 1`, then a reset.
-3. The founder's Project steps in `project/FOUNDER_STEPS.md` (the claude.ai Project syncs CLAUDE.md and docs/).
-4. Small fixes from OPEN: the chat header title at 1440×900 (OPEN 10), dateless profile examples (OPEN 17).
-5. The deck and the video (CHECKLIST 14 to 20), then the submission form (state: Maharashtra).
+1. The founder's Flow setup and voice test (`docs/spec/flow-settings.md`); read `/stage?flowlog` into SELFTEST.md, LOOKUPS and OPEN 24, 25, 28.
+2. Before the video: `/preflight`, then `script --via flow --runs 3` on production, then a reset.
+3. The video (`docs/video/shot_list.md`), the deck PDF from `docs/deck/deck.yaml` (`node scripts/wispr/numbers.mjs` refreshes the numbers), then the submission form (state: Maharashtra).
+4. Real-user sessions (`docs/users/`), resetting production after each.
 
 ## Gotchas
 
-See CLAUDE.md, Gotchas. The ones that bite first:
-- Never send `temperature` to Claude Haiku 5.5 or Kimi k2.6; never send parallel brain requests.
-- Only the Coordinator calls `/api/reset`: it wipes the shared chat and turns.
-- Commit `pnpm-lock.yaml` with any package change.
-- The Reset button on the stage asks for a second tap.
-- Before every push: scan the diff for key patterns; the repo is public.
+See CLAUDE.md, Gotchas. New in TN-01: Playwright's `insertText` and `fill()` count as Flow dictations (a typed line in a test is `keyboard.type` plus Enter); a React-controlled field must act on a dictation in `onChange`; the page sends the last reminder once as `lastEvent`, so a turn right after a reminder is checked for answering words before Routine quotes it.
