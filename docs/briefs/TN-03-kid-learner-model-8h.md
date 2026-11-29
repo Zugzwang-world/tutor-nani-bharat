@@ -151,7 +151,10 @@ Written 30 Nov 2026, about 02:15 IST, by the thinking partner (the claude.ai Pro
 ### 4.2 Systems and metrics (Kid Bench)
 
 **Systems:**
-- OpenAI Whisper small: base, through whisper.cpp with Metal, which is already installed.
+- OpenAI Whisper small, base, in two runtimes:
+  - through transformers on MPS, with the same decoding as the Kid ASR head (greedy, no prompt, the language set per item). This is the fair comparison for H1.
+  - through whisper.cpp with Metal, as shipped. Report it separately.
+- OpenAI Whisper small through whisper.cpp with the item's text as the prompt (`--prompt`), which is what a naive app would do. It shows biasing raising accuracy and the snap rate together.
 - OpenAI Whisper large-v3-turbo at q5_0 (574 MB), only if disk stays above the floor.
 - Vaani Hindi small, for the Hindi items, through transformers on MPS.
 - ElevenLabs `scribe_v3`, without keyterms, and again with that item's text as the keyterm.
@@ -170,7 +173,7 @@ Written 30 Nov 2026, about 02:15 IST, by the thinking partner (the claude.ai Pro
 
 ### 4.3 Hypotheses (set before training; a result counts only on held-out children)
 
-- **H1, Kid ASR.** On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small: higher exact match and lower CER. Report it for seen and unseen prompts, and next to every other system.
+- **H1, Kid ASR.** On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small run in the same runtime with the same decoding: higher exact match and lower CER. Report it for seen and unseen prompts, and next to every other system.
 - **H2, the judge.** On test children, the Learner Judge gets higher balanced accuracy than the shortcut a dictation system implies ("his text equals the prompt"), using base Whisper small and using Scribe. On English sentences it beats the 86% baseline from the dataset's paper; note that their test set differs. Report how far it is from 95%, the bar the paper says field use needs. Also report the false-alarm rate and the share of misreads caught.
 - **H3, snaps.** Report every system's snap rate. Fine-tuning on correct readings may make the Kid ASR head snap more than the base model; report that honestly. Report how many of the misreads each dictation system hid that the judge recovers.
 - **H4, Kid Guard.** Report the catch rate on a red-team set: crude words in Hindi and English, in both scripts, including the paw's mishearing on 29 Nov and hallucination-like phrases such as the scout's "go away and die". Report false alarms on clean test transcripts.
@@ -221,6 +224,7 @@ Written 30 Nov 2026, about 02:15 IST, by the thinking partner (the claude.ai Pro
   - Kid Guard runs first;
   - the response adds `engine: "on-device" | "cloud"`;
   - it adds `guard: {flags}`.
+- **Trim silence first.** Before any speech-to-text call in the product path, trim leading and trailing silence and cut long pauses. The scout's "go away and die" came from a clip with long pauses. The bench runs on the raw clips, so its hallucination numbers show the problem the trim fixes.
 - **The on-device service.** `scripts/learner/serve.py`, at `http://127.0.0.1:8765/check`, speaks the same contract and runs the Kid Learner Model on MPS.
 - **The browser's learner client:**
   - It tries the on-device service first, with a short timeout, then the cloud route.
