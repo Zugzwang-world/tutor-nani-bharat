@@ -278,6 +278,8 @@ The two speak one contract. The cloud route runs the cloud judge (TypeScript, `a
 - Without the ElevenLabs key the cloud route answers 503 "key not set" (`lib/keys.ts`); the judge's weights still load and every page renders.
 - The on-device service also answers `GET /health` → `{ok, model, engine: "on-device"}`, and sends `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Private-Network: true` (Chrome's local-network check). From the production page Chrome may block or ask; on `pnpm dev` it works.
 
+- **Recording and reading the profile.** `POST /api/learner/record` with JSON `{result: LearnerResult, child?}` stores an on-device result in the profile (the cloud route stores its own), with no audio. `GET /api/learner/profile?child=aarav` → `{child, checks: [...latest 50], mastered: string[], inProgress: string[], snapsCaught, practice: string[], dictionary: string[]}`; the `/wispr-flow` live strip polls it every few seconds (no Realtime channel), and it works without keys from the in-memory store.
+
 ### The learner client (`apps/web/lib/learner/client.ts`)
 
 `checkLearner({audio?, flowText, targets?, lang?, child?, signal?}) → Promise<LearnerResult | null>`: `GET 127.0.0.1:8765/health` once per page (300 ms timeout, cached), then the on-device `/check` (3 s), else `/api/learner`. Never throws. The turn never waits for it (TN-02 C6).
