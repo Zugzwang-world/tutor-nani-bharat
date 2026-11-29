@@ -171,19 +171,20 @@ async function waitQuiet(ms = 600, cap = 45000) {
 }
 
 /** After the action that starts a turn: wait for its `send`, then for the turn to end (done, a fallback, or the key-not-set notice). */
-async function waitTurn(n0, { sendTimeout = 9000, turnTimeout = 80000 } = {}) {
+async function waitTurn(n0, loads0, { sendTimeout = 9000, turnTimeout = 80000 } = {}) {
   const t0 = Date.now();
+  const from = () => (loads !== loads0 ? 0 : n0); // the page reloaded during the turn (a late reset broadcast): its new log starts at 0
   let send = null;
   let echo = null;
   while (Date.now() - t0 < sendTimeout) {
-    const L = (await readAll()).slice(n0);
+    const L = (await readAll()).slice(from());
     send = L.find((e) => e.t === "send");
     if (send) break;
     echo = L.find((e) => e.t === "echoDrop");
     if (echo) break;
     await sleep(100);
   }
-  const grab = async () => (await readAll()).slice(n0);
+  const grab = async () => (await readAll()).slice(from());
   if (!send) return { noSend: true, echoDrop: !!echo, events: await grab() };
   let ended = false;
   let vfSince = null;
@@ -298,17 +299,19 @@ async function cmdLine({ text, idleMs = 600 }) {
   const quiet0 = await waitQuiet(idleMs, 45000);
   const L0 = await readAll();
   const n0 = L0.length;
+  const loads0 = loads;
   const turnPosts0 = turnPosts.length;
   const entered = await enterText(text);
-  const t = await waitTurn(n0);
+  const t = await waitTurn(n0, loads0);
   const st = await boxState();
-  return { ev: "line", text, quietBefore: quiet0, ...entered, focusedAfter: st.focused, boxAfter: (st.value || "").slice(0, 60), posts: turnPosts.slice(turnPosts0), ...t, load: loads };
+  return { ev: "line", text, quietBefore: quiet0, ...entered, focusedAfter: st.focused, boxAfter: (st.value || "").slice(0, 60), logLen: (await readAll()).length, posts: turnPosts.slice(turnPosts0), ...t, load: loads };
 }
 
 async function cmdPaw({ kind = "turn", ms = 3500 }) {
   const quiet0 = await waitQuiet(600, 45000);
   const L0 = await readAll();
   const n0 = L0.length;
+  const loads0 = loads;
   const turnPosts0 = turnPosts.length;
   const c0 = clips.length;
   const paw = page.locator(PAW).first();
@@ -323,8 +326,8 @@ async function cmdPaw({ kind = "turn", ms = 3500 }) {
     res.clip = clips[c0] ?? null;
     return res;
   }
-  const t = await waitTurn(n0);
-  return { ...res, posts: turnPosts.slice(turnPosts0), ...t };
+  const t = await waitTurn(n0, loads0);
+  return { ...res, logLen: (await readAll()).length, posts: turnPosts.slice(turnPosts0), ...t };
 }
 
 async function cmdAlt({ code = "Digit2" }) {

@@ -873,8 +873,8 @@ class FlowCtx(Ctx):
                 err = "the echo guard dropped the line"
             else:
                 err = "the page never sent the line (no `send` in the page log)"
-        if err and send is None and not ev and not r.get("echoDrop"):
-            self.dead = err
+        if err and send is None and not ev and not r.get("echoDrop") and r.get("logLen") == 0:
+            self.dead = err  # the whole page log is empty (not just this line's slice): this build does not emit it
         t = {"kind": "voice", "via": "flow", "line": line, "attempt": attempt, "how": ("paw" if source == "paw" else r.get("how")),
              "heard": next((e["text"] for e in mine if e["t"] == "heard"), None), "reply": " ".join(s["text"] for s in says).strip(), "cues": cues,
              "cueText": [cue_str(c) for c in cues], "firstSayMs": round(s0["at"] - send["at"]) if s0 and send else None,
@@ -1266,7 +1266,20 @@ def flow_report_head(runs, steps, turns, firsts, stalls, delays, need):
             f"median {med([t['firstVoiceMs'] for t in voiced])} ms, p90 {pctl([t['firstVoiceMs'] for t in voiced], 90)} ms (n={len(voiced)}). The API mode's `firstSayMs` on 28 Nov: 2400 to 2460 ms.",
             f"- Turns that would start the wait music (no first sentence heard after {MUSIC_AFTER_MS / 1000:g} s, stalls included): {len(wait_music)}/{len(turns)}.",
             f"- Kimi stalls (attempts that stalled and were repeated once): {len(stalls)}. Reminder delay after Routine's reply: {delays or 'none measured'} s.", "",
+            "Input path per line (run · line · how it went in · `send.source` · box had the cursor · paste to first sentence heard):", ""] + flow_path_lines(runs) + ["",
             f"| Step | What | Passed | Need {need}/{N} |", "|---|---|---|---|"]
+
+
+def flow_path_lines(runs):
+    out = []
+    for r in runs:
+        for t in r["turns"]:
+            if t.get("via") != "flow":
+                continue
+            out.append(f"- run {r['run']} · {esc(t['line'])}{' (repeat)' if t['attempt'] > 1 else ''} · {t.get('how')} · {t.get('source')} · "
+                       f"{'cursor held' if t.get('focusedBefore') else ('cursor not in the box' if t.get('focusedBefore') is False else 'n/a')} · "
+                       f"{str(t['pasteToFirstMs']) + ' ms' if t.get('pasteToFirstMs') is not None else ('stall: ' + esc(t.get('error') or 'no sentence') if t['stall'] else 'n/a')}")
+    return out or ["- none"]
 
 
 def script_report(runs, steps, args):

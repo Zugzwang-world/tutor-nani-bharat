@@ -32,6 +32,12 @@ const say = (ok, name, detail = "") => {
 
 const browser = await chromium.launch({ headless: true, args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["microphone", "clipboard-read", "clipboard-write"] });
+// Counts the input events Nani's line box gets, whatever the page logs: the paste check decides on this, never on the box's value
+// (a page that sends a dictation clears the box within ~0.4 s, so an empty box does not mean the paste failed).
+await context.addInitScript(() => {
+  window.__boxInputs = 0;
+  addEventListener("input", (e) => { if (e.target && e.target.matches && e.target.matches(`[aria-label="Aarav's line"]`)) window.__boxInputs++; }, true);
+});
 
 async function open(p) {
   const page = await context.newPage();
@@ -114,16 +120,19 @@ try {
   await box.focus({ timeout: 5000 });
   const before = await snap(page);
   let how = "paste";
+  const inputs = async () => page.evaluate(() => window.__boxInputs ?? 0).catch(() => 0);
+  const i0 = await inputs(); // before the paste, so the paste's own input event counts
   try {
     await page.evaluate(() => navigator.clipboard.writeText("Hello Nani"));
     await page.keyboard.press(PASTE_KEY);
   } catch {
     how = "insertText";
   }
-  await sleep(400);
-  if (!(await box.inputValue().catch(() => "")) && (await snap(page)).n === before.n) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 1500 && (await inputs()) === i0) await sleep(60);
+  if ((await inputs()) === i0) {
     how = "insertText";
-    await page.keyboard.insertText("Hello Nani"); // paste put nothing in the box: the same words as an insertText event
+    await page.keyboard.insertText("Hello Nani"); // paste fired no input event: the same words as an insertText event
   }
   const r = await waitNotice(page, before);
   say(!!r && !errors.length, "/stage simulated Flow paste answers key not set (no Enter)", r ? `${how}, ${r.via}, after ${r.ms} ms, ${errors.length} page error(s)` : `${how}: no notice in 20 s (the box sends a dictation by itself only on a build with the hearing layer)`);
