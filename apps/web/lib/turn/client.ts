@@ -109,7 +109,6 @@ interface Line {
   i: number;
   text: string;
   cues: Cue[];
-  audio: boolean; // false for a cue-only line (a reply of only [[song]] or [[sound lion]])
   buffer: Promise<AudioBuffer | null>; // decoding starts the moment the line arrives
 }
 
@@ -243,7 +242,8 @@ export class TurnClient {
       current: null,
       serverDone: false,
       over: false,
-      stats: { turn: this.turnNo, source: input.source },
+      // His words show as the caption at once, before the server's `heard` (Flow and typed lines).
+      stats: input.text ? { turn: this.turnNo, source: input.source, heard: input.text } : { turn: this.turnNo, source: input.source },
       bye: false,
     };
     this.turn = t;
@@ -308,7 +308,7 @@ export class TurnClient {
         const first = t.stats.firstSayMs === undefined;
         if (first) t.stats.firstSayMs = since(t); // stamped on arrival, as the old loop did
         const buffer = ev.audio ? this.d.player.decode(b64ToBytes(ev.audio)) : Promise.resolve(null);
-        t.queue.push({ i: ev.i, text: ev.text, cues: ev.cues, audio: !!ev.audio, buffer });
+        t.queue.push({ i: ev.i, text: ev.text, cues: ev.cues, buffer });
         this.d.log({ t: "say", turn: t.n, i: ev.i, text: ev.text, cues: ev.cues });
         if (first) this.emitStats(t);
         for (const c of ev.cues) {
@@ -430,13 +430,13 @@ export class TurnClient {
   private async playLine(t: Turn, line: Line): Promise<void> {
     const buffer = await line.buffer;
     if (t.over) return;
+    this.d.log({ t: "play", turn: t.n, i: line.i }); // the sentence starts (its cues go out now): the first is when Nani is heard
     for (const c of line.cues) {
       this.d.sendWall("cue", { cue: c });
       this.track(c);
       if (c.type === "tile") this.d.player.playId(c.result === "right" ? "sfx_tada" : "sfx_oops", SFX_GAIN);
       if (c.type === "cheer") this.d.player.playId("sfx_cheer", SFX_GAIN);
     }
-    if (!line.audio) this.d.log({ t: "play", turn: t.n, i: line.i }); // a cue-only line "plays" as its cues go out
     for (const c of line.cues) {
       if (c.type !== "sound") continue;
       const clip = this.d.player.playId(`animal_${c.name}`);
@@ -446,7 +446,6 @@ export class TurnClient {
     if (buffer) {
       const clip = this.d.player.play(buffer, `say_${line.i}`);
       if (clip) {
-        this.d.log({ t: "play", turn: t.n, i: line.i });
         if (line.text) this.d.onSaying?.(line.text);
         if (t.stats.firstVoiceMs === undefined) {
           t.stats.firstVoiceMs = since(t);

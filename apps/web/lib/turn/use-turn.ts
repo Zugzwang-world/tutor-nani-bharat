@@ -1,6 +1,6 @@
 "use client";
-// React wrapper around TurnClient: one client per page, wired to the toy core. Its return value is a drop-in for
-// useTalk(core, opts) in app/toy/use-talk.ts, plus `say(text, source)` and an `onBye` option.
+// React wrapper around TurnClient: one client per page, wired to the toy core (app/toy/use-toy.ts uses it on
+// /toy and /stage). It replaced the old talking loop (app/toy/talk-loop.ts and use-talk.ts) with the same return value.
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { audioById } from "@/lib/audio";
 import { readKeyNotSet } from "@/lib/keys";
@@ -47,13 +47,8 @@ export interface TurnCore {
 export interface TurnOptions {
   /** Nani's reply had [[call mumma]] / [[call papa]]: called once it has played. */
   onCall?: (who: "mumma" | "papa") => void;
-  /** Nani's reply had [[bye]]: called once it has played. The session id is already new (the next words start a new session). */
+  /** Nani's reply had [[bye]]: called once it has played. The page closes the session (and opens a new one on the next words). */
   onBye?: () => void;
-}
-
-/** `?core=v2` is in the address: the page runs this client instead of the old loop. False on the server. */
-export function coreV2(): boolean {
-  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("core") === "v2";
 }
 
 const toTalkState = (e: TurnEyes): TalkState => (e === "listening" || e === "thinking" || e === "speaking" ? e : "idle");
@@ -101,10 +96,7 @@ export function useTurn(core: TurnCore, opts: TurnOptions = {}) {
       onRecording: setRecording,
       onSaying: (text) => setSaying({ turn: turnRef.current, text }),
       onCall: (who) => optsRef.current.onCall?.(who),
-      onBye: () => {
-        sessionIdRef.current = crypto.randomUUID(); // the session closed: the next words start a new one
-        optsRef.current.onBye?.();
-      },
+      onBye: () => optsRef.current.onBye?.(),
       log: naniLog,
       readKeyNotSet,
       reactions: REACTION_IDS.filter((id) => !!audioById(id)),

@@ -1,5 +1,5 @@
 "use client";
-// One toy per page: the core, the talking loop, the call, the routine clock, and tap to talk.
+// One toy per page: the core, the turn client (lib/turn), the call, the routine clock, and tap to talk.
 // /toy and /stage both use it, so the wiring (and the routine) is the same on both.
 //
 // Tap to talk: one tap (or the space bar, never while typing in a text box) starts listening, the next tap
@@ -9,11 +9,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUDIO } from "@/lib/audio";
 import { isTextField } from "@/lib/hearing/focus";
+import { useTurn } from "@/lib/turn/use-turn";
 import type { TurnSource } from "@/lib/types";
 import type { WallBus } from "@/lib/wall-bus";
 import { useCall } from "./use-call";
 import { useRoutine } from "./use-routine";
-import { useTalk } from "./use-talk";
 import { useToyCore } from "./use-toy-core";
 
 /** A recording (talk or call) sends by itself after this long. */
@@ -33,10 +33,11 @@ export function useToy(opts: { bus?: WallBus } = {}) {
   const [sessionClosed, setSessionClosed] = useState(false);
   const closedRef = useRef(false);
   const closeSession = useCallback(() => {
+    if (call.active()) return; // a call that this reply started keeps the face; the session stays open
     closedRef.current = true;
     setSessionClosed(true);
     setEyes("sleepy");
-  }, [setEyes]);
+  }, [call, setEyes]);
   const openSession = useCallback(() => {
     if (!closedRef.current) return;
     closedRef.current = false;
@@ -46,7 +47,7 @@ export function useToy(opts: { bus?: WallBus } = {}) {
   }, [sessionIdRef]);
 
   // a [[call mumma]] cue starts the call once Nani has finished that reply; [[bye]] closes the session.
-  const t = useTalk(core, { onCall: (who) => call.start(who, true), onBye: closeSession });
+  const t = useTurn(core, { onCall: (who) => call.start(who, true), onBye: closeSession });
   const talk = t.talk;
 
   // Routine jobs (reminders, calls, brief, song) fire on the demo clock through the toy's speaker. A due job

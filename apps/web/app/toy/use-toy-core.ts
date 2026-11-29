@@ -1,6 +1,6 @@
 "use client";
 // The toy's shared core: player, eyes, mode, microphone, wall + toy channels, demo clock, last Nani event.
-// Feature hooks take this core: useTalk(core) today; useRoutine(core) and a call mode plug in
+// Feature hooks take this core: useTurn(core) (lib/turn), useRoutine and useCall plug in
 // the same way. They listen to toy:<child> events with core.onToy(...) and drive the wall with core.sendWall(...).
 // On /stage the core also gets the page's wall bus: every wall event goes on the bus for the stage's own
 // <Wall bus>, and still out on wall:<child> for a projector on /home-base.

@@ -281,7 +281,8 @@ test("a Flow line: posts the contract, plays each sentence in order, cues as it 
   assert.equal(tl.filter((x) => x === "bye").length, 1);
   assert.ok(!tl.includes("play:wait_music"), "no wait music on a quick reply");
 
-  // the stats
+  // the stats: his words are the caption from the send, before the server's `heard`
+  assert.equal(h.stats[0].heard, "Haan Nani, Mumma ko call karo! Bye Nani!");
   const s = h.last();
   assert.equal(s.turn, 1);
   assert.equal(s.source, "flow");
