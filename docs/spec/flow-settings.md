@@ -2,7 +2,7 @@
 
 How to set up Wispr Flow so it carries Aarav's voice into Nani's line box, and so Mumma and Papa can dictate into the group chat. This closes OPEN 26.
 
-**Nothing here has been applied.** The TN-01 run wrote this sheet and changed nothing in the founder's Flow account (DECISIONS 47). The founder follows it, or says OK and the Coordinator applies it with computer use. Facts below were read from Wispr's own help pages on 29 Nov 2026; where a page was not opened, the line says so.
+**Applied on 30 Nov 2026, about 02:15 IST,** by the Coordinator with computer use, at the founder's request (DECISIONS 47, 80): Hinglish with auto-detect off, Auto Cleanup None, the Dictionary and the snippets imported, and "Improve the model for everyone" turned off. **Not yet done: Caps Lock.** The computer-use tool cannot press Caps Lock, and a synthetic key event did not register in Flow's recorder, so the founder binds it by hand: Settings, General, Shortcuts, Change, the + next to Hands-free mode, then press Caps Lock. The old values are in the "Was" column below. Facts below were read from Wispr's own help pages on 29 Nov 2026; where a page was not opened, the line says so.
 
 Two files go with it, written by `node scripts/wispr/export.mjs` from `content/`: [`docs/wispr/dictionary.csv`](../wispr/dictionary.csv) and [`docs/wispr/snippets.json`](../wispr/snippets.json).
 
@@ -169,14 +169,16 @@ Say "read the Flow log". Claude Code then reads `window.__nani.log` from the ope
 
 ## The settings at a glance
 
-| Setting | Stage Mac value | Was (write it down first) |
-|---|---|---|
-| Languages | Hinglish, auto-detect off | |
-| Auto Cleanup | None | |
-| Hands-free key | Caps Lock alone, then a mouse side button, plus the default | |
-| Push-to-talk key | same key, if push-to-talk is chosen | |
-| Dictionary | `docs/wispr/dictionary.csv` imported | |
-| Snippets | `docs/wispr/snippets.json` imported | |
-| Press enter | off | |
-| Command Mode | off | |
-| Plan | Pro (hackathon month, to about 29 Dec) | |
+| Setting | Stage Mac value | Was (before 30 Nov) | Now |
+|---|---|---|---|
+| Languages | Hinglish, auto-detect off | Auto-detect on, all 99 languages | Hinglish only, auto-detect off |
+| Auto Cleanup | None | Light | None |
+| Hands-free key | Caps Lock alone, then a mouse side button, plus the default | Double-tap fn; fn+Space | Unchanged: Caps Lock still to bind by hand (see the top) |
+| Push-to-talk key | same key, if push-to-talk is chosen | Hold fn | Unchanged |
+| Dictionary | `docs/wispr/dictionary.csv` imported | 3 entries (Flow's starter entries and one personal) | 85 rows imported, 88 in all |
+| Snippets | `docs/wispr/snippets.json` imported | 3 starter snippets | 14 imported, 17 in all |
+| Press enter | off | Off (no shortcut) | Off |
+| Command Mode | off | Off (shortcut fn+Ctrl) | Off |
+| Improve the model for everyone (Data and Privacy) | off before any child's session | On | Off |
+| Dictation cloud storage, Context awareness, Show your public information | not in the sheet | On | Unchanged (on) |
+| Plan | Pro (hackathon month, to about 29 Dec) | Pro | Pro (Flow updated itself from 1.6.1631 to 1.6.1655 meanwhile) |
