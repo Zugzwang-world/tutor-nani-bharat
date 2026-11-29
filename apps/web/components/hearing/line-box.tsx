@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { watchDictation, type InsertInfo } from "@/lib/hearing/dictation";
 import { EchoGuard } from "@/lib/hearing/echo";
 import { watchFlowKey } from "@/lib/hearing/flow-key";
-import { focusHome, LINE_ATTR } from "@/lib/hearing/focus";
+import { focusHome, isNaniLine, isTextField, LINE_ATTR } from "@/lib/hearing/focus";
 import { naniLog } from "@/lib/nani-log";
 import "./hearing.css";
 
@@ -142,6 +142,9 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
   useEffect(
     () =>
       watchFlowKey(() => {
+        // A parent dictating into the chat composer uses the same key: that is not Aarav, so Nani goes on.
+        const a = document.activeElement;
+        if (isTextField(a) && !isNaniLine(a)) return;
         if (guard.isTalking) props.current.onBargeIn();
         if (!quiet.current) showBadgeRef.current("listening", LISTEN_MS);
         focusHome();
