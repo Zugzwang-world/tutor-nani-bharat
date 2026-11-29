@@ -19,6 +19,7 @@ import {
   type ChangeRow,
   type Reported,
 } from "@/lib/agents/changes";
+import { runBrief } from "@/lib/agents/memory-brief";
 import { postTurnOutcomes, type TurnOutcomeInput } from "@/lib/agents/turn-notes";
 import { brainStreamRetry, type BrainServed } from "@/lib/brain";
 import { clockParts, demoNow } from "@/lib/clock";
@@ -28,7 +29,7 @@ import { getAllLatest } from "@/lib/files";
 import { needKeys } from "@/lib/keys";
 import { parseMarkers, stripMarkers } from "@/lib/markers";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { FILE_NAMES, type AgentFile, type BoardState, type Cue, type FileName, type NaniEvent, type Note, type Turn, type TurnEvent } from "@/lib/types";
+import { FILE_NAMES, TURN_SOURCES, type AgentFile, type BoardState, type Cue, type FileName, type NaniEvent, type Note, type Turn, type TurnEvent, type TurnSource } from "@/lib/types";
 import { checkClip, cleanSpeech } from "@/lib/voice/speech";
 import { SentenceSplitter, isAudioMarker } from "@/lib/voice/split";
 import { bridgeKeyterms, buildTurnPrompt } from "./prompt";
@@ -43,6 +44,8 @@ const SOUND_ONLY = "(Aarav made a sound, not words: maybe a roar, a laugh or an 
 const NOISE_TAG = /लगातार|शोर|संगीत|सन्नाटा|खामोशी|चुप्पी|साँस|सांस|हवा|noise|music|static|silence|background|hum|beep|click|wind|breath|typing/i;
 // Aarav agreeing to a call: "Haan", "yes", "ok", "chalo", "Mumma ko sunao/dikhao", "call karo".
 const SAID_YES = /\b(haan|ha|haanji|han|yes|yeah|ok|okay|chalo|theek)\b|हाँ|हां|हा\b|ठीक|चलो|(mumma|mummy|papa|मम्मा|मम्मी|पापा)\s*(ko|को)\s*(sunao|dikhao|bulao|सुनाओ|दिखाओ|बुलाओ)|call\s*(karo|kar)|कॉल/i;
+// Aarav saying goodbye: only then does a [[bye]] cue end the session (a stray one would close it mid-play).
+const SAID_BYE = /\b(bye|byee|bbye|tata|ta-ta|goodbye|good\s*night|alvida|chalta|chalti|jaata|jaati|jaa\s*raha|jaa\s*rahi)\b|बाय|टाटा|अलविदा|गुड\s*नाइट|चलता|चलती|जा\s*रहा|जा\s*रही/i;
 const BRAIN_IDLE_MS = 3000; // no new token for this long after the first: end the reply
 const TTS_TIMEOUT_MS = 5000; // one sentence of voice; past this it counts as voice_failed
 // Hinglish TTS language. Tested "hi" vs none on 4 Hinglish lines (transcribed back): identical words,
@@ -86,6 +89,7 @@ export async function POST(req: Request) {
     board: json<BoardState>(form.get("board")),
     lastEvent: json<NaniEvent>(form.get("lastEvent")),
     clockOffsetMs: Number(form.get("clockOffsetMs") ?? 0) || 0,
+    source: sourceOf(form.get("source")),
   };
   const timings: Timings = { form: since() };
 
@@ -94,7 +98,18 @@ export async function POST(req: Request) {
   const outcome = new Promise<TurnOutcomeInput | null>((r) => (settle = r));
   after(async () => {
     const o = await outcome;
-    if (o) await postTurnOutcomes(o);
+    if (!o) return;
+    await postTurnOutcomes(o);
+    // "Bye Nani!": once the turn's own note is done (never two brain calls at once), Memory posts today's session note.
+    if (o.cues.some((c) => c.type === "bye")) {
+      const t = Date.now();
+      try {
+        const r = await runBrief({ session: true });
+        console.log(`[turn] session note ${JSON.stringify({ messageId: r.messageId, ms: Date.now() - t })}`);
+      } catch (e) {
+        console.warn(`[turn] session note failed: ${msg(e)}`);
+      }
+    }
   });
 
   // One abort for everything downstream: the client leaving (barge-in) stops brain and TTS spend.
@@ -151,6 +166,7 @@ interface TurnInput {
   board: BoardState | null;
   lastEvent: NaniEvent | null;
   clockOffsetMs: number;
+  source: TurnSource | undefined; // where the words came from (flow, paw, typed); logged, never used to answer
 }
 
 async function runTurn(
@@ -167,7 +183,10 @@ async function runTurn(
 
   // Which brain served the first token (provider, attempt): next to the hop timings, so a Kimi fallback shows.
   let served: BrainServed | null = null;
-  const brainTag = () => (served ? { brainProvider: served.provider, brainAttempt: served.attempt } : {});
+  const brainTag = () => ({
+    ...(served ? { brainProvider: served.provider, brainAttempt: served.attempt } : {}),
+    ...(input.source ? { source: input.source } : {}),
+  });
   const finish = (extra: Record<string, unknown> = {}) => {
     timings.total = since();
     emit({
@@ -367,6 +386,8 @@ async function runTurn(
       const parsed = parseMarkers(c.raw);
       // A call starts at once, so only when Aarav actually said yes to it; otherwise the cue is dropped.
       if (!SAID_YES.test(childText)) parsed.cues = parsed.cues.filter((q) => q.type !== "call");
+      // Likewise the session ends only when Aarav said goodbye.
+      if (!SAID_BYE.test(childText)) parsed.cues = parsed.cues.filter((q) => q.type !== "bye");
       // A remainder with only a note has nothing to play or show: keep the note, send no `say`.
       if (c.speech || parsed.cues.length) emit({ t: "say", i: sayIndex++, text: c.speech, cues: parsed.cues, audio });
       sent.push({ speech: c.speech, cues: parsed.cues, notes: parsed.notes, invalid: parsed.invalid });
@@ -493,6 +514,11 @@ function withinMs<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<T>((r) => (timer = setTimeout(() => r(fallback), ms)));
   return Promise.race([p.catch(() => fallback), late]).finally(() => clearTimeout(timer));
+}
+
+function sourceOf(v: FormDataEntryValue | null): TurnSource | undefined {
+  const s = str(v) as TurnSource;
+  return TURN_SOURCES.includes(s) ? s : undefined;
 }
 
 function str(v: FormDataEntryValue | null): string {

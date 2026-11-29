@@ -236,7 +236,7 @@ export function isTouchDevice(): boolean;
 ### The session by voice (TN-01)
 
 - After the presenter's one setup tap (it unlocks sound), the session starts with Aarav's first words; a dictation wakes a sleeping Nani.
-- "Bye Nani!" → Nani says goodbye in Hindi, then English, and adds `[[bye]]`. Once that reply has played, the page closes the session (a sleepy face and a "Phir milenge!" caption) and logs `bye`. The next words start a new session (a new `sessionId`).
+- "Bye Nani!" → Nani says goodbye in Hindi, then English, and adds `[[bye]]`. `/api/turn` drops a `bye` cue unless Aarav's words say goodbye (bye, tata, good night, alvida…), as a call cue needs a yes. Once that reply has played, the page closes the session (a sleepy face and a "Phir milenge!" caption) and logs `bye`. The next words start a new session (a new `sessionId`).
 - After the response closes, `/api/turn` has 📔 Memory post today's session note in the parents' chat (one brain call, never alongside another brain call for the same turn; message meta `kind: "brief"`, `session: true`). Without the brain key, nothing is posted.
 
 ### The other contracts the page uses
