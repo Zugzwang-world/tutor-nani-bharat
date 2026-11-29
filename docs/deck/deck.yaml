@@ -52,9 +52,8 @@ slides:
       - "Hear: Wispr Flow, or the paw through ElevenLabs Scribe. Think: Claude Haiku 5.5 with Nani's five files. Speak: an ElevenLabs voice, sentence by sentence, with a wall cue on each."
       - "One request per turn, answered as a stream of sentences, so she starts talking before the thought is finished."
       - "On production, 28 Nov: the 15-step stage script passed {{STAGE_STEPS_PASSED}} of {{STAGE_STEPS_TOTAL}}; median {{MEDIAN_FIRST_SENTENCE_S}} s to Nani's first sentence over {{VOICE_TURNS_MEASURED}} voice turns."
-      - "On 29 Nov, before the Flow work, the first run passed {{BASELINE_STEPS_PASSED}} of {{STAGE_STEPS_TOTAL}}. The results after it, and the time from Flow's paste to her first sentence, are in docs/SELFTEST.md."
       - The repo starts with one Docker Compose command and no keys; features that need a key say "key not set".
-    notes: Refresh the numbers from docs/SELFTEST.md after the last gate (numbers.md says how). Do not quote a number that is not in numbers.json.
+    notes: "To do after the last gate: refresh the numbers from docs/SELFTEST.md (docs/deck/numbers.md says how) and replace the 28 Nov bullet with the final gate's result, then add the time from Flow's paste to Nani's first sentence as a new key. Do not quote a number that is not in numbers.json."
 
   - layout: Title and Content
     title: Testing it with real users

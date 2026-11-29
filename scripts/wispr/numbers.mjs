@@ -6,7 +6,7 @@
 //
 // The source is docs/deck/numbers.json. docs/video/numbers.json is a symlink to it, so the video reads the same file.
 // The deck reads it through {{KEY}} (scripts/deck/build_deck.py); the video the same way (scripts/video/video_kit.py).
-// The README has no builder, so this script fills it: a number sits between markers, `<!--n:KEY-->value<!--/n-->`,
+// The README and the Flow settings sheet have no builder, so this script fills them: a number sits between markers, `<!--n:KEY-->value<!--/n-->`,
 // and this script rewrites the value. Never type a number between the markers.
 //
 // Derived (computed here, never typed):
@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CHECK = process.argv.includes("--check");
 const NUMBERS = join(ROOT, "docs/deck/numbers.json");
-const FILES = ["README.md"]; // files with <!--n:KEY--> markers
+const FILES = ["README.md", "docs/spec/flow-settings.md"]; // files with <!--n:KEY--> markers
 
 const numbers = JSON.parse(readFileSync(NUMBERS, "utf8"));
 const stale = [];

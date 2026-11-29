@@ -68,8 +68,8 @@ If the mic stays open while Nani talks, Flow hears her through the speakers. The
 
 Bulk import is desktop only.
 
-- Dictionary: import `docs/wispr/dictionary.csv`. It has no header row. Most rows are one word, a few are `variant,Correct` pairs for Roman spellings. 89 rows, well under Flow's 1,000-row and 3 MB limits.
-- Snippets: import `docs/wispr/snippets.json`. 14 snippets, each the full idea-bubble line, each said by a cue that starts with the word "note", for example "note water reminder". The cue starts with "note" because a child does not say it, and a bare cue like "cars" would paste a parent's whole line into Nani's box.
+- Dictionary: import `docs/wispr/dictionary.csv`. It has no header row. Most rows are one word, a few are `variant,Correct` pairs for Roman spellings. <!--n:DICTIONARY_ROWS-->85<!--/n--> rows, well under Flow's 1,000-row and 3 MB limits. A plain row may pull Flow toward its word, and the Dictionary also serves the founder's own dictation: if `aam` ever turns an English "am" into "aam" in his work, delete that row.
+- Snippets: import `docs/wispr/snippets.json`. <!--n:SNIPPET_COUNT-->14<!--/n--> snippets, each the full idea-bubble line, each said by a cue that starts with the word "note", for example "note water reminder". The cue starts with "note" because a child does not say it, and a bare cue like "cars" would paste a parent's whole line into Nani's box.
 - The menu path for the import button was not read. Look in the Dictionary and Snippets screens.
 
 If the voice test shows Flow turning a mispronounced word into one of the English bridge words (Moon, Mango and so on), rebuild the Dictionary without them: run `node scripts/wispr/export.mjs --hindi-only`, then import the new `dictionary.csv`. Wispr does not say whether Dictionary rows pull recognition toward a word, so this is a precaution.
@@ -135,7 +135,7 @@ One sitting, about 15 minutes. It answers OPEN 22, 24 and 25 and the four unknow
 | 3 | Chand! | one Hindi word; "Chand" or "Chaand" |
 | 4 | M! | one letter; how Hinglish writes it |
 | 5 | Lion kaise roar karta hai? | then the roar goes through the paw, not Flow: tap the paw, roar, tap again |
-| 7 | Pee liya abhi! | "pee", "liya", "abhi" |
+| 7 | Pee liya abhi! | "pee" (could come out as the letter P), "liya", "abhi" |
 | 10 | Nani, ginti karein! | "ginti", "karein" |
 | 12 | Nani, ab kya khelenge? | "khelenge" |
 | 13 | Mumma ko roar sunana hai! | then "Haan!" |

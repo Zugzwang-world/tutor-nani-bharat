@@ -2,7 +2,7 @@
 
 Read this to the parent before anything starts, in Hindi, English or both. Do not start without a clear yes.
 
-> Your child will talk to Nani for about ten minutes. Nani is an AI grandma, a computer program, not a person. When your child speaks, an app called Wispr Flow turns the words into text, and that text, and Nani's answer, pass through online services (Wispr Flow, ElevenLabs, Anthropic, Moonshot's Kimi only if the first one fails, and Supabase) and are saved in our test app. We will not ask for names or any personal details. We will write notes without names, like "Child A, six years old", and the notes may go in a public project. We will not record sound, video or photos unless you say yes to that separately. You or your child can stop at any time, and nothing happens if you do. May we begin?
+> Your child will talk to Nani for about ten minutes. Nani is an AI grandma, a computer program, not a person. When your child speaks, an app called Wispr Flow turns the words into text, and that text, and Nani's answer, pass through online services (Wispr Flow, ElevenLabs, Anthropic, Moonshot's Kimi only if the first one fails, and Supabase) and are saved in our test app, which we clear the same day when you are done. We will not ask for names or any personal details. We will write notes without names, like "Child A, six years old", and the notes may go in a public project. We will not record sound, video or photos unless you say yes to that separately. You or your child can stop at any time, and nothing happens if you do. May we begin?
 
 ## Separate yes, only if asked
 

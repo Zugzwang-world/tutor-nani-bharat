@@ -5,14 +5,21 @@
 #   scripts/video/make_video.sh --placeholders  # proves the pipeline with labelled slates
 #   scripts/video/make_video.sh                 # the real cut, from the founder's clips in inbox/
 #
-# The rule: 3 minutes or less (CHECKLIST 14). This plan runs 2:46, so a take that runs a little long
-# still fits. Camera clips keep their own sound, which is why the live Flow moments are camera shots:
-# the room, Nani's voice from the speakers and the founder's own voice all stay in. A screen shot
-# gets only a voice-over; its own sound is dropped.
+# The rule: 3 minutes or less (CHECKLIST 14). This plan runs about 2:40, so a take or a voice-over that
+# runs a little long still fits.
 #
-# Recorded by the founder with Wispr Flow live (docs/spec/flow-settings.md is the setup). Do the
-# voice test first (OPEN 22 to 25), so every take starts from a Flow that works. Never film a child
-# unless a parent has said yes (docs/users/consent.md); adults only is the safe default.
+# How it is cut, and why:
+#   * The live Flow moments are camera shots (D1 to D6). A camera clip keeps its own sound: the room,
+#     Nani's voice from the speakers, the founder's voice. They carry NO spoken line in `say`, because
+#     while Flow is listening everything the founder says is typed into Nani's box or the chat. What he
+#     says in a take is only what the action line says goes through the Flow key.
+#   * The explaining is voice-over on short chapter cards (C1, K1 to K6, C2) and on the two screen
+#     shots (S1, S2). Record all voice-over afterwards, in one memo, away from Flow, with the founder's
+#     voice-over lines of script.md read in order. A screen shot has only voice-over; its own sound is dropped.
+#
+# Recorded by the founder with Wispr Flow live (docs/spec/flow-settings.md is the setup). Do the voice
+# test first (OPEN 22 to 25), so every take starts from a Flow that works. Never film a child unless a
+# parent has said yes (docs/users/consent.md); adults only is the safe default.
 #
 # kinds:
 #   card    a generated title card (colours optional); voice-over optional
@@ -20,8 +27,7 @@
 #   screen  a recorded segment (src); voice-over
 #   still   an image with a slow push-in (src); voice-over
 # seconds: the planned length; a voice-over or camera clip that runs longer stretches the shot
-# say:     the exact spoken words, also the burnt-in captions. For a camera shot these are the founder's own
-#          words while he records, so Nani's replies (heard from the speakers) are not captioned.
+# say:     the exact spoken words, also the burnt-in captions
 # pending: true for a shot whose source does not exist yet; the build uses a labelled slate until it does
 # caption: top | raised moves that shot's captions out of the way of something on screen
 #
@@ -42,55 +48,77 @@ shots:
       Meet Nani, an AI grandma who teaches children English through Hindi.
       Wispr Flow is how she hears them.
 
+  - id: K1
+    kind: card
+    seconds: 5
+    card:
+      title: One key
+      subtitle: Flow types his words, and they send themselves
+      bg: "#0f1016"
+    say: >-
+      One key. Wispr Flow types his words into Nani's box, and they send themselves.
+
   - id: D1
     kind: camera
-    seconds: 18
-    caption: top
+    seconds: 12
     framing: The laptop screen fills the frame, on /stage, with Nani's line box and the Flow bar in view. Keep the Caps Lock key, or the mouse, at the bottom edge if you can.
-    action: Press the Flow key. Say "Hello Nani!" as Aarav. Press it again. His words land in the line box and send by themselves. Hold still and let Nani answer out loud.
+    action: Say nothing first. Press the Flow key. Through the key, say "Hello Nani!" as Aarav. Press it again. His words land in the line box and send by themselves. Hold still and let Nani answer out loud.
+    note: This is the Flow key and the paste landing, the shot judges look for first. Keep the take under 14 seconds. No narration in this take.
+
+  - id: K2
+    kind: card
+    seconds: 4
+    card:
+      title: Hindi first, then English
+      subtitle: Nani plays the game inside his words
+      bg: "#0f1016"
     say: >-
-      One key. I press it, say Hello Nani, and press it again.
-      Wispr Flow types my words into her box, and they send themselves.
-    note: This is the Flow key and the paste landing, the shot judges look for first. Keep the take under 20 seconds.
+      Nani turns his words into a game, Hindi first, with the wall beside her.
 
   - id: D2
     kind: camera
-    seconds: 24
-    caption: top
+    seconds: 18
     framing: Wide on the stage, Nani's face and the wall on the left half, the chat on the right.
-    action: Say "Nani, raat ko Papa aayenge!". Wait for her. Say "Chand!". Wait. Say "M!". Let her cheer. Every line goes through the Flow key.
+    action: Every line below goes through the Flow key, with a pause for Nani after each. Say "Nani, raat ko Papa aayenge!". Wait for her. Say "Chand!". Wait; the moon shows on the wall. Say "M!". Let her cheer. No narration.
+    note: Nani's replies carry the shot. Do not talk over them. Keep the take under 22 seconds.
+
+  - id: K3
+    kind: card
+    seconds: 4
+    card:
+      title: Words go through Flow, sounds through the paw
+      subtitle: A roar is not a word
+      bg: "#0f1016"
     say: >-
-      Nani turns his words into a game, Hindi first.
-      Chand! Moon, M for Moon, and the wall shows it.
-      M! The tile flies in.
-    note: Nani's replies carry the shot. Do not talk over them. Keep the take under 28 seconds.
+      Flow types words, not sounds. So a roar goes through the paw.
 
   - id: D3
     kind: camera
-    seconds: 14
-    caption: top
+    seconds: 12
     framing: The stage again, Nani and the wall in view, the paw button in the lower part of her half.
-    action: Say "Lion kaise roar karta hai?" through the Flow key. Then tap the paw, roar like the lion, and tap the paw again. Let Nani cheer.
+    action: Through the Flow key, say "Lion kaise roar karta hai?". Then tap the paw, roar like the lion, and tap the paw again. Let Nani cheer. No narration.
+    note: Keep the take under 14 seconds.
+
+  - id: K4
+    kind: card
+    seconds: 5
+    card:
+      title: Parents speak too
+      subtitle: Mumma, at work, on her phone
+      bg: "#0f1016"
     say: >-
-      Flow types words, not sounds.
-      So a roar goes through the paw, and Nani cheers it.
-    note: Keep the take under 16 seconds.
+      Mumma is at work. She speaks into the group chat on her phone.
 
   - id: D4
     kind: camera
-    seconds: 28
-    caption: top
+    seconds: 22
     framing: A phone in your hand, the parents' group chat on its screen, Flow's phone keyboard or bubble in view. After the dictation, cut to the stage's chat and the jobs board.
-    action: As Mumma, dictate "Remind him to drink water now, and then every 2 hours" into the chat. The message shows its short countdown and sends. Routine replies, the job appears, and Nani reminds Aarav out loud.
-    say: >-
-      Mumma is at work. She speaks into the chat on her phone.
-      Remind him to drink water now, and then every 2 hours.
-      Routine adds the job, and Nani reminds him at once.
-    note: Shoot the phone on Android with the Flow Bubble, or the iPhone with the Flow keyboard; either shows the dictation. Keep the take under 32 seconds.
+    action: As Mumma, through Flow, dictate "Remind him to drink water now, and then every 2 hours" into the chat. The message shows its short countdown and sends. Routine replies, the job appears, and Nani reminds Aarav out loud. No narration while Flow listens.
+    note: Shoot the phone on Android with the Flow Bubble, or the iPhone with the Flow keyboard; either shows the dictation. Keep the take under 26 seconds.
 
   - id: S1
     kind: screen
-    seconds: 18
+    seconds: 16
     src: docs/video/segments/mangoes.mp4
     pending: true
     shows: On the stage, Papa dictates "I'm bringing mangoes for him tonight". Lessons and Memory reply and today's plan changes. Aarav asks "Nani, ab kya khelenge?" and Nani moves to M for Mango and keeps the surprise.
@@ -99,37 +127,50 @@ shots:
       Lessons changes today's plan, and Nani moves to M for Mango, and keeps the surprise.
     note: Record the screen with the system recorder; its sound is dropped, the voice-over replaces it.
 
+  - id: K5
+    kind: card
+    seconds: 4
+    card:
+      title: Spoken, start to end
+      subtitle: Hello Nani! ... Bye Nani!
+      bg: "#0f1016"
+    say: >-
+      A session is spoken, from hello to goodbye.
+
   - id: D5
     kind: camera
-    seconds: 20
-    caption: top
+    seconds: 16
     framing: The stage, Nani's face and the chat in view.
-    action: Say "Bye Nani!" through the Flow key. Let Nani say goodbye in Hindi, then English. Her face goes to sleep and the caption reads "Phir milenge!". Hold on the chat until Memory posts the session note.
-    say: >-
-      A session is spoken from start to end.
-      Bye Nani! She says goodbye, and Memory posts the session note for Mumma and Papa.
-    note: This is DEMO step 16. If the note takes long to appear, cut the wait and keep the take under 24 seconds.
+    action: Through the Flow key, say "Bye Nani!". Let Nani say goodbye in Hindi, then English. Her face goes to sleep and the caption reads "Phir milenge!". Hold on the chat until Memory posts the session note. No narration.
+    note: This is DEMO step 16. If the note takes long to appear, cut the wait and keep the take under 20 seconds.
 
   - id: S2
     kind: screen
-    seconds: 16
+    seconds: 14
     src: docs/video/segments/report.mp4
     pending: true
     shows: Papa opens the progress card in the chat. The report shows today, then this week and this month.
     say: >-
-      The progress report: today, this week, this month and all time.
+      The progress report shows today, this week, this month and all time.
       The earlier weeks are sample history. Today is filled in live.
     note: The honest line about sample history is DEMO step 15's "say at step 15".
 
+  - id: K6
+    kind: card
+    seconds: 5
+    card:
+      title: Built the same way
+      subtitle: Claude Code, spoken through Wispr Flow
+      bg: "#0f1016"
+    say: >-
+      And I built all of this the same way. I speak my work to Claude Code through Wispr Flow.
+
   - id: D6
     kind: camera
-    seconds: 16
+    seconds: 14
     framing: The founder at the laptop, Claude Code's terminal in view, the Flow bar visible.
-    action: Press the Flow key and say one real instruction to Claude Code from your day. Press again. Let it paste and run.
-    say: >-
-      And I built all of this the same way.
-      I speak my work to Claude Code through Wispr Flow.
-    note: DECISIONS 41, the build-story reading of "built with Wispr Flow". Keep the take under 18 seconds.
+    action: Press the Flow key and, through it, say one real instruction to Claude Code from your day. Press again. Let it paste and run. No narration.
+    note: DECISIONS 41, the build-story reading of "built with Wispr Flow". Keep the take under 16 seconds.
 
   - id: C2
     kind: card

@@ -7,7 +7,7 @@ node scripts/wispr/numbers.mjs          # refresh derived numbers, fill the READ
 node scripts/wispr/numbers.mjs --check  # fail if anything is stale
 ```
 
-Why a script fills the README: the deck and video have builders that read `{{KEY}}`; the README has none, so `scripts/wispr/numbers.mjs` rewrites each value between its `<!--n:KEY-->...<!--/n-->` markers. Nobody types a number twice (CLAUDE.md, habits for long work).
+Why a script fills the README and the Flow settings sheet: the deck and video have builders that read `{{KEY}}`; those two files have none, so `scripts/wispr/numbers.mjs` rewrites each value between its `<!--n:KEY-->...<!--/n-->` markers. Nobody types a number twice (CLAUDE.md, habits for long work).
 
 "Excerpt" means the fact came from a search summary of the page, not the opened page (problem.md). "Ours" means our own arithmetic.
 

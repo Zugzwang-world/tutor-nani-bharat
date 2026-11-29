@@ -7,73 +7,53 @@ Meet Nani, an AI grandma who teaches children English through Hindi.
 Wispr Flow is how she hears them.
 
 3
-00:00:07,250 --> 00:00:15,349
-One key. I press it, say Hello Nani, and press it again.
+00:00:07,250 --> 00:00:07,718
+One key.
 
 4
-00:00:15,349 --> 00:00:24,750
-Wispr Flow types my words into her box, and they send themselves.
+00:00:07,718 --> 00:00:11,750
+Wispr Flow types his words into Nani's box, and they send themselves.
 
 5
-00:00:25,250 --> 00:00:36,080
-Nani turns his words into a game, Hindi first. Chand!
+00:00:24,250 --> 00:00:27,750
+Nani turns his words into a game, Hindi first, with the wall beside her.
 
 6
-00:00:36,080 --> 00:00:48,750
-Moon, M for Moon, and the wall shows it. M! The tile flies in.
+00:00:46,250 --> 00:00:49,750
+Flow types words, not sounds. So a roar goes through the paw.
 
 7
-00:00:49,250 --> 00:00:54,144
-Flow types words, not sounds.
+00:01:02,250 --> 00:01:06,750
+Mumma is at work. She speaks into the group chat on her phone.
 
 8
-00:00:54,144 --> 00:01:02,750
-So a roar goes through the paw, and Nani cheers it.
-
-9
-00:01:03,250 --> 00:01:12,815
-Mumma is at work. She speaks into the chat on her phone.
-
-10
-00:01:12,815 --> 00:01:22,039
-Remind him to drink water now, and then every 2 hours.
-
-11
-00:01:22,039 --> 00:01:30,750
-Routine adds the job, and Nani reminds him at once.
-
-12
-00:01:31,250 --> 00:01:38,818
+00:01:29,250 --> 00:01:35,953
 Papa is at the market. He tells the chat he is bringing mangoes.
 
-13
-00:01:38,818 --> 00:01:48,750
+9
+00:01:35,953 --> 00:01:44,750
 Lessons changes today's plan, and Nani moves to M for Mango, and keeps the surprise.
 
-14
-00:01:49,250 --> 00:01:57,116
-A session is spoken from start to end. Bye Nani!
+10
+00:01:45,250 --> 00:01:48,750
+A session is spoken, from hello to goodbye.
 
-15
-00:01:57,116 --> 00:02:08,750
-She says goodbye, and Memory posts the session note for Mumma and Papa.
+11
+00:02:05,250 --> 00:02:12,312
+The progress report shows today, this week, this month and all time.
 
-16
-00:02:09,250 --> 00:02:17,062
-The progress report: today, this week, this month and all time.
-
-17
-00:02:17,062 --> 00:02:24,750
+12
+00:02:12,312 --> 00:02:18,750
 The earlier weeks are sample history. Today is filled in live.
 
-18
-00:02:25,250 --> 00:02:31,842
+13
+00:02:19,250 --> 00:02:21,164
 And I built all of this the same way.
 
-19
-00:02:31,842 --> 00:02:40,750
+14
+00:02:21,164 --> 00:02:23,750
 I speak my work to Claude Code through Wispr Flow.
 
-20
-00:02:41,250 --> 00:02:45,750
+15
+00:02:38,250 --> 00:02:42,750
 Try Nani on the link, with Flow or without it.

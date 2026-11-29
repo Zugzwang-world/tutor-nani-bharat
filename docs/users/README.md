@@ -25,10 +25,11 @@ Judging asks for evidence that a few real users finish the task unaided (CHECKLI
 
 ## After
 
-1. Save the notes as `docs/users/session-1.md`, `session-2.md` and so on, copied from the template.
-2. Add a row to "Sessions at a glance", below.
-3. Anything recorded (audio, video, photos) stays in `private/` (gitignored) and never goes in the repo, the deck or the video without a parent's separate yes.
-4. Tell the Coordinator, so the deck's real-user slide and the video plan are updated.
+1. **Clear the session at once.** The stage on the live link writes the child's turns, the session note and Memory's lines into the shared app, which anyone can open. Right after each session, ask the Coordinator to reset production (`/api/reset`; only the Coordinator calls it). Copy what the notes need first. Do this before the next child sits down, and before you leave the session.
+2. Save the notes as `docs/users/session-1.md`, `session-2.md` and so on, copied from the template.
+3. Add a row to "Sessions at a glance", below.
+4. Anything recorded (audio, video, photos) stays in `private/` (gitignored) and never goes in the repo, the deck or the video without a parent's separate yes.
+5. Tell the Coordinator, so the deck's real-user slide and the video plan are updated.
 
 ## Sessions at a glance
 
