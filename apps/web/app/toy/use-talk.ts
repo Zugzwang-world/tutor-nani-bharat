@@ -2,6 +2,7 @@
 // React wrapper around TalkLoop: one loop per page, wired to the toy core.
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { watchToday } from "./fillers";
+import type { TurnSource } from "@/lib/types";
 import { TalkLoop, type TalkStats } from "./talk-loop";
 import type { EyeState, ToyCore } from "./use-toy-core";
 
@@ -11,7 +12,7 @@ export type TalkState = "idle" | "listening" | "thinking" | "speaking";
 export interface Talk {
   press: () => void;
   release: () => void;
-  say: (text: string) => void;
+  say: (text: string, source?: TurnSource) => void;
   stop: () => void;
   /** Drop an open recording without sending it. */
   cancel: () => void;
@@ -21,10 +22,12 @@ export interface Talk {
 
 const toTalkState = (e: EyeState): TalkState => (e === "listening" || e === "thinking" || e === "speaking" ? e : "idle");
 
-export function useTalk(core: ToyCore, opts: { onCall?: (who: "mumma" | "papa") => void } = {}) {
+export function useTalk(core: ToyCore, opts: { onCall?: (who: "mumma" | "papa") => void; onBye?: () => void } = {}) {
   const onCallRef = useRef(opts.onCall);
+  const onByeRef = useRef(opts.onBye);
   useEffect(() => {
     onCallRef.current = opts.onCall;
+    onByeRef.current = opts.onBye;
   });
   const [stats, setStats] = useState<TalkStats>({ turn: 0 });
   const [recording, setRecording] = useState(false);
@@ -62,6 +65,7 @@ export function useTalk(core: ToyCore, opts: { onCall?: (who: "mumma" | "papa") 
       onRecording: setRecording,
       onCall: (who) => onCallRef.current?.(who),
       onSaying: (text) => setSaying({ turn: turnRef.current, text }),
+      onBye: () => onByeRef.current?.(),
     });
     loopRef.current = loop;
     const stopToday = watchToday((t) => loop.setToday(t));
@@ -75,7 +79,7 @@ export function useTalk(core: ToyCore, opts: { onCall?: (who: "mumma" | "papa") 
   const [talk] = useState<Talk>(() => ({
     press: () => loopRef.current?.press(),
     release: () => loopRef.current?.release(),
-    say: (text) => loopRef.current?.say(text),
+    say: (text, source) => loopRef.current?.say(text, source),
     stop: () => loopRef.current?.stop(),
     cancel: () => loopRef.current?.cancel(),
     recording: () => !!loopRef.current?.recording,

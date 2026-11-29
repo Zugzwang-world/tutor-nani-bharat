@@ -1,8 +1,12 @@
 "use client";
-// /toy, the toy stand-in: Nani's face, a big paw (tap to talk, tap again to send, or the
-// space bar), and the speaker for everything Nani says. The wiring (talk, call, routine, taps) is useToy, shared
-// with /stage.
-import { useState, useSyncExternalStore } from "react";
+// /toy, the toy stand-in: Nani's face, Nani's line box (where Wispr Flow writes Aarav's words; a typed line plus
+// Enter works too), a big paw (tap to talk, tap again to send, or the space bar outside the box), and the speaker
+// for everything Nani says. The wiring (talk, call, routine, taps) is useToy, shared with /stage. `?flowlog` shows
+// the Flow log panel.
+import { useEffect } from "react";
+import { FlowLog } from "@/components/hearing/flow-log";
+import { LineBox } from "@/components/hearing/line-box";
+import { focusHome } from "@/lib/hearing/focus";
 import { NaniFace } from "./face";
 import { CallBar, callLabel } from "./call-bar";
 import { PawButton } from "./paw";
@@ -16,22 +20,16 @@ const LABEL: Record<EyeState, string> = {
   speaking: "Nani is talking",
   calling: "Calling…",
   offline: "Nani is resting (offline)",
+  sleepy: "Phir milenge! Say hello to wake Nani",
 };
-
-const noSubscribe = () => () => {};
 
 export function ToyApp() {
   const toy = useToy();
   const { core, call, stats: st } = toy;
-  const [draft, setDraft] = useState("");
-
-  // ?type shows a text box (testing, or a backup if the microphone fails on stage).
-  const typeParam = useSyncExternalStore(
-    noSubscribe,
-    () => new URLSearchParams(window.location.search).has("type"),
-    () => false,
-  );
-  const showTyping = typeParam || !!core.micError;
+  // After the wake tap the overlay goes away with the focus: Aarav's line gets it.
+  useEffect(() => {
+    if (core.awake) focusHome();
+  }, [core.awake]);
 
   const timing = [
     st.reactionMs !== undefined && `reaction ${st.reactionMs} ms`,
@@ -51,27 +49,25 @@ export function ToyApp() {
       <NaniFace eyes={core.eyes} />
 
       <div className="flex w-full max-w-md flex-col items-center gap-3">
-        {showTyping && (
-          <form
-            className="flex w-full gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (core.mode !== "talk") return;
-              toy.say(draft);
-              setDraft("");
-            }}
-          >
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={core.micError ? `${core.micError}: type to Nani` : "Type what Aarav says"}
-              className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2 text-base outline-none focus:border-marigold"
-            />
-            <button className="rounded-full bg-marigold px-4 py-2 font-bold text-paper">Say</button>
-          </form>
+        {!call.call && (
+          <LineBox
+            look="toy"
+            onSend={(text, source) => toy.say(text, source)}
+            onBargeIn={() => toy.talk.stop()}
+            naniTalking={core.eyes === "speaking"}
+            naniSaying={toy.naniSaying}
+            placeholder={core.micError ? `${core.micError}: speak with Flow, or type` : "Aarav's line: speak with Flow, or type"}
+          />
         )}
 
-        <PawButton listening={toy.listening} onTap={toy.tap} className="h-44 w-44 sm:h-52 sm:w-52" />
+        <PawButton
+          listening={toy.listening}
+          onTap={() => {
+            toy.tap();
+            focusHome();
+          }}
+          className="h-44 w-44 sm:h-52 sm:w-52"
+        />
         {call.call ? (
           <CallBar call={call.call} onEnd={() => call.end("tap")} />
         ) : (
@@ -80,7 +76,7 @@ export function ToyApp() {
               ? "Listening… tap to send"
               : core.awake && toy.mic === "pending"
                 ? "Allow the microphone…"
-                : "Tap to talk, or press the space bar"}
+                : "Tap the paw for sounds, or speak with Flow"}
           </p>
         )}
         {st.notice && (
@@ -93,6 +89,8 @@ export function ToyApp() {
           {timing}
         </p>
       </div>
+
+      <FlowLog />
 
       {!core.awake && (
         <button

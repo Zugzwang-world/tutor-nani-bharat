@@ -1,6 +1,7 @@
 "use client";
 // /stage: one screen for the demo. Left, Nani's world: the wall, Nani's face and the paw docked at the
-// bottom, a caption, and a text box for Aarav's line. Right, the parents' world: the band, then the group chat.
+// bottom, a caption, and Nani's line box, where Wispr Flow writes Aarav's words (components/hearing/). Right, the
+// parents' world: the band, then the group chat. `?flowlog` shows the Flow log panel for the founder's voice test.
 //
 // One audio path: this page's toy core (useToy) owns every sound; the wall plays nothing. The core emits every wall
 // event on the in-page bus for this page's <Wall>, and still broadcasts on wall:<child> for a projector.
@@ -9,7 +10,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GuidanceChat } from "@/components/chat/guidance-chat";
 import { saveSender } from "@/components/chat/ui";
+import { FlowLog } from "@/components/hearing/flow-log";
+import { LineBox } from "@/components/hearing/line-box";
 import Wall from "@/components/wall/Wall";
+import { focusHome, isNaniLine } from "@/lib/hearing/focus";
 import { createWallBus } from "@/lib/wall-bus";
 import { callLabel } from "../toy/call-bar";
 import { NaniFace } from "../toy/face";
@@ -51,14 +55,18 @@ export function Stage() {
   const presenter = usePresenter(notify);
   const [drawer, setDrawer] = useState(false);
 
-  // ---------- shortcuts (never while a text box has focus; event.code, since Option changes event.key on a Mac) ----------
+  // ---------- shortcuts (event.code, since Option changes event.key on a Mac) ----------
+  // They work while Nani's line box has focus (OPEN 23): preventDefault keeps Option+P's "π" and Option+2's "™" out of
+  // the box, and the box keeps the cursor. Any other text field (the chat composer) keeps its keys.
   const actionsRef = useRef(presenter.actions);
   useEffect(() => {
     actionsRef.current = presenter.actions;
   });
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || e.repeat || isTextBox(document.activeElement)) return;
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const el = document.activeElement;
+      if (isTextBox(el) && !isNaniLine(el)) return;
       const a = actionsRef.current;
       const map: Record<string, () => void> = {
         Digit2: () => void a.add2h(),
@@ -69,7 +77,9 @@ export function Stage() {
       const f = map[e.code];
       if (!f) return;
       e.preventDefault();
+      if (e.repeat) return;
       f();
+      focusHome();
     };
     window.addEventListener("keydown", kd);
     return () => window.removeEventListener("keydown", kd);
@@ -96,15 +106,25 @@ export function Stage() {
     };
   }, [core.awake]);
 
-  // ---------- Aarav's typed line (the "mic fails" fallback) ----------
-  const [draft, setDraft] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  // ---------- focus home: Nani's line box gets the cursor back (lib/hearing/focus.ts) ----------
+  // After the wake tap (the overlay button goes away and the focus with it) and when the drawer closes.
+  useEffect(() => {
+    if (core.awake) focusHome();
+  }, [core.awake]);
+  const drawerWas = useRef(drawer);
+  useEffect(() => {
+    if (drawerWas.current && !drawer) focusHome();
+    drawerWas.current = drawer;
+  }, [drawer]);
+
   const inCall = !!call.call;
 
   // ---------- caption: what Aarav said, then the sentence Nani is saying ----------
   const caption = inCall
     ? { who: "", text: callLabel(call.call!) }
-    : toy.naniSaying
+    : toy.sessionClosed
+      ? { who: "Nani", text: "Phir milenge!" }
+      : toy.naniSaying
       ? { who: "Nani", text: toy.naniSaying }
       : toy.notice
         ? { who: "", text: toy.notice, note: true }
@@ -137,7 +157,14 @@ export function Stage() {
             <NaniFace eyes={core.awake ? core.eyes : "offline"} fill />
           </div>
           <div className="stg-paw-col">
-            <PawButton listening={toy.listening} onTap={toy.tap} className="stg-paw" />
+            <PawButton
+              listening={toy.listening}
+              onTap={() => {
+                toy.tap();
+                focusHome(); // after a paw turn, the cursor is back in Aarav's line
+              }}
+              className="stg-paw"
+            />
             <span className="stg-paw-label" data-on={toy.listening} aria-live="polite">
               {pawLabel}
             </span>
@@ -163,32 +190,16 @@ export function Stage() {
                 End call
               </button>
             ) : (
-              <form
-                className="stg-type-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const text = draft.trim();
-                  if (!text) return;
-                  toy.say(text);
-                  setDraft("");
-                  inputRef.current?.blur(); // so the space bar taps the paw again
-                }}
-              >
-                <input
-                  ref={inputRef}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder={core.micError ? `${core.micError}: type Aarav's line` : "Type Aarav's line"}
-                  className="stg-type-input"
-                  aria-label="Aarav's line"
-                />
-                <button className="stg-type-send" disabled={!draft.trim()}>
-                  Say
-                </button>
-              </form>
+              <LineBox
+                onSend={(text, source) => toy.say(text, source)}
+                onBargeIn={() => toy.talk.stop()}
+                naniTalking={core.eyes === "speaking"}
+                naniSaying={toy.naniSaying}
+                placeholder={core.micError ? `${core.micError}: speak with Flow, or type Aarav's line` : "Aarav's line: speak with Flow, or type"}
+              />
             )}
           </div>
-          <button type="button" className="stg-handle" onClick={() => setDrawer((d) => !d)} aria-label="Presenter controls (Alt+P)" title="Presenter (⌥P)">
+          <button type="button" className="stg-handle" onMouseDown={(e) => e.preventDefault()} onClick={() => setDrawer((d) => !d)} aria-label="Presenter controls (Alt+P)" title="Presenter (⌥P)">
             ⋯
           </button>
         </div>
@@ -213,6 +224,7 @@ export function Stage() {
       </section>
 
       <PresenterDrawer p={presenter} open={drawer} onClose={() => setDrawer(false)} />
+      <FlowLog />
 
       {toast && (
         <div key={toast.key} className="stg-toast" data-bad={toast.bad || undefined} role="status">

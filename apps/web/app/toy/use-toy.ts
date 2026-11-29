@@ -6,8 +6,10 @@
 // sends, and a recording sends by itself after TAP_SEND_MS. A tap while Nani speaks stops her and listens
 // (barge-in). During a call the same taps record the walkie-talkie clip. The very first tap only wakes Nani
 // (unlocks sound and the mic). Toy contract: the first tap is ptt_start, the second is ptt_end.
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AUDIO } from "@/lib/audio";
+import { isTextField } from "@/lib/hearing/focus";
+import type { TurnSource } from "@/lib/types";
 import type { WallBus } from "@/lib/wall-bus";
 import { useCall } from "./use-call";
 import { useRoutine } from "./use-routine";
@@ -20,17 +22,31 @@ export const TAP_SEND_MS = 15_000;
 const WAKE_GUARD_MS = 2000;
 
 /** A text box has focus: the space bar and the stage shortcuts leave the keys alone. */
-export function isTextBox(el: Element | EventTarget | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || el.isContentEditable;
-}
+export const isTextBox = isTextField;
 
 export function useToy(opts: { bus?: WallBus } = {}) {
   const core = useToyCore({ bus: opts.bus });
-  const { lastEventRef } = core;
+  const { lastEventRef, sessionIdRef, setEyes } = core;
   const call = useCall(core);
-  // a [[call mumma]] cue starts the call once Nani has finished that reply.
-  const t = useTalk(core, { onCall: (who) => call.start(who, true) });
+
+  // ---------- the session by voice (TN-01): "Bye Nani!" closes it, the next words open a new one ----------
+  const [sessionClosed, setSessionClosed] = useState(false);
+  const closedRef = useRef(false);
+  const closeSession = useCallback(() => {
+    closedRef.current = true;
+    setSessionClosed(true);
+    setEyes("sleepy");
+  }, [setEyes]);
+  const openSession = useCallback(() => {
+    if (!closedRef.current) return;
+    closedRef.current = false;
+    sessionIdRef.current = crypto.randomUUID();
+    setSessionClosed(false);
+    console.log("[toy] a new session");
+  }, [sessionIdRef]);
+
+  // a [[call mumma]] cue starts the call once Nani has finished that reply; [[bye]] closes the session.
+  const t = useTalk(core, { onCall: (who) => call.start(who, true), onBye: closeSession });
   const talk = t.talk;
 
   // Routine jobs (reminders, calls, brief, song) fire on the demo clock through the toy's speaker. A due job
@@ -137,8 +153,9 @@ export function useToy(opts: { bus?: WallBus } = {}) {
       }
       if (talk.recording()) {
         clearCap();
-        talk.release(); // ptt_end
+        talk.release(); // ptt_end (a turn with source "paw")
       } else {
+        openSession();
         talk.press(); // ptt_start (and barge-in: stops Nani first)
         if (talk.recording()) armCap(() => talk.release());
       }
@@ -146,18 +163,19 @@ export function useToy(opts: { bus?: WallBus } = {}) {
   });
   const tap = useCallback(() => tapRef.current(), []);
 
-  /** A typed line for Aarav (the stage's text box, /toy?type): the same path as a spoken turn. */
+  /** Aarav's words from Nani's line box (Flow's dictation, or a typed line): the same path as a spoken turn. */
   const say = useCallback(
-    (text: string) => {
+    (text: string, source: TurnSource = "typed") => {
       if (!text.trim() || call.active()) return;
       // An open recording would send a second turn on the next tap (two brain requests, overlapping audio): drop it.
       if (talk.recording()) talk.cancel();
       clearCap();
-      if (awakeRef.current) return talk.say(text);
-      // Typing first also wakes Nani (Enter is a user gesture), then says the line.
-      guardWake(() => talk.say(text));
+      openSession();
+      if (awakeRef.current) return talk.say(text, source);
+      // Words first also wake Nani (Enter or Flow's paste is a user gesture), then she hears the line.
+      guardWake(() => talk.say(text, source));
     },
-    [call, clearCap, guardWake, talk],
+    [call, clearCap, guardWake, openSession, talk],
   );
 
   // The space bar taps (not while typing, not with a modifier: Alt+… are the stage's shortcuts). Both keydown and
@@ -201,6 +219,8 @@ export function useToy(opts: { bus?: WallBus } = {}) {
     naniSaying: t.naniSaying,
     /** "Key not set: …" when the server could not answer this turn (no voice or brain key). */
     notice: t.stats.notice,
+    /** "Bye Nani!" closed the session: the sleepy face and "Phir milenge!" until the next words. */
+    sessionClosed,
     tap,
     wake,
     say,
