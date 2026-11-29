@@ -369,3 +369,95 @@ Two scouts on 28 and 29 Nov 2026; the full tables, with sources and confidence, 
 - **Notetaker is a meeting notetaker** whose export is a Markdown copy (DECISIONS 36).
 - **The closest prior art is Appu** (Rocket Learning with Google.org): voice-first, Hindi first, ages 3 to 6. Ours: English as the target with Hindi as the bridge, ages 5 to 8, parents in a chat, a shared wall (DECISIONS 42).
 - **Pain evidence, stated exactly:** ASER 2024 measures foundational reading (27.1% of Class 3 children read a Class 2 text; the language is not stated), not English; NEP 2020 keeps the home language "until at least Grade 5". No study measures speech recognition on Indian children aged 5 to 8 (DECISIONS 43, 48).
+
+## Scout, 30 Nov 2026: the ASER children's speech data and local Whisper on this Mac
+
+Checked on 30 Nov 2026, 01:30 to 01:55 IST, read-only. Sources are the GitHub API and raw files of the ASER repo, the Hugging Face API and model cards, and local runs on this Mac. Nothing was committed apart from this section. The downloads were 240 sample zips (35 MB) and two model files (488 MB and 967 MB), all in the session scratchpad; the models are deleted.
+
+### The ASER dataset (github.com/PrathamOrg/ASER-Dataset)
+
+- **What it is.** Pratham's ICASSP 2020 dataset. 5,301 children, 81,330 clips and 123.5 hours, recorded in 2019 with an Android app during the ASER reading test. The README says ages 6 to 14 and lists Hindi, Marathi and English. The last push was 13 May 2020, and the repo has 15 stars. Sources: the repo README; the clip and hour totals are summed from the repo's `Complete Vocabulary.xlsx`, and they match the paper.
+- **How it is stored.** `Data/` holds three folders: `Hindi RJ` (1,863 zips, 288 MB), `Hindi UP` (2,096 zips, 277 MB) and `Marathi MH` (1,342 zips, 207 MB). Each child is one zip, 160 KB on average, holding every clip that child recorded and one `summary<id>.json`. The repo is 849 MB in all. Its largest file is a 28 MB PDF in `Sample Sets/`.
+- **Not in Git LFS.** `.gitattributes` says `.zip filter=lfs`, but without a `*`, so it matches no file. The zips are plain git blobs. All 242 fetched one at a time from `raw.githubusercontent.com/PrathamOrg/ASER-Dataset/master/Data/<folder>/<id>.zip` without error, so the LFS bandwidth risk does not apply.
+- **The audio format.** The clips are named `.mp3`, but they are AMR-WB in a 3GPP container: 16 kHz, mono, about 15 kbps. Convert them first: `ffmpeg -i X.mp3 -ar 16000 -ac 1 -c:a pcm_s16le X.wav`. Source: `ffprobe` and `file` on the downloaded clips.
+- **The labels.** Each item in `sequenceList` has five fields:
+  - `que_id`, in the form language_set_level_count, for example `HI_S1_W_0`. The English levels are `CL` (capital letter), `SL` (small letter), `W` (word) and `S` (sentence). The native levels are `L`, `WD`, `P` and `ST`.
+  - `que_text`, the text the child was asked to read.
+  - `isCorrect`, the examiner's verdict.
+  - `noOfMistakes`. For letters and words this is the total for the whole section, and `200` appears as a placeholder.
+  - `recordingName`.
+
+  The summary also carries `ageGroup`, `studClass`, `nativeProficiency`, `englishProficiency`, `deviceID` and `date`.
+- **There are no transcripts of what the child said.** A clip marked correct can use `que_text` as its reference. A clip marked misread has no ground truth. `Baseline Solution/english.csv` (5,319 rows) covers English sentences only, and its `Transcript` column is Google en-IN speech output, not a human transcript.
+- **The English prompts.** 24 capital letters, 23 small letters, 28 three-letter words (sun, cat, man, red, fan, cow…) and 22 short sentences.
+
+  | Item type | Clips | Hours | Average clip |
+  | --- | --- | --- | --- |
+  | Capital letters | 22,186 | 14.1 | 2.3 s |
+  | Small letters | 17,941 | 10.3 | 2.1 s |
+  | Words | 14,611 | 13.0 | 3.2 s |
+  | Sentences | 6,224 | 9.8 | 5.7 s |
+  | **All English** | **60,962** | **47.3** | |
+
+  Hindi letters are 5,667 clips (4.9 h) and Hindi words are 4,669 clips (5.7 h). Source: `Complete Vocabulary.xlsx`.
+- **No English-only subset can be downloaded on its own.** Every child's zip mixes all levels, so you fetch whole zips and keep the `CL`, `SL` and `W` clips. In a random sample of 240 of the 5,301 zips (seed 7, 35 MB):
+  - 230 of the 240 children have English clips.
+  - English letters and words add up to about 10 clips and 52 KB of audio per child.
+  - The examiners marked these clips misread: capital letters 12%, small letters 8%, words 25%, sentences 23%.
+- **For our ages, filter on `studClass` 1 to 3, not on `ageGroup`.** The `ageGroup` buckets include "less than 5 years" and "15-18years", which contradicts the README. In the sample, classes 1 to 3 are 82 of 240 children, about 34%. Their ages: 45 are 7-10, 26 are 5-7, 6 are under 5 and 5 are 10-12. Extrapolated, and not measured: about 1,800 children, about 260 MB of zips and about 16,000 English letter and word clips.
+- **License.** CC BY-NC-SA 4.0, stated in the README only. There is no LICENSE file, which is why GitHub shows no license. It allows non-commercial use with credit, and anything shared that is built from it must carry the same license. This repo is public and MIT, and these are children's voices with device IDs in the JSON. So the audio and any clips cut from it stay outside git and off Vercel, under `out/` or a folder outside the repo. Use it for local evaluation only.
+- **A related dataset.** Pratham's ReadNet on Hugging Face (`PrathamOrgAI/ReadNet`) has about 87 hours of Hindi and Marathi with human transcripts, children aged 5 to 16, CC BY-NC 4.0, as wav URLs. It has no English. Source: the dataset card, read 30 Nov 2026.
+
+### This Mac
+
+An Apple M4 with 10 cores, 24 GB of unified memory, Metal 3 and macOS 15.7.3. Already installed: whisper.cpp 1.9.4 from Homebrew (1.9.5 is out), ffmpeg, and uv 0.13.1 with Python 3.12. The uv cache also holds torch 2.14.1 and transformers 5.18.0.
+
+**Disk is the binding limit, not memory.** 20 to 22 GiB was free out of 460 GiB during the checks, which is at the CLAUDE.md floor of 20 GB. Every model below fits in memory.
+
+### Whisper models: disk needed and whether they run
+
+Download sizes per runtime. The full `openai/whisper-small` repo is 3.9 GB only because it ships four formats.
+
+| Model | Format | Size | Run here on 30 Nov |
+| --- | --- | --- | --- |
+| whisper-small | whisper.cpp ggml fp16 | 488 MB | **Yes,** Metal |
+| whisper-small | ggml q8_0 / q5_1 | 265 / 190 MB | Not run |
+| whisper-small | MLX (`mlx-community/whisper-small-mlx`) | 481 MB | Not run |
+| whisper-small | transformers safetensors fp32 | 967 MB | Not run; same architecture and size as Vaani small, which ran |
+| whisper-large-v3-turbo | ggml fp16 / q8_0 / q5_0 | 1,625 / 874 / 574 MB | Not run |
+| Vaani Hindi tiny | safetensors fp32 | 151 MB | Not run |
+| Vaani Hindi small | safetensors fp32 | 967 MB | **Yes,** MPS |
+| Vaani Hindi medium | safetensors fp32 | 3,056 MB | Not run: over the 1 GB cap |
+| Vaani Hindi large-v3 | safetensors fp32, two shards | 6,174 MB | Not run: over the cap and the disk floor |
+| Vaani FastConformer Hindi | NeMo `.nemo`, gated (accept the terms) | 1,754 MB | Not run: over the cap |
+
+About the Vaani Hindi Whisper models (Hugging Face, `ARTPARK-IISc/whisper-{tiny,small,medium,large-v3}-vaani-hindi`, read 30 Nov 2026):
+
+- **Terms.** Apache-2.0 and not gated. They are fine-tuned on about 718 hours of Hindi from Vaani, IndicVoices, Fleurs, Common Voice and other sets.
+- **Card word error rates.** On Kathbath: tiny 23.9, small 18.7, medium 14.3, large-v3 8.9. On Vaani: tiny 33.3, small 26.6, medium 25.5, large-v3 24.7.
+- **Format.** Transformers only. There is no ggml build from ARTPARK, and the third-party conversions were skipped because their source is unknown.
+- **Architecture.** Each config.json matches its OpenAI base: small has d_model 768, 12 layers and 80 mel bins; large-v3 has d_model 1280, 32 layers and 128 mel bins. The large-v3 card's `base_model: openai/whisper-small` tag is a metadata error.
+
+**How the runs went, on 14 clips from two children (a class-7 child and a class-2 child). This is a spot check, not a benchmark:**
+
+- **whisper-small, whisper.cpp 1.9.4 with Metal, `-l en`.**
+  - Speed: 14 clips took 4.7 s, including loading the model, at 0.8 GB of memory.
+  - Results: it got J, p, B and sun right. It heard A as "Hey", h as "Edge", M as "Amen", z as "Dad", cat as "Cut", and "Where is your house?" as "Where is your home?".
+  - Spelled-out words: a child who spells before reading comes out as letters ("H.O.T.O.T.").
+  - **A hallucination:** on a 14-second clip of "cow" with long pauses, it added "Go, go away honey… go away and die." That matters for a children's product.
+  - A prompt that names the expected answers, which Nani knows because she asked, fixed A, cat and the Hindi word नानी (written "Nani"). It turned p into "B".
+- **Vaani Hindi small, transformers 5.18 and torch 2.14.1 on MPS fp16, Hindi.**
+  - Speed: it loads in 1.2 s, takes about 0.2 s per short clip and 0.5 to 0.7 s for an 11 to 34 second paragraph, at 1.75 GB peak memory.
+  - Hindi words: it got हीरा, नानी and पीला right. It wrote कैसा as कोसा, on a clip the examiner marked misread. A clean paragraph came out word for word, apart from one space.
+  - English clips: it writes English letter names in Devanagari (ए, जे, एच, पी, बी, जेड, सन), which got 7 of the 13 English clips right, if scored that way. M came out as अनंद and cat as स्कैट.
+  - Plain whisper-small in Hindi mode did worse on the same Hindi clips (विरा for हीरा, गुसा for कैसा, and several errors in the clean paragraph).
+- **Cost of the runs.** The Vaani run added about 1.3 GB to the uv cache, because uv fetched a fresh torch build. That cache was left in place.
+
+### What this changes for TN-02 (the brief says these findings win where they differ)
+
+- **Download risk is low.** The audio is not in Git LFS, and the zips download one at a time from raw GitHub. The Hugging Face mirror and `Sample Sets/` fallbacks are not needed. (`Sample Sets/` holds two PDFs, Hindi and Marathi, and no audio.)
+- **The layout is one zip per child, not one folder.** The zips sit in three region folders, and the clips need an ffmpeg step from AMR-WB to WAV.
+- **Split on `studClass`, not on `ageGroup`.**
+- **Letter scoring must also accept Devanagari letter names** (ए, बी, एम), because the Vaani model writes them that way. The script metric will show that.
+- **The local OpenAI Whisper path is whisper.cpp,** already installed and running on Metal. whisper-small takes 488 MB. Large-v3-turbo takes 874 MB at q8_0 or 574 MB at q5_0, if the disk allows.
+- **The snap rate needs care.** The sample's misread share is low for letters (8 to 12%) and higher for words and sentences (about 25%), so balancing the test set will cost most of the correct letter clips.
