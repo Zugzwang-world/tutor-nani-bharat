@@ -5,18 +5,22 @@
   python3 -I scripts/selftest/selftest.py chat
   python3 -I scripts/selftest/selftest.py all
   python3 -I scripts/selftest/selftest.py script [--runs 4] [--steps 1-15] [--no-reset]   (the stage script)
+  python3 -I scripts/selftest/selftest.py script --via flow [--runs 1]                     (the same script through the /stage page: simulated Flow pastes)
   python3 -I scripts/selftest/selftest.py bubbles [--only id1,id2] [--no-reset]            (14 idea bubbles)
   python3 -I scripts/selftest/selftest.py offscript [--lines 1-30] [--no-reset]            (30 off-script lines)
   python3 -I scripts/selftest/selftest.py toypage                                          (the headless toy page opens and wakes)
 
-Reads ELEVENLABS_API_KEY and the Supabase keys from apps/web/.env.local (never printed).
+Reads ELEVENLABS_API_KEY, the Supabase keys and VERCEL_AUTOMATION_BYPASS_SECRET from apps/web/.env.local (never printed;
+SELFTEST_ENV_FILE points at another env file; a lane worktree falls back to the main checkout's). The bypass secret is sent as
+`x-vercel-protection-bypass`, to SELFTEST_BASE only and never to the production URL, so a preview behind the Vercel login can be tested.
 Writes results to the self-test report (voice and chat sections) and raw JSON to scripts/selftest/out/.
 """
 import argparse, base64, difflib, hashlib, io, json, math, os, queue, re, statistics, subprocess, sys, threading, time, urllib.error, urllib.request, uuid, wave
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BASE = os.environ.get("SELFTEST_BASE", "https://tutor-nani-bharat.vercel.app")
+PROD_URL = "https://tutor-nani-bharat.vercel.app"
+BASE = os.environ.get("SELFTEST_BASE", PROD_URL).rstrip("/")
 CACHE = os.path.join(ROOT, "scripts/selftest/.cache")
 OUT = os.path.join(ROOT, "scripts/selftest/out")
 os.makedirs(CACHE, exist_ok=True)
@@ -24,9 +28,21 @@ os.makedirs(OUT, exist_ok=True)
 CONFIG = json.load(open(os.path.join(ROOT, "content/demo.config.json")))
 
 
+def env_file():
+    """The env file: SELFTEST_ENV_FILE, else this checkout's apps/web/.env.local, else (in a lane worktree) the main checkout's."""
+    cands = [os.environ.get("SELFTEST_ENV_FILE"), os.path.join(ROOT, "apps/web/.env.local")]
+    marker = os.sep + ".claude" + os.sep + "worktrees" + os.sep
+    if marker in ROOT:
+        cands.append(os.path.join(ROOT.split(marker)[0], "apps/web/.env.local"))
+    return next((c for c in cands if c and os.path.exists(c)), None)
+
+
 def load_env():
     env = {}
-    for line in open(os.path.join(ROOT, "apps/web/.env.local")):
+    path = env_file()
+    if not path:
+        return env
+    for line in open(path):
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -36,9 +52,28 @@ def load_env():
 
 
 ENV = load_env()
-XI = ENV["ELEVENLABS_API_KEY"]
-SB_URL = ENV["NEXT_PUBLIC_SUPABASE_URL"]
-SB_KEY = ENV["SUPABASE_SECRET_KEY"]
+XI = ENV.get("ELEVENLABS_API_KEY")
+SB_URL = ENV.get("NEXT_PUBLIC_SUPABASE_URL")
+SB_KEY = ENV.get("SUPABASE_SECRET_KEY")
+# Protection Bypass for Automation: a preview sits behind the Vercel login. Sent to BASE only, and never to production.
+BYPASS = (os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET") or ENV.get("VERCEL_AUTOMATION_BYPASS_SECRET") or "") if BASE != PROD_URL else ""
+
+
+def need(value, name):
+    """A keyed call without its key says so, instead of the script failing before it starts (`--help`, py_compile and no-keys use work without a key)."""
+    if not value:
+        raise RuntimeError(f"{name} is not set (apps/web/.env.local, or SELFTEST_ENV_FILE)")
+    return value
+
+
+def node_env():
+    """The environment for the node drivers: the bypass secret goes in as an env var, never on a command line, and only when it applies."""
+    e = dict(os.environ)
+    e.pop("VERCEL_AUTOMATION_BYPASS_SECRET", None)
+    if BYPASS:
+        e["VERCEL_AUTOMATION_BYPASS_SECRET"] = BYPASS
+    return e
+
 
 # ---------------------------------------------------------------- helpers
 
@@ -92,7 +127,10 @@ def overlap(ref, hyp):
 
 
 def http(method, url, data=None, headers=None, timeout=90):
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    headers = dict(headers or {})
+    if BYPASS and (url == BASE or url.startswith(BASE + "/")):  # the preview's own origin only: never Supabase or ElevenLabs
+        headers["x-vercel-protection-bypass"] = BYPASS
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
     return urllib.request.urlopen(req, timeout=timeout)
 
 
@@ -112,7 +150,7 @@ def tts(text, voice_id, path):
         return open(path, "rb").read()
     body = json.dumps({"text": text, "model_id": "eleven_v4_turbo", "language_code": "hi"}).encode()
     r = http("POST", f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_64", body,
-             {"xi-api-key": XI, "Content-Type": "application/json"})
+             {"xi-api-key": need(XI, "ELEVENLABS_API_KEY"), "Content-Type": "application/json"})
     data = r.read()
     open(path, "wb").write(data)
     return data
@@ -120,7 +158,7 @@ def tts(text, voice_id, path):
 
 def stt(audio, fname="a.mp3", ctype="audio/mpeg"):
     body, ct = multipart({"model_id": "scribe_v3", "language_code": "hi", "tag_audio_events": "false"}, {"file": (fname, ctype, audio)})
-    r = http("POST", "https://api.elevenlabs.io/v1/speech-to-text", body, {"xi-api-key": XI, "Content-Type": ct})
+    r = http("POST", "https://api.elevenlabs.io/v1/speech-to-text", body, {"xi-api-key": need(XI, "ELEVENLABS_API_KEY"), "Content-Type": ct})
     return json.loads(r.read()).get("text", "").strip()
 
 
@@ -135,8 +173,8 @@ def duration(audio):
 
 
 def sb(path, method="GET", body=None):
-    h = {"apikey": SB_KEY, "Content-Type": "application/json"}
-    r = http(method, f"{SB_URL}/rest/v1/{path}", json.dumps(body).encode() if body is not None else None, h)
+    h = {"apikey": need(SB_KEY, "SUPABASE_SECRET_KEY"), "Content-Type": "application/json"}
+    r = http(method, f"{need(SB_URL, 'NEXT_PUBLIC_SUPABASE_URL')}/rest/v1/{path}", json.dumps(body).encode() if body is not None else None, h)
     t = r.read()
     return json.loads(t) if t else None
 
@@ -535,7 +573,7 @@ class ToyPage:
             os.makedirs(PW_DIR, exist_ok=True)
             subprocess.run(["npm", "install", "--prefix", PW_DIR, f"playwright@{PW_VERSION}", "--no-audit", "--no-fund", "--silent"], check=True)
         log = os.path.join(OUT, "toy-page.log")
-        self.proc = subprocess.Popen(["node", TOY_JS, PW_DIR, self.url, log], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        self.proc = subprocess.Popen(["node", TOY_JS, PW_DIR, self.url, log], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=node_env())
         threading.Thread(target=self._read, daemon=True).start()
         self._wait("ready", 60)
 
