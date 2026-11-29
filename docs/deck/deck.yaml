@@ -1,23 +1,139 @@
-# The deck content, built on the organizers' template with scripts/deck/build_deck.py.
-# Find the template's layout names with:
+# The deck for Build for Bharat, Round 2, built on the organizers' template with scripts/deck/build_deck.py.
+#
 #   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --list-layouts
-# {{KEY}} is filled from docs/deck/numbers.json (never type a number twice).
+#   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx
+#   uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 10
+#
+# The judges read the words, not the pictures, so every slide is plain sentences.
+# {{KEY}} is filled from docs/deck/numbers.json, the one source for the deck, the video and the README
+# (where each number comes from: docs/deck/numbers.md; refresh with `node scripts/wispr/numbers.mjs`).
+# The layout names are the common ones; if the organizers' template names them differently, fix the names
+# after `--list-layouts` (docs/deck/template.pptx was not in the repo when this was written).
 slides:
   - layout: Title Slide
-    title: Idea name
-    subtitle: One line that says what it does
-    notes: Open with the problem, not the product.
+    title: Tutor Nani Bharat
+    subtitle: Nani, an AI grandma who teaches children aged 5 to 8 English through Hindi, by voice. Wispr Flow is her ears. Build for Bharat, Round 2 · Inclusive education
+    notes: Open with the child, not the product. Aarav is six, it is evening, Papa is on his way, and he is talking to his Nani.
 
   - layout: Title and Content
     title: The problem
     bullets:
-      - Who feels it, in one line
-      - What they do today
-      - "  - and why that fails"
-    notes: One idea per slide.
+      - Children aged 5 to 8 learn best through the language of home. English reaches them on apps made for tapping and typing.
+      - A five-year-old cannot type. Voice is how he talks to anyone.
+      - Parents can steer those apps only through settings screens (our own observation, not a study).
+      - "What the evidence says, exactly: in ASER 2024 (rural India), {{ASER_ALL_SCHOOLS_PCT}}% of Class 3 children read a Class 2 text, {{ASER_GOVT_SCHOOLS_PCT}}% in government schools. ASER measures foundational reading, not English."
+      - NEP 2020 says the home language should carry teaching until at least Grade {{NEP_HOME_LANGUAGE_MIN_GRADE}}, and preferably Grade {{NEP_HOME_LANGUAGE_PREF_GRADE}}.
+    notes: Say plainly that ASER is about reading in general. The summaries we read do not say in which language, so never present it as English. We read both sources as search summaries (problem.md).
 
   - layout: Title and Content
     title: What we built
     bullets:
-      - "{{HEADLINE_NUMBER}} {{HEADLINE_UNIT}}: the one number that matters"
-      - How it works in one sentence
+      - "Nani, an AI grandma. She answers in Hindi first, then the English word: two short sentences and a question."
+      - "She plays the game inside whatever the child says. \"Chand\" becomes \"Moon\", M for Moon, on the wall."
+      - "The wall shows pictures, letter tiles and counting in two languages."
+      - "Parents guide her in a group chat with four agents: Routine, House rules, Lessons and Memory. Each owns one of her files, and she follows the change on her next turn."
+      - "A progress report: today, this week, this month, all time."
+    notes: One core flow, end to end, on one screen (/stage). Hindi is the bridge and English is the goal. Nani says she is an AI Nani.
+
+  - layout: Title and Content
+    title: Wispr Flow is Nani's ears
+    bullets:
+      - "The child presses one key, speaks, and presses it again. Flow types his words into Nani's line box."
+      - "The box sends them by itself. Nani answers in her voice, with her wall cues."
+      - "Parents dictate into the group chat with Flow on a laptop or a phone."
+      - "A session is spoken from \"Hello Nani!\" to \"Bye Nani!\". Nani says goodbye and Memory posts the session note."
+      - "The paw tap keeps speech-to-text for roars and sounds, and is the backup if Flow is missing or slow."
+      - "Flow gives Nani text, not sound. So she never praises how a word sounded: she praises the idea and says the English word back."
+    notes: This is the one narrow use case. Flow's hands-free key (Caps Lock or a mouse side button), Hinglish picked by hand, Auto Cleanup None. Setup is in docs/spec/flow-settings.md. Flow with a child's voice is untested until the founder's voice test and the real-child sessions.
+
+  - layout: Title and Content
+    title: How it works
+    bullets:
+      - "Hear: Wispr Flow, or the paw through ElevenLabs Scribe. Think: Claude Haiku 5.5 with Nani's five files. Speak: an ElevenLabs voice, sentence by sentence, with a wall cue on each."
+      - "One request per turn, answered as a stream of sentences, so she starts talking before the thought is finished."
+      - "On production, 28 Nov: the 15-step stage script passed {{STAGE_STEPS_PASSED}} of {{STAGE_STEPS_TOTAL}}; median {{MEDIAN_FIRST_SENTENCE_S}} s to Nani's first sentence over {{VOICE_TURNS_MEASURED}} voice turns."
+      - "On 29 Nov, before the Flow work, the first run passed {{BASELINE_STEPS_PASSED}} of {{STAGE_STEPS_TOTAL}}. The results after it, and the time from Flow's paste to her first sentence, are in docs/SELFTEST.md."
+      - The repo starts with one Docker Compose command and no keys; features that need a key say "key not set".
+    notes: Refresh the numbers from docs/SELFTEST.md after the last gate (numbers.md says how). Do not quote a number that is not in numbers.json.
+
+  - layout: Title and Content
+    title: Testing it with real users
+    bullets:
+      - "The founder's voice test: Aarav's stage lines and two parents' lines, spoken through Flow, with a log of what Flow typed against what was said."
+      - "Two or three children aged 5 to 8, each with a parent, finish the M lesson by speaking through Flow, unaided. A parent steers Nani by dictating into the chat."
+      - "We note where they got stuck, and what Flow typed against what they said."
+      - "Said plainly: Flow has not yet been tested on children's voices. If it cannot carry a child, the paw carries the child and Flow stays with the parents."
+    notes: "Update this slide with the real results before submitting, in one line each (finished unaided: yes or no, how many). The kit is in docs/users/. Do not claim results that do not exist."
+
+  - layout: Title and Content
+    title: Who it is for and how many
+    bullets:
+      - "Children aged 5 to 8 in Hindi-speaking homes, and the parents who want to guide what they learn without a settings screen."
+      - "The 2011 Census counted about {{CENSUS_AGED_5_9_MILLION}} million children aged 5 to 9 in India (read in a search summary; the official table was not checked)."
+      - "Our own arithmetic, unverified: four fifths of that, about {{KIDS_5_8_MILLION_OURS}} million aged 5 to 8, if the five single ages are equal."
+      - "We have no sourced share of them who speak Hindi at home, so we give none."
+      - "Real users so far: none yet. Sessions are planned."
+    notes: Label our arithmetic as ours every time. The census is from 2011.
+
+  - layout: Title and Content
+    title: Addressable market
+    bullets:
+      - "Sized in children, not rupees. We have no pricing, customers or revenue."
+      - "All children aged 5 to 8 in India: about {{KIDS_5_8_MILLION_OURS}} million (our arithmetic, from the 2011 Census)."
+      - "Those in Hindi-speaking homes: not sized. We do not guess a share."
+      - "The first wedge: Hindi-speaking families with a laptop for the child's side and a phone for a parent. Not sized either."
+      - "The closest thing we found, Appu from Rocket Learning with Google.org, is a voice-first Hindi tutor for ages 3 to 6. Nani aims at English as the target, ages 5 to 8, with parents steering in a group chat."
+    notes: Never say Appu lacks voice or a caregiver role; its page says caregivers join in. We only say where Nani aims.
+
+  - layout: Title and Content
+    title: What it depends on, 1 of 2
+    bullets:
+      - "Wispr Flow: the child's hearing on the stage and the parents' dictation."
+      - "  - If it stops or gets costly, the paw (speech-to-text) and typing still carry the child. Parents type or use the chat's mic."
+      - "  - Pro is ${{FLOW_PRO_USD_MONTH}} a month; we have it free through the hackathon month, to about 29 Dec. Its API is by approval only, so nothing depends on it."
+      - "ElevenLabs: Nani's voice, speech-to-text for the paw, sound effects and music."
+      - "  - The hardest to replace: without it Nani has no live voice. If a call stalls she plays a pre-made line. The voice is a settings value; ours is a library stand-in."
+      - "Claude Haiku 5.5: Nani's brain and the four agents."
+      - "  - If it stops or gets costly, Kimi k2.6 answers instead, call by call. One setting switches the main brain."
+    notes: Wispr Flow first, as the rules ask us to name every dependency. Free plan has a weekly word cap and Wispr's pages disagree on the number.
+
+  - layout: Title and Content
+    title: What it depends on, 2 of 2
+    bullets:
+      - "Kimi k2.6: the backup brain."
+      - "  - It is closed to new accounts and its retirement is expected in late December 2026, so we need another backup before Round 3."
+      - "Supabase: the agent files, the chat, the report and live updates."
+      - "  - Without its keys the app keeps its data in memory, from the seed: fine for a demo, not for a family."
+      - "Vercel: hosting for the live link."
+      - "  - It is a plain Next.js app, and docker compose up runs it anywhere."
+      - "Nothing needs a key to start: the repo runs with no keys, and each feature that needs one says so."
+    notes: Say what stops and what still works. Dates and limits are in docs/LOOKUPS.md.
+
+  - layout: Title and Content
+    title: Launch plan
+    bullets:
+      - "Now: submit the live link, the repo, the video and this deck. Run two or three sessions with children and a parent each, and fix what blocks them."
+      - "First families: families we can sit with in person. A laptop with a browser and a mic for the child, a phone for each parent. Flow on the laptop is a plus, never a must."
+      - "Growth: word of mouth between parents. Every lesson sends the child back to Mumma and Papa, and the report is something a parent shows another. We have not tested this."
+      - "Round 3: the Flow API adapter and Flow notes through MCP, if Wispr approves access, and a new backup brain."
+      - "The vision: Nani in a soft toy, with the wall as a projector or TV. This build has no hardware."
+    notes: "Builder mode: no customers, revenue or pricing (DECISIONS 39). The plan is steps, not traction."
+
+  - layout: Title and Content
+    title: How we built it
+    bullets:
+      - "Built with Claude Code and Wispr Flow. The founder dictates his work to Claude Code through Flow, so the product and the way it was built both run on his voice."
+      - "One narrow use case for Flow: the child's hearing on the stage, with the parents' dictation beside it."
+      - "One Claude Code Coordinator with builder, reviewer and scout agents on their own branches. Every decision is logged, one line each, with its reason."
+      - "The code is public, MIT licensed, and starts with Docker Compose and no keys."
+    notes: Show the shot of the founder dictating to Claude Code, if the video has it.
+
+  - layout: Title and Content
+    title: Round 3 and honest notes
+    bullets:
+      - "Round 3 ideas, not built or tested: a Flow API adapter on the server (needs Wispr's approval), Flow notes read through Flow's MCP server, and Notetaker bringing a parents' conversation into the chat."
+      - "Nani's voice is a library stand-in, not a clone of the family's grandma."
+      - "The earlier weeks in the progress report are sample history; today is live."
+      - "This build has no hardware: the child's side runs in the browser."
+      - "Live: tutor-nani-bharat.vercel.app. Code: github.com/Zugzwang-world/tutor-nani-bharat"
+    notes: Close on the idea of a grandma for every child. Flow's Pro month runs to about 29 Dec, so re-check it before a longer Round 3.
