@@ -1,0 +1,79 @@
+1
+00:00:00,250 --> 00:00:04,626
+Meet Nani, an AI grandma who teaches children English through Hindi.
+
+2
+00:00:04,626 --> 00:00:06,750
+Wispr Flow is how she hears them.
+
+3
+00:00:07,250 --> 00:00:15,349
+One key. I press it, say Hello Nani, and press it again.
+
+4
+00:00:15,349 --> 00:00:24,750
+Wispr Flow types my words into her box, and they send themselves.
+
+5
+00:00:25,250 --> 00:00:36,080
+Nani turns his words into a game, Hindi first. Chand!
+
+6
+00:00:36,080 --> 00:00:48,750
+Moon, M for Moon, and the wall shows it. M! The tile flies in.
+
+7
+00:00:49,250 --> 00:00:54,144
+Flow types words, not sounds.
+
+8
+00:00:54,144 --> 00:01:02,750
+So a roar goes through the paw, and Nani cheers it.
+
+9
+00:01:03,250 --> 00:01:12,815
+Mumma is at work. She speaks into the chat on her phone.
+
+10
+00:01:12,815 --> 00:01:22,039
+Remind him to drink water now, and then every 2 hours.
+
+11
+00:01:22,039 --> 00:01:30,750
+Routine adds the job, and Nani reminds him at once.
+
+12
+00:01:31,250 --> 00:01:38,818
+Papa is at the market. He tells the chat he is bringing mangoes.
+
+13
+00:01:38,818 --> 00:01:48,750
+Lessons changes today's plan, and Nani moves to M for Mango, and keeps the surprise.
+
+14
+00:01:49,250 --> 00:01:57,116
+A session is spoken from start to end. Bye Nani!
+
+15
+00:01:57,116 --> 00:02:08,750
+She says goodbye, and Memory posts the session note for Mumma and Papa.
+
+16
+00:02:09,250 --> 00:02:17,062
+The progress report: today, this week, this month and all time.
+
+17
+00:02:17,062 --> 00:02:24,750
+The earlier weeks are sample history. Today is filled in live.
+
+18
+00:02:25,250 --> 00:02:31,842
+And I built all of this the same way.
+
+19
+00:02:31,842 --> 00:02:40,750
+I speak my work to Claude Code through Wispr Flow.
+
+20
+00:02:41,250 --> 00:02:45,750
+Try Nani on the link, with Flow or without it.

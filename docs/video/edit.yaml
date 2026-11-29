@@ -1,43 +1,147 @@
 # The demo video's edit list: the one source for docs/video/script.md, shot_list.md, the captions
 # and scripts/video/make_video.sh (via scripts/video/video_kit.py).
 #
+#   uv run scripts/video/video_kit.py docs      # rewrites script.md, shot_list.md and captions.srt from this file
+#   scripts/video/make_video.sh --placeholders  # proves the pipeline with labelled slates
+#   scripts/video/make_video.sh                 # the real cut, from the founder's clips in inbox/
+#
+# The rule: 3 minutes or less (CHECKLIST 14). This plan runs 2:46, so a take that runs a little long
+# still fits. Camera clips keep their own sound, which is why the live Flow moments are camera shots:
+# the room, Nani's voice from the speakers and the founder's own voice all stay in. A screen shot
+# gets only a voice-over; its own sound is dropped.
+#
+# Recorded by the founder with Wispr Flow live (docs/spec/flow-settings.md is the setup). Do the
+# voice test first (OPEN 22 to 25), so every take starts from a Flow that works. Never film a child
+# unless a parent has said yes (docs/users/consent.md); adults only is the safe default.
+#
 # kinds:
 #   card    a generated title card (colours optional); voice-over optional
 #   camera  the founder on camera, own sound (alias: desk); matched from inbox/ in recording order, or by name (D1.mov)
 #   screen  a recorded segment (src); voice-over
 #   still   an image with a slow push-in (src); voice-over
 # seconds: the planned length; a voice-over or camera clip that runs longer stretches the shot
-# say:     the exact spoken words, also the burnt-in captions. {{KEY}} is filled from docs/video/numbers.json
+# say:     the exact spoken words, also the burnt-in captions. For a camera shot these are the founder's own
+#          words while he records, so Nani's replies (heard from the speakers) are not captioned.
 # pending: true for a shot whose source does not exist yet; the build uses a labelled slate until it does
 # caption: top | raised moves that shot's captions out of the way of something on screen
 #
-# Numbers: keep every figure in docs/video/numbers.json ({"KEY": "value"}) and refresh that file from
-# the one source of truth (see the deck module); never type a number into a `say` twice.
+# Numbers: keep every figure in docs/video/numbers.json (a symlink to docs/deck/numbers.json) and write
+# it here as {{KEY}}; never type a number into a `say` twice. This cut quotes none.
 
 version: 1
 shots:
   - id: C1
     kind: card
-    seconds: 3
+    seconds: 7
     card:
-      title: Your idea in five words
-      subtitle: One line that says what it does
-      foot: Event name · Track
+      title: Tutor Nani Bharat
+      subtitle: An AI grandma who teaches English through Hindi
+      foot: Build for Bharat · Round 2 · Inclusive education
       bg: "#0f1016"
-    say: Here is the problem, in one sentence.
+    say: >-
+      Meet Nani, an AI grandma who teaches children English through Hindi.
+      Wispr Flow is how she hears them.
+
+  - id: D1
+    kind: camera
+    seconds: 18
+    caption: top
+    framing: The laptop screen fills the frame, on /stage, with Nani's line box and the Flow bar in view. Keep the Caps Lock key, or the mouse, at the bottom edge if you can.
+    action: Press the Flow key. Say "Hello Nani!" as Aarav. Press it again. His words land in the line box and send by themselves. Hold still and let Nani answer out loud.
+    say: >-
+      One key. I press it, say Hello Nani, and press it again.
+      Wispr Flow types my words into her box, and they send themselves.
+    note: This is the Flow key and the paste landing, the shot judges look for first. Keep the take under 20 seconds.
+
+  - id: D2
+    kind: camera
+    seconds: 24
+    caption: top
+    framing: Wide on the stage, Nani's face and the wall on the left half, the chat on the right.
+    action: Say "Nani, raat ko Papa aayenge!". Wait for her. Say "Chand!". Wait. Say "M!". Let her cheer. Every line goes through the Flow key.
+    say: >-
+      Nani turns his words into a game, Hindi first.
+      Chand! Moon, M for Moon, and the wall shows it.
+      M! The tile flies in.
+    note: Nani's replies carry the shot. Do not talk over them. Keep the take under 28 seconds.
+
+  - id: D3
+    kind: camera
+    seconds: 14
+    caption: top
+    framing: The stage again, Nani and the wall in view, the paw button in the lower part of her half.
+    action: Say "Lion kaise roar karta hai?" through the Flow key. Then tap the paw, roar like the lion, and tap the paw again. Let Nani cheer.
+    say: >-
+      Flow types words, not sounds.
+      So a roar goes through the paw, and Nani cheers it.
+    note: Keep the take under 16 seconds.
+
+  - id: D4
+    kind: camera
+    seconds: 28
+    caption: top
+    framing: A phone in your hand, the parents' group chat on its screen, Flow's phone keyboard or bubble in view. After the dictation, cut to the stage's chat and the jobs board.
+    action: As Mumma, dictate "Remind him to drink water now, and then every 2 hours" into the chat. The message shows its short countdown and sends. Routine replies, the job appears, and Nani reminds Aarav out loud.
+    say: >-
+      Mumma is at work. She speaks into the chat on her phone.
+      Remind him to drink water now, and then every 2 hours.
+      Routine adds the job, and Nani reminds him at once.
+    note: Shoot the phone on Android with the Flow Bubble, or the iPhone with the Flow keyboard; either shows the dictation. Keep the take under 32 seconds.
 
   - id: S1
     kind: screen
-    seconds: 8
-    src: docs/video/segments/demo.mp4
+    seconds: 18
+    src: docs/video/segments/mangoes.mp4
     pending: true
-    shows: The main screen, doing the one thing.
+    shows: On the stage, Papa dictates "I'm bringing mangoes for him tonight". Lessons and Memory reply and today's plan changes. Aarav asks "Nani, ab kya khelenge?" and Nani moves to M for Mango and keeps the surprise.
     say: >-
-      This is the whole demo. {{HEADLINE_NUMBER}} in {{HEADLINE_UNIT}}.
+      Papa is at the market. He tells the chat he is bringing mangoes.
+      Lessons changes today's plan, and Nani moves to M for Mango, and keeps the surprise.
+    note: Record the screen with the system recorder; its sound is dropped, the voice-over replaces it.
+
+  - id: D5
+    kind: camera
+    seconds: 20
+    caption: top
+    framing: The stage, Nani's face and the chat in view.
+    action: Say "Bye Nani!" through the Flow key. Let Nani say goodbye in Hindi, then English. Her face goes to sleep and the caption reads "Phir milenge!". Hold on the chat until Memory posts the session note.
+    say: >-
+      A session is spoken from start to end.
+      Bye Nani! She says goodbye, and Memory posts the session note for Mumma and Papa.
+    note: This is DEMO step 16. If the note takes long to appear, cut the wait and keep the take under 24 seconds.
+
+  - id: S2
+    kind: screen
+    seconds: 16
+    src: docs/video/segments/report.mp4
+    pending: true
+    shows: Papa opens the progress card in the chat. The report shows today, then this week and this month.
+    say: >-
+      The progress report: today, this week, this month and all time.
+      The earlier weeks are sample history. Today is filled in live.
+    note: The honest line about sample history is DEMO step 15's "say at step 15".
+
+  - id: D6
+    kind: camera
+    seconds: 16
+    framing: The founder at the laptop, Claude Code's terminal in view, the Flow bar visible.
+    action: Press the Flow key and say one real instruction to Claude Code from your day. Press again. Let it paste and run.
+    say: >-
+      And I built all of this the same way.
+      I speak my work to Claude Code through Wispr Flow.
+    note: DECISIONS 41, the build-story reading of "built with Wispr Flow". Keep the take under 18 seconds.
 
   - id: C2
     kind: card
-    seconds: 3
+    seconds: 5
     card:
-      title: Thank you
-      subtitle: Link or repo here
+      title: A grandma for every child
+      subtitle: tutor-nani-bharat.vercel.app
+      foot: github.com/Zugzwang-world/tutor-nani-bharat · Built with Claude Code and Wispr Flow
+      bg: "#0f1016"
+    say: >-
+      Try Nani on the link, with Flow or without it.
+
+# An optional extra, left out so the cut stays under 3:00: a child at the laptop (D7, about 12 s).
+# Only with a parent's written yes (docs/users/consent.md), no name on screen, and nothing posted
+# that the parent has not seen first. If it goes in, take the seconds from D2 or S1.
