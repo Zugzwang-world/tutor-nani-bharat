@@ -3,9 +3,12 @@
 // Waiting: a calm reaction at the send tap; the wordless wait_music only when Nani is really late; her
 // first sentence plays the moment it is ready, with the music fading out under it. No spoken fillers.
 // No React here; use-talk.ts wraps it.
+// Every turn carries its source (flow, paw, typed) and writes the page log (lib/nani-log.ts): send, heard, say,
+// play, fallback, notice, done and bye, each with this loop's turn number.
 import { audioById } from "@/lib/audio";
 import { readKeyNotSet } from "@/lib/keys";
-import type { BoardState, Cue, FallbackId, NaniEvent, TurnEvent } from "@/lib/types";
+import { naniLog } from "@/lib/nani-log";
+import type { BoardState, Cue, FallbackId, NaniEvent, TurnEvent, TurnSource } from "@/lib/types";
 import type { Clip, NaniPlayer } from "@/lib/voice/player";
 import { WAIT_MUSIC_ID, WaitPicker, type Today } from "./fillers";
 import type { EyeState, WallPayload } from "./use-toy-core";
@@ -48,6 +51,8 @@ export interface TalkDeps {
   onCall?: (who: "mumma" | "papa") => void;
   /** a sentence of Nani's reply started playing (the stage's caption). */
   onSaying?: (text: string) => void;
+  /** Nani's reply had [[bye]] and has finished playing (not after a barge-in): the page closes the session. */
+  onBye?: () => void;
 }
 
 interface Item {
@@ -73,6 +78,7 @@ interface Turn {
   over: boolean;
   stats: TalkStats;
   call?: "mumma" | "papa"; // a call cue in this reply
+  bye?: boolean; // a [[bye]] cue in this reply
 }
 
 interface Recording {
@@ -157,7 +163,7 @@ export class TalkLoop {
       return;
     }
     this.sentAt = performance.now();
-    void this.run({ audio: blob, filename: `turn.${extOf(r.mime)}` });
+    void this.run({ audio: blob, filename: `turn.${extOf(r.mime)}`, source: "paw" });
   }
 
   /**
@@ -176,11 +182,11 @@ export class TalkLoop {
     this.d.setEyes("calling");
   }
 
-  /** A typed turn (no microphone, or testing): the same path as a spoken one. */
-  say(text: string): void {
+  /** A turn from words (Flow's dictation, or a typed line): the same path as a spoken one. */
+  say(text: string, source: TurnSource = "typed"): void {
     if (!text.trim()) return;
     this.stop();
-    void this.run({ text: text.trim() });
+    void this.run({ text: text.trim(), source });
   }
 
   /** Stop all sound and the current turn. */
@@ -194,9 +200,11 @@ export class TalkLoop {
 
   // ---------- one turn ----------
 
-  private async run(input: { audio?: Promise<Blob>; filename?: string; text?: string }): Promise<void> {
+  private async run(input: { audio?: Promise<Blob>; filename?: string; text?: string; source: TurnSource }): Promise<void> {
+    const n = ++this.turnNo;
+    naniLog({ t: "send", turn: n, text: input.text ?? "", source: input.source });
     const t: Turn = {
-      n: ++this.turnNo,
+      n,
       ac: new AbortController(),
       t0: performance.now(),
       timers: [],
@@ -209,7 +217,8 @@ export class TalkLoop {
       playing: false,
       serverDone: false,
       over: false,
-      stats: { turn: this.turnNo },
+      // His words show as the caption at once, before the server's `heard` (Flow and typed lines).
+      stats: input.text ? { turn: n, heard: input.text } : { turn: n },
     };
     this.turn = t;
 
@@ -242,6 +251,7 @@ export class TalkLoop {
       fd.append("board", JSON.stringify(this.board));
       fd.append("lastEvent", JSON.stringify(this.d.lastEvent()));
       fd.append("clockOffsetMs", String(this.d.clockOffsetMs()));
+      fd.append("source", input.source);
       const res = await fetch("/api/turn", { method: "POST", body: fd, signal: t.ac.signal });
       const noKey = res.ok ? null : await readKeyNotSet(res);
       if (noKey) return this.endWithNotice(t, noKey.note, input.text);
@@ -276,15 +286,20 @@ export class TalkLoop {
     if (t.over) return;
     switch (ev.t) {
       case "heard":
+        naniLog({ t: "heard", turn: t.n, text: ev.text });
         t.stats.heard = ev.text;
         this.stats(t);
         break;
       case "say":
+        naniLog({ t: "say", turn: t.n, i: ev.i, text: ev.text, cues: ev.cues });
         if (t.stats.firstSayMs === undefined) {
           t.stats.firstSayMs = Math.round(performance.now() - t.t0);
           this.stats(t);
         }
-        for (const c of ev.cues) if (c.type === "call") t.call = c.who;
+        for (const c of ev.cues) {
+          if (c.type === "call") t.call = c.who;
+          if (c.type === "bye") t.bye = true;
+        }
         t.queue.push({ i: ev.i, text: ev.text, cues: ev.cues, buffer: ev.audio ? this.d.player.decode(b64ToBuffer(ev.audio)) : Promise.resolve(null) });
         if (!t.voiceStarted) void this.startVoice(t);
         else this.playNext(t);
@@ -293,6 +308,7 @@ export class TalkLoop {
         void this.endWith(t, ev.id);
         break;
       case "done":
+        naniLog({ t: "done", turn: t.n, ms: ev.ms });
         t.stats.server = ev.ms;
         this.stats(t);
         console.log(`[toy] turn ${t.n}`, { ...t.stats });
@@ -383,6 +399,7 @@ export class TalkLoop {
     void (async () => {
       const buffer = await item.buffer;
       if (t.over) return;
+      naniLog({ t: "play", turn: t.n, i: item.i }); // the first `play` of a turn is when Nani is heard
       // At the start of each sentence: its cues go to the wall, with sound effects.
       for (const c of item.cues) {
         this.d.sendWall("cue", { cue: c });
@@ -421,6 +438,7 @@ export class TalkLoop {
   private async endWith(t: Turn, id: FallbackId): Promise<void> {
     if (t.over || t.ending) return;
     t.ending = true;
+    naniLog({ t: "fallback", turn: t.n, id });
     t.stats.fallback = id;
     this.stats(t);
     t.serverDone = true;
@@ -448,6 +466,7 @@ export class TalkLoop {
   private endWithNotice(t: Turn, note: string, typed?: string): void {
     if (t.over) return;
     if (typed) t.stats.heard = typed;
+    naniLog({ t: "notice", turn: t.n, text: note });
     t.stats.notice = note;
     t.voiceStarted = true; // no wait music
     console.warn(`[toy] turn ${t.n}: ${note}`);
@@ -466,6 +485,11 @@ export class TalkLoop {
     if (this.turn === t) this.turn = null;
     if (!this.rec) this.d.setEyes(navigator.onLine ? "idle" : "offline");
     if (t.call && !t.ac.signal.aborted && !this.rec) this.d.onCall?.(t.call); // not after a barge-in
+    if (t.bye && !t.ac.signal.aborted && !this.rec) {
+      // After the eyes went idle, so the page's sleepy face wins.
+      naniLog({ t: "bye", turn: t.n });
+      this.d.onBye?.();
+    }
   }
 
   private clearTimers(t: Turn): void {

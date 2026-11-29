@@ -125,44 +125,6 @@
   color: #ffd58a;
 }
 
-.stg-type-form {
-  display: flex;
-  gap: 1vh;
-  min-width: 0;
-}
-.stg-type-input {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 4.8vh;
-  padding: 0 1.8vh;
-  border-radius: 999px;
-  border: 1px solid rgb(255 248 238 / 0.16);
-  background: rgb(255 255 255 / 0.06);
-  color: #fff8ee;
-  font-size: 2vh;
-  outline: none;
-}
-.stg-type-input::placeholder {
-  color: rgb(255 248 238 / 0.45);
-}
-.stg-type-input:focus {
-  border-color: var(--color-marigold);
-  background: rgb(255 255 255 / 0.1);
-}
-.stg-type-send {
-  flex: none;
-  height: 4.8vh;
-  padding: 0 2.2vh;
-  border-radius: 999px;
-  background: var(--color-marigold);
-  color: var(--color-ink);
-  font-size: 2vh;
-  font-weight: 800;
-}
-.stg-type-send:disabled {
-  opacity: 0.4;
-}
-
 .stg-end-call {
   align-self: flex-start;
   height: 5.4vh;

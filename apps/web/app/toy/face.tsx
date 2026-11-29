@@ -1,4 +1,5 @@
-// Nani's face: an SVG grandma with round glasses. Eye states: idle, listening, thinking, speaking, calling, offline.
+// Nani's face: an SVG grandma with round glasses. Eye states: idle, listening, thinking, speaking, calling, offline,
+// sleepy (the session ended with "Bye Nani!": closed eyes and z's like offline, in full colour, with a soft smile).
 import type { EyeState } from "./use-toy-core";
 import "./toy.css";
 
@@ -9,7 +10,7 @@ const HAIR_SHADE = "#d9d2ca";
 const FRAME = "#8a5a33";
 
 function Eyes({ eyes }: { eyes: EyeState }) {
-  if (eyes === "offline") {
+  if (eyes === "offline" || eyes === "sleepy") {
     return (
       <g stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none">
         <path d="M63 106 q9 6 18 0" />
@@ -41,6 +42,7 @@ function Mouth({ eyes }: { eyes: EyeState }) {
   if (eyes === "speaking") return <ellipse className="toy-mouth-talk" cx={100} cy={146} rx={13} ry={9} fill="#9b3b2f" />;
   if (eyes === "listening") return <ellipse cx={100} cy={146} rx={6} ry={6.5} fill="#9b3b2f" />;
   if (eyes === "thinking") return <path d="M89 146 q11 4 22 -2" stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none" />;
+  if (eyes === "sleepy") return <path d="M88 143 q12 10 24 0" stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none" />;
   if (eyes === "offline") return <path d="M92 146 q8 3 16 0" stroke={INK} strokeWidth={3.5} strokeLinecap="round" fill="none" />;
   return <path d="M82 140 q18 18 36 0" stroke={INK} strokeWidth={4.5} strokeLinecap="round" fill="none" />;
 }
@@ -89,7 +91,7 @@ export function NaniFace({ eyes, fill = false }: { eyes: EyeState; fill?: boolea
           <circle className="toy-dot" cx={186} cy={6} r={6} />
         </g>
       )}
-      {eyes === "offline" && (
+      {(eyes === "offline" || eyes === "sleepy") && (
         <g fill="#8a7a6a" fontFamily="var(--font-nunito), sans-serif" fontWeight={800}>
           <text className="toy-zz" x={152} y={50} fontSize={20}>z</text>
           <text className="toy-zz" x={166} y={34} fontSize={14} style={{ animationDelay: "0.8s" }}>z</text>

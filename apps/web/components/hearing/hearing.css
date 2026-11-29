@@ -1,0 +1,214 @@
+/* Nani's line box, the Flow badge and the ?flowlog panel. Plain CSS with hear-* names (CSS modules break here).
+   Two looks: "stage" (the dark dock, sizes in vh like the rest of /stage) and "toy" (the cream /toy page). */
+
+.hear-line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vh;
+  min-width: 0;
+  width: 100%;
+}
+.hear-form {
+  display: flex;
+  gap: 1vh;
+  min-width: 0;
+}
+.hear-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4.8vh;
+  padding: 0 1.8vh;
+  border-radius: 999px;
+  border: 1px solid rgb(255 248 238 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff8ee;
+  font-size: 2vh;
+  outline: none;
+}
+.hear-input::placeholder {
+  color: rgb(255 248 238 / 0.45);
+}
+.hear-input:focus {
+  border-color: var(--color-marigold);
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 3px rgb(242 154 14 / 0.18);
+}
+.hear-send {
+  flex: none;
+  height: 4.8vh;
+  padding: 0 2.2vh;
+  border-radius: 999px;
+  background: var(--color-marigold);
+  color: var(--color-ink);
+  font-size: 2vh;
+  font-weight: 800;
+}
+.hear-send:disabled {
+  opacity: 0.4;
+}
+
+/* the Flow badge */
+.hear-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7vh;
+  align-self: flex-start;
+  height: 2.8vh;
+  padding: 0 1.2vh;
+  border-radius: 999px;
+  font-size: 1.55vh;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: rgb(255 248 238 / 0.62);
+  background: rgb(255 255 255 / 0.06);
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.hear-dot {
+  width: 0.9vh;
+  height: 0.9vh;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.8;
+}
+.hear-badge[data-state="listening"] {
+  color: #ffd58a;
+  background: rgb(242 154 14 / 0.18);
+}
+.hear-badge[data-state="listening"] .hear-dot {
+  animation: hear-pulse 0.9s ease-in-out infinite alternate;
+}
+.hear-badge[data-state="landed"] {
+  color: #8fb8ff;
+  background: rgb(143 184 255 / 0.16);
+}
+.hear-badge[data-state="sent"] {
+  color: #7fe0a6;
+  background: rgb(31 157 85 / 0.2);
+}
+.hear-badge[data-state="echo"] {
+  color: rgb(255 248 238 / 0.5);
+}
+
+/* /toy: the cream page, sizes in px */
+.hear-line[data-look="toy"] {
+  gap: 6px;
+}
+.hear-line[data-look="toy"] .hear-input {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border-color: var(--color-line);
+}
+.hear-line[data-look="toy"] .hear-input::placeholder {
+  color: var(--color-muted);
+}
+.hear-line[data-look="toy"] .hear-send {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
+  color: var(--color-paper);
+}
+.hear-line[data-look="toy"] .hear-badge {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--color-muted);
+  background: rgb(0 0 0 / 0.04);
+}
+.hear-line[data-look="toy"] .hear-dot {
+  width: 7px;
+  height: 7px;
+}
+.hear-line[data-look="toy"] .hear-badge[data-state="listening"] {
+  color: #a65f00;
+  background: var(--color-marigold-soft);
+}
+.hear-line[data-look="toy"] .hear-badge[data-state="landed"] {
+  color: var(--color-routine);
+  background: var(--color-routine-soft);
+}
+.hear-line[data-look="toy"] .hear-badge[data-state="sent"] {
+  color: var(--color-rules);
+  background: var(--color-rules-soft);
+}
+
+/* the ?flowlog panel: the founder's voice test */
+.hear-log {
+  position: fixed;
+  top: 48px;
+  left: 8px;
+  z-index: 60;
+  width: min(640px, calc(100vw - 16px));
+  max-height: 46vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: rgb(11 11 18 / 0.92);
+  color: #fff8ee;
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
+}
+.hear-log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgb(255 248 238 / 0.1);
+}
+.hear-log-head b {
+  flex: 1 1 auto;
+}
+.hear-log-head button {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+  font: inherit;
+}
+.hear-log-body {
+  overflow: auto;
+  padding: 4px 10px 8px;
+}
+.hear-log table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hear-log th,
+.hear-log td {
+  padding: 2px 6px 2px 0;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.hear-log th {
+  color: rgb(255 248 238 / 0.55);
+  font-weight: 600;
+}
+.hear-log td.hear-log-text {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+.hear-log tr[data-kind="echo"] td {
+  color: #ff9d9d;
+}
+.hear-log tr[data-kind="typing"] td {
+  color: rgb(255 248 238 / 0.6);
+}
+.hear-log-sum {
+  padding: 6px 10px;
+  border-top: 1px solid rgb(255 248 238 / 0.1);
+  color: #ffd58a;
+}
+
+@keyframes hear-pulse {
+  from { opacity: 0.35; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hear-badge[data-state="listening"] .hear-dot { animation: none; }
+}

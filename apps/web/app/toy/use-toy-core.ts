@@ -13,7 +13,8 @@ import { channelName, type NaniEvent, type ToyEvent, type WallEvent } from "@/li
 import { NaniPlayer } from "@/lib/voice/player";
 import type { WallBus, WallEvent as BusEvent } from "@/lib/wall-bus";
 
-export type EyeState = "idle" | "listening" | "thinking" | "speaking" | "calling" | "offline";
+/** "sleepy": the session ended with "Bye Nani!" (TN-01); the next words wake her. */
+export type EyeState = "idle" | "listening" | "thinking" | "speaking" | "calling" | "offline" | "sleepy";
 /** What the paw does. "talk" is the talking loop; calls add "call". */
 export type ToyMode = "talk" | "call";
 
