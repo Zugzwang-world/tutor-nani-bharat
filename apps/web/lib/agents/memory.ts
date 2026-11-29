@@ -66,6 +66,8 @@ function cueText(c: Cue): string {
       return "sang a song";
     case "call":
       return `call to ${c.who}`;
+    case "bye":
+      return "said bye";
   }
 }
 
