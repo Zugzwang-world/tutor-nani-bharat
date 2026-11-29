@@ -222,6 +222,16 @@ test("the NDJSON reader joins lines split across chunks, multi-byte emoji includ
   assert.deepEqual(got.map((e) => e.t), ["heard", "say", "say", "say", "done", "heard"]);
   assert.equal(got[1].cues[0].emoji, "🌙");
   assert.equal(got[5].text, "no newline 🌙");
+
+  const cut = new ReadableStream({
+    start(c) {
+      c.enqueue(enc.encode(`${FIXTURE[0]}\n{"t":"say","i":0,"text":"Arre`)); // a stream cut mid-line
+      c.close();
+    },
+  });
+  const got2 = [];
+  await readNdjson(cut, (ev) => got2.push(ev));
+  assert.deepEqual(got2.map((e) => e.t), ["heard"], "a cut last line is ignored");
 });
 
 test("a Flow line: posts the contract, plays each sentence in order, cues as it starts, call and bye after playback", async () => {

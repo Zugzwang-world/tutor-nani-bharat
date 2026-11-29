@@ -39,12 +39,20 @@ const SFX_GAIN = 0.6; // tile and cheer effects; the music's level (about 12 dB 
 const REACTION_FADE_MS = 200; // a reaction still playing when a fallback line takes over
 
 type DoneMs = Extract<TurnEvent, { t: "done" }>["ms"];
-type WallName = "cue" | "thinking" | "speaking" | "timings";
-type WallPayload<E extends WallName> = Extract<WallEvent, { event: E }>["payload"];
+type WallPayload<E extends WallEvent["event"]> = Extract<WallEvent, { event: E }>["payload"];
 
 /** The face's states this client sets ("calling" when a call takes the paw, "offline" with no network). */
 export type TurnEyes = "idle" | "listening" | "thinking" | "speaking" | "calling" | "offline";
-export type SendWall = <E extends WallName>(event: E, payload: WallPayload<E>) => void;
+/**
+ * The wall events this client sends. One overload per event, so the toy core's generic `sendWall`
+ * (app/toy/use-toy-core.ts) fits it: TypeScript cannot match two separately written generic payload types.
+ */
+export interface SendWall {
+  (event: "cue", payload: WallPayload<"cue">): void;
+  (event: "thinking", payload: WallPayload<"thinking">): void;
+  (event: "speaking", payload: WallPayload<"speaking">): void;
+  (event: "timings", payload: WallPayload<"timings">): void;
+}
 /** What the client needs from NaniPlayer (lib/voice/player.ts). */
 export type TurnPlayer = Pick<NaniPlayer, "decode" | "load" | "play" | "playId" | "stopAll">;
 
@@ -297,13 +305,12 @@ export class TurnClient {
         break;
       case "say": {
         if (t.ending) return; // a fallback is closing the turn (the server sends nothing after one)
+        const first = t.stats.firstSayMs === undefined;
+        if (first) t.stats.firstSayMs = since(t); // stamped on arrival, as the old loop did
         const buffer = ev.audio ? this.d.player.decode(b64ToBytes(ev.audio)) : Promise.resolve(null);
         t.queue.push({ i: ev.i, text: ev.text, cues: ev.cues, audio: !!ev.audio, buffer });
         this.d.log({ t: "say", turn: t.n, i: ev.i, text: ev.text, cues: ev.cues });
-        if (t.stats.firstSayMs === undefined) {
-          t.stats.firstSayMs = since(t);
-          this.emitStats(t);
-        }
+        if (first) this.emitStats(t);
         for (const c of ev.cues) {
           if (c.type === "call") t.call = c.who;
           if (c.type === "bye") t.bye = true;
@@ -511,11 +518,11 @@ export class TurnClient {
     const recording = this.d.recorder.active;
     if (!recording) this.d.setEyes(this.online() ? "idle" : "offline");
     if (t.ac.signal.aborted || recording) return; // a barge-in: no call, no goodbye
+    // `bye` is logged first, so a throwing callback cannot hide it from the self-test; the page closes the
+    // session in onBye, in the same task. A reply with both a call and a bye fires both: the page decides.
+    if (t.bye) this.d.log({ t: "bye", turn: t.n });
     if (t.call) this.d.onCall?.(t.call);
-    if (t.bye) {
-      this.d.onBye?.();
-      this.d.log({ t: "bye", turn: t.n });
-    }
+    if (t.bye) this.d.onBye?.();
   }
 
   private clearTimers(t: Turn): void {
@@ -549,7 +556,8 @@ function b64ToBytes(b64: string): ArrayBuffer {
 
 /**
  * Read an NDJSON body, calling `onEvent` for each line the moment its newline arrives (a line may span chunks).
- * A last line with no newline is read too. A malformed line throws, which ends the turn like a failed request.
+ * A malformed line throws, which ends the turn like a failed request. A last line with no newline is read when it
+ * parses and ignored when it does not (a cut stream), as the old loop ignored it.
  */
 export async function readNdjson(body: ReadableStream<Uint8Array>, onEvent: (ev: TurnEvent) => void): Promise<void> {
   const reader = body.getReader();
@@ -568,7 +576,11 @@ export async function readNdjson(body: ReadableStream<Uint8Array>, onEvent: (ev:
     buf = buf.slice(start);
     if (done) {
       const last = buf.trim();
-      if (last) onEvent(JSON.parse(last) as TurnEvent);
+      let ev: TurnEvent | null = null;
+      try {
+        ev = last ? (JSON.parse(last) as TurnEvent) : null;
+      } catch {}
+      if (ev) onEvent(ev);
       return;
     }
   }
