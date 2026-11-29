@@ -2,35 +2,31 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 29 Nov 2026, about 16:45 IST, office hours done
+Updated: 29 Nov 2026, about 18:15 IST, TN-01 run (unattended), after the first merge
 
 ## Stage
 
-Office hours is done: Wispr Flow is Nani's ears, and the approach is chosen. Next is `/kit:scope` to plan the build. The founder answered OPEN 1 to 5 and the Flow plan; every other call at office hours is the Coordinator's, marked so in DECISIONS 39 to 49 for him to refine.
+Run TN-01 (the Wispr Flow layer) is under way from brief `docs/briefs/TN-01-wispr-flow-layer.md`. The first merge candidate is on main and live: Wispr Flow is Nani's hearing layer. Usage is the binding stop: 20% weekly at 18:10 against a stop at 23% (T0 17:08, U0 15%), so the run dispatches nothing new and aims for one more merge (Nani's side, plus the parents' dictation if it lands in time).
 
 ## What exists
 
-- **Live:** https://tutor-nani-bharat.vercel.app: `/stage` (the demo), `/` (parents' chat), `/toy`, `/home-base`, `/presenter`, `/pitch.html`, all public, deployed from `main`. Unchanged since 28 Nov: the stage script 15 of 15 on both runs of the latest self-test, median 2.46 s to Nani's first sentence, no turns on Kimi (docs/SELFTEST.md). Docker with no keys runs on a fresh clone.
-- **The hearing layer, decided (BRIEF, Concept and Approach):** the child presses one key (Caps Lock or a spare mouse button), speaks, presses again; Flow, set to Hinglish with cleanup None, types his words into Nani's line box, which sends the moment they land. The paw tap keeps Scribe for roars and as the fallback. The approach is A, the Flow line box, plus a visible Flow state and a kid-word list for Flow's Dictionary. Fallback: if Flow cannot carry a real child's Hinglish, the paw carries the child and Flow stays with the parents and in the build story.
-- **Flow on this Mac:** the app is installed. Pro through the hackathon's free month is planned: the founder redeems it today, and it runs to about 29 Dec. None of Flow's settings were changed: they go into a sheet at scope and are applied only with his OK (DECISIONS 47).
-- **Research (problem.md, LOOKUPS):** Flow pastes the whole line in one clipboard paste; cleanup can be None; Hinglish is picked by hand and Flow hears one language per dictation; Caps Lock can be the key alone; Press Enter is experimental and stays off. The closest prior art is Appu (Rocket Learning with Google.org), voice-first in Hindi for ages 3 to 6. Pain figures are stated exactly: ASER measures foundational reading, not English; NEP says the home language until at least Grade 5.
-- **Found in the code:** the stage takes focus off the line box after every send, and its Alt shortcuts are ignored while a text box has focus, so keeping focus for Flow clashes with Alt+2 in step 8 (OPEN 23).
-- **Docs updated:** BRIEF (decided concept, seven premises, three approaches, Decided 4 to 7), DECISIONS 33 to 49, OPEN (1 to 5 and 16 closed; 22 to 27 added for scope), CHECKLIST 4 and 5, RESEARCH (office hours findings), docs/spec/nani.md and the expert agent (two inputs, no switch), HANDOFF next actions.
+- **Live on main (e4f708b):** https://tutor-nani-bharat.vercel.app. On `/stage` and `/toy`, Nani's line box keeps the cursor, and a Flow dictation (a paste) sends by itself after a 400 ms quiet gap, tagged `source: flow`; a typed line sends on Enter; the paw keeps speech-to-text for roars and as the backup. The Alt shortcuts work from the box; an echo guard drops Nani's own words; a Flow badge and a `?flowlog` panel for the founder's voice test; the page log `window.__nani.log`.
+- **Gates for this merge, on the merged tree:** the 15-step self-test 15 of 15 on the preview (median first sentence 2.21 s; production's baseline at T0 was 13 of 15, with step 10 failing twice, fixed by a counting line in the persona); the no-keys Docker check 11 of 11; the build and key scan clean; a smoke line through `/stage` on production passed (paste to first sentence heard 1.84 s).
+- **Through the page (`script --via flow`), not yet gating:** on the first candidate, 13 of 15 with real Meta+V pastes; paste to first sentence heard median 1.88 s, p90 2.60 s (n=11). Step 10 showed a real stage flaw (the page passes step 8's reminder as the last event, so "Nani, ginti karein!" was logged as the answer to the water reminder); the fix is on `lane/nani`. Step 13 was brain variance.
+- **Docs on main:** the Flow Dictionary and snippets (`docs/wispr/`, from `scripts/wispr/export.mjs`), the Flow settings sheet (`docs/spec/flow-settings.md`), suggestions for Wispr, README deck sections, `docs/deck/deck.yaml` (13 slides, numbers from `docs/deck/numbers.json`), the video plan (2:43), the real-user kit (`docs/users/`), LOOKUPS corrected (the Flow API exists, by approval).
 
 ## Next
 
-1. `/kit:scope` on Approach A with OPEN 22 to 27: the paste-only send, the focus and shortcut clash, the key, the Flow settings sheet and the visible Flow state; Nani's persona gets the line that she never praises pronunciation from Flow's text (DECISIONS 34).
-2. The first test in the build: dictate one line through Flow into the stage box on this Mac and see whether Chrome reports a paste (OPEN 22), then the 15 stage lines once (OPEN 25).
-3. Two or three sessions with real children and a parent, notes in `docs/users/` (CHECKLIST 5).
-4. Small fixes from OPEN: the stage's chat header at 1440×900 (OPEN 10), dateless profile examples (OPEN 17).
-5. The deck and the video (CHECKLIST 14 to 20), including one shot of the founder dictating to Claude Code through Flow (DECISIONS 41). Submit by Mon 30 Nov, 11:59 pm IST.
+1. Merge candidate 2: `lane/nani` (`source` logged, "Bye Nani!" ends the session and Memory posts the session note, the pronunciation line, the reminder-answer fix) plus `lane/chat-dictation` (parents dictate into the chat) if it lands in time; gate with `--via flow`.
+2. The founder's voice test (`docs/spec/flow-settings.md`): apply the Flow settings, then `/stage?flowlog` with the 15 lines.
+3. Record the video from `docs/video/shot_list.md`; review the deck text; submit by Mon 30 Nov, 11:59 pm IST.
 
 ## Blockers
 
-None.
+None in the code. Weekly usage is near this run's stop line.
 
 ## Founder asks
 
-- Redeem the hackathon's free month of Flow Pro today (you said you would).
-- Line up two or three children aged 5 to 8, each with a parent, for a short session with Nani through Flow.
-- Disk is near the 20 GB floor: clear old Docker images or Downloads when convenient (OPEN 21).
+- Disk: 8 GB free, under the 20 GB floor; nothing of this project's to clean. Free space when convenient.
+- Apply the Flow settings sheet, or OK the Coordinator applying it.
+- Ask Wispr for API access (enterprise@wisprflow.ai) if wanted for Round 3.
