@@ -194,7 +194,7 @@ The server also saves the turn row after `done` (only when Nani spoke), and deci
 
 ### The page log (`lib/nani-log.ts`, TN-01)
 
-`window.__nani.log` is an array of events appended by the hearing and turn modules on `/stage` and `/toy`, through `naniLog(ev)`. Every `at` is `performance.now()` in ms, rounded. Both talk loops emit it (the old loop in `app/toy/` through its adapter, the new one in `lib/turn/`). `selftest.py script --via flow` and the `?flowlog` panel read it. It keeps the last 400 events and is harmless in production.
+`window.__nani.log` is an array of events appended by the hearing and turn modules on `/stage` and `/toy`, through `naniLog(ev)`. Every `at` is `performance.now()` in ms, rounded. The turn client in `lib/turn/` emits the turn events and Nani's line box (`components/hearing/`) the insert, Flow key and echo events. `selftest.py script --via flow` and the `?flowlog` panel read it. It keeps the last 400 events and is harmless in production.
 
 | Event | Fields | When |
 |---|---|---|
