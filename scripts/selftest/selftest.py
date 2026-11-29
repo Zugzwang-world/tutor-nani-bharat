@@ -867,7 +867,12 @@ class FlowCtx(Ctx):
         cues = [c for s in says for c in (s.get("cues") or [])]
         err = r.get("error")
         if send is None and not err:
-            err = "the echo guard dropped the line" if r.get("echoDrop") else "the page never sent the line (no `send` in the page log)"
+            if r.get("present") is False:
+                err = "no line box on the page ([aria-label=\"Aarav's line\"])"
+            elif r.get("echoDrop"):
+                err = "the echo guard dropped the line"
+            else:
+                err = "the page never sent the line (no `send` in the page log)"
         if err and send is None and not ev and not r.get("echoDrop"):
             self.dead = err
         t = {"kind": "voice", "via": "flow", "line": line, "attempt": attempt, "how": ("paw" if source == "paw" else r.get("how")),
@@ -880,6 +885,8 @@ class FlowCtx(Ctx):
              "posts": [p.get("source") for p in (r.get("posts") or [])], "echo": bool(r.get("echoDrop")) or any(e["t"] == "echoDrop" for e in ev),
              "notice": next((e["text"] for e in mine if e["t"] == "notice"), None), "bye": any(e["t"] == "bye" for e in mine),
              "focusedBefore": r.get("focusedBefore"), "quietBefore": r.get("quietBefore"), "quiet": r.get("quiet"), "inserts": [e.get("inputType") for e in ev if e["t"] == "insert"]}
+        if t["notice"] and not t["error"]:
+            t["error"] = "the server says: " + t["notice"][:100]
         t["stall"] = stalled({"error": t["error"], "fallback": falls, "says": says})
         return t
 
@@ -898,8 +905,8 @@ class FlowCtx(Ctx):
             self.turns.append(t)
             self.log.append(t)
             final = t
-            if not t["stall"] or self.dead:
-                break
+            if not t["stall"] or self.dead or t["notice"]:
+                break  # a stall is repeated once; "key not set" and a dead page are not
             print(f"   stall on {line!r} (attempt {attempt}): {t['fallback'] or t['error'] or 'empty'}", flush=True)
             if t["echo"]:
                 time.sleep(4.0)  # a few seconds of quiet, so the echo guard lets the repeat through
