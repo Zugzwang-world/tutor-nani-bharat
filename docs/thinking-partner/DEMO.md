@@ -14,9 +14,9 @@ The stage script, 15 steps, on one screen: **https://tutor-nani-bharat.vercel.ap
 - Tech pitch: https://tutor-nani-bharat.vercel.app/pitch.html
 - Reset from a terminal: `curl -X POST https://tutor-nani-bharat.vercel.app/api/reset`
 
-**Shortcuts on the stage** (only when no text box has focus): Alt+P drawer · Alt+2 +2 h · Alt+F fire the next job · Alt+R reset · Space starts and sends like a tap.
+**Shortcuts on the stage** (they also work while Nani's line box has the cursor, never while the chat composer has it): Alt+P drawer · Alt+2 +2 h · Alt+F fire the next job · Alt+R reset. Space starts and sends like a tap only when no text field has the cursor; Nani's line box keeps it, so click the paw for roars.
 
-**Setup:** open the stage in Chrome, full screen. Press Alt+P, then Reset, and wait for "Ready". Tap once to allow sound and the mic. Optional: phones on `/` as Mumma or Papa. You speak as Aarav: tap to start, tap to send (or type his line in the typed-line box).
+**Setup:** open the stage in Chrome, full screen. Press Alt+P, then Reset, and wait for "Ready". Tap once to allow sound and the mic. Optional: phones on `/` as Mumma or Papa. You speak as Aarav through Wispr Flow: press the Flow key, say his line, press it again; Flow types it into Nani's line box, which sends it by itself (the box keeps the cursor). Roars: click the paw to start and again to send. Or type his line in the box and press Enter.
 
 ## The path
 
@@ -43,7 +43,8 @@ Open floor: anyone taps Nani and asks anything, or taps any bubble.
 ## If something goes wrong
 
 - Nani says "Ek baar phir bolo": say the same line again.
-- The mic fails: type Aarav's line in the stage's typed-line box.
+- Flow is slow or absent: click the paw and say the line (speech-to-text), or type it in Nani's line box and press Enter.
+- A Flow paste went somewhere else: click Nani's line box, then dictate again.
 - A reminder didn't fire: Alt+F.
 - Start over: Alt+R. This resets the chat too.
 
