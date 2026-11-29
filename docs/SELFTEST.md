@@ -248,3 +248,113 @@ Failures:
 | 13 | ✓ |
 | 14 | ✓ |
 | 15 | ✓ |
+
+## Script mode, `--via flow` · 2026-11-29 18:19 IST · https://tutor-nani-bharat-9m1q6h61a-hrizzup.vercel.app
+
+- Stage script steps 1 to 16 (steps 1 to 15 gate, step 16 is reported), 1 full run(s), all through the /stage page: Aarav's lines are pasted into Nani's line box like Wispr Flow's, roars go through the paw (Chrome's fake microphone plays the roar), replies, cues and timings come from `window.__nani.log`; parents' lines stay on /api/chat. Wall time per run: 249 s.
+- Input path per line (12 turns incl. retries): paste 11, paw 1. `paste` is a real clipboard paste (Meta+V); `insertText(fallback)` is `keyboard.insertText` after a paste that put nothing in the box; `paw` is a roar through the paw.
+- Source the page sent (`send.source`): flow 11, paw 1; different from the input path: 0. Line box had the cursor when the paste came: 11/11 lines. Echo drops: 0. Key-not-set notices: 0.
+- **Paste to first sentence heard** (`play(i=0).at − insert.at`, the page's own clock): median 2160 ms, p90 2313 ms, n=11 (paste to send: median 402 ms).
+- Send to first sentence arrived (`firstSayMs`, `say(i=0).at − send.at`): median 1756 ms, p90 1968 ms (n=12); send to first sentence heard (`firstVoiceMs`, `play(i=0).at − send.at`): median 1763 ms, p90 1972 ms (n=12). The API mode's `firstSayMs` on 28 Nov: 2400 to 2460 ms.
+- Turns that would start the wait music (no first sentence heard after 2.5 s, stalls included): 0/12.
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: [0.86] s.
+
+Input path per line (run · line · how it went in · `send.source` · box had the cursor · paste to first sentence heard):
+
+- run 1 · Hello Nani! · paste · flow · cursor held · 2313 ms
+- run 1 · Nani, raat ko Papa aayenge! · paste · flow · cursor held · 2170 ms
+- run 1 · Chand! · paste · flow · cursor held · 1902 ms
+- run 1 · M! · paste · flow · cursor held · 1761 ms
+- run 1 · Lion kaise roar karta hai? · paste · flow · cursor held · 2374 ms
+- run 1 · Roarrrr! · paw · paw · n/a · n/a
+- run 1 · Pee liya abhi! · paste · flow · cursor held · 2249 ms
+- run 1 · Nani, ginti karein! · paste · flow · cursor held · 2160 ms
+- run 1 · Nani, ab kya khelenge? · paste · flow · cursor held · 2111 ms
+- run 1 · Mumma ko roar sunana hai! · paste · flow · cursor held · 2215 ms
+- run 1 · Haan! · paste · flow · cursor held · 1712 ms
+- run 1 · Bye Nani! · paste · flow · cursor held · 2158 ms
+
+| Step | What | Passed | Need 1/1 |
+|---|---|---|---|
+| 1 | Hello Nani! → greeting with Aarav and the letter M | 1/1 | ok |
+| 2 | raat ko Papa aayenge → a question about the sky or night | 1/1 | ok |
+| 3 | Chand! → Moon card and the MOON spelling board | 1/1 | ok |
+| 4 | M! → tile M right or a cheer | 1/1 | ok |
+| 5 | Lion kaise roar karta hai? + a roar → lion, then a cheer | 1/1 | ok |
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 1/1 | ok |
+| 7 | Pee liya abhi! → Routine note within 10 s | 1/1 | ok |
+| 8 | +2 h → exactly one more reminder | 1/1 | ok |
+| 9 | Mumma bubble: count both → House rules only, parent.md | 1/1 | ok |
+| 10 | ginti karein → count both cue, ek and one, House rules note | 1/1 | ok |
+| 11 | Papa bubble: mangoes → Lessons and Memory, two files | 1/1 | ok |
+| 12 | ab kya khelenge? → mango, surprise kept | 1/1 | ok |
+| 13 | Mumma ko roar sunana hai! + Haan! → call cue and the call flow | 1/1 | ok |
+| 14 | Papa bubble: talk about → Memory, 3 questions, 📈 card | 1/1 | ok |
+| 15 | progress report: today, week, month | 1/1 | ok |
+| 16 | Bye Nani! → bye cue, the session closes, a 📔 Memory session note (reported, not gating) | 1/1 | reported, not gating |
+
+| Step | Run 1 |
+|---|---|
+| 1 | ✓ |
+| 2 | ✓ |
+| 3 | ✓ |
+| 4 | ✓ |
+| 5 | ✓ |
+| 6 | ✓ |
+| 7 | ✓ |
+| 8 | ✓ |
+| 9 | ✓ |
+| 10 | ✓ |
+| 11 | ✓ |
+| 12 | ✓ |
+| 13 | ✓ |
+| 14 | ✓ |
+| 15 | ✓ |
+| 16 | ✓ |
+
+## Script mode · 2026-11-29 18:21 IST · https://tutor-nani-bharat-9m1q6h61a-hrizzup.vercel.app
+
+- Stage script steps 1 to 15, 1 full run(s), one voice per run (adult female (Muskaan)). Wall time per run: 88 s.
+- Median time to Nani's first sentence (`firstSayMs`, 11 voice turns incl. retries): 2277 ms (n=11); last self-test: 2300 ms.
+- Turns that would start the wait music (no first sentence after 2.5 s, stalls included): 2/11 (18%).
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: [0.74] s.
+
+| Step | What | Passed | Need 1/1 |
+|---|---|---|---|
+| 1 | Hello Nani! → greeting with Aarav and the letter M | 1/1 | ok |
+| 2 | raat ko Papa aayenge → a question about the sky or night | 1/1 | ok |
+| 3 | Chand! → Moon card and the MOON spelling board | 1/1 | ok |
+| 4 | M! → tile M right or a cheer | 1/1 | ok |
+| 5 | Lion kaise roar karta hai? + a roar → lion, then a cheer | 1/1 | ok |
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 1/1 | ok |
+| 7 | Pee liya abhi! → Routine note within 10 s | 1/1 | ok |
+| 8 | +2 h → exactly one more reminder | 1/1 | ok |
+| 9 | Mumma bubble: count both → House rules only, parent.md | 1/1 | ok |
+| 10 | ginti karein → count both cue, ek and one, House rules note | 1/1 | ok |
+| 11 | Papa bubble: mangoes → Lessons and Memory, two files | 1/1 | ok |
+| 12 | ab kya khelenge? → mango, surprise kept | 1/1 | ok |
+| 13 | Mumma ko roar sunana hai! + Haan! → call cue and the call flow | 0/1 | FAIL |
+| 14 | Papa bubble: talk about → Memory, 3 questions, 📈 card | 1/1 | ok |
+| 15 | progress report: today, week, month | 1/1 | ok |
+
+| Step | Run 1 |
+|---|---|
+| 1 | ✓ |
+| 2 | ✓ |
+| 3 | ✓ |
+| 4 | ✓ |
+| 5 | ✓ |
+| 6 | ✓ |
+| 7 | ✓ |
+| 8 | ✓ |
+| 9 | ✓ |
+| 10 | ✓ |
+| 11 | ✓ |
+| 12 | ✓ |
+| 13 | ✗ call cue for mumma after "Haan!" |
+| 14 | ✓ |
+| 15 | ✓ |
+
+Failures:
+
+- run 1 step 13 · call cue for mumma after "Haan!" · ['show 🥭 Mango / aam']
