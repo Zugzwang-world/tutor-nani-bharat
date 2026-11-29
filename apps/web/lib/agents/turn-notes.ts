@@ -22,6 +22,14 @@ const NANI = config.grandmaName;
 
 const MOMENT_EVERY = 5; // talk turns between two big-moment notes
 const REMINDER_ANSWER_MS = 15 * 60_000; // a turn this soon after the reminder (real time) is his answer
+// ... but only if his words answer it: a yes, a no or a "done" for any reminder, or words about drinking for a water one.
+// Otherwise ("Nani, ginti karein!" right after the +2 h water reminder) it is a new turn, and the other notes apply.
+const ANSWER_WORDS = /\b(haan|ha|haanji|han|ji|yes|yeah|ok|okay|nahi|nahin|na|no|nope|done|abhi|baad\s*mein|later|kar\s*liya|kar\s*li|ho\s*gaya)\b|हाँ|हां|नहीं|अभी|कर\s*लिया|हो\s*गया/i;
+const WATER_WORDS = /paani|pani|\bpee|\bpi\b|\bpiy|\bpi\s*li|\bpila|water|drank|drink|glass|पानी|पी/i;
+const WATER_REMINDER = /paani|pani|water|piyo|piya/i;
+function answersReminder(reminder: string, words: string): boolean {
+  return ANSWER_WORDS.test(words) || (WATER_REMINDER.test(reminder) && WATER_WORDS.test(words));
+}
 const PENDING_MAX = 3; // newest unreported changes the judge looks at
 const PENDING_MAX_AGE_MS = 3 * 3600_000;
 const JUDGE_TIMEOUT_MS = 12_000; // after the response, so a slow brain only delays the note
@@ -59,7 +67,7 @@ async function decideNote(i: TurnOutcomeInput, log: Record<string, unknown>): Pr
 
   // (b) Aarav answers a reminder.
   const ev = i.lastEvent;
-  if (ev?.kind === "reminder" && i.lastEventFresh && Date.now() - Date.parse(ev.at) < REMINDER_ANSWER_MS) {
+  if (ev?.kind === "reminder" && i.lastEventFresh && Date.now() - Date.parse(ev.at) < REMINDER_ANSWER_MS && answersReminder(ev.text, i.childText)) {
     const key = `${ev.jobKey ?? ev.text}@${ev.at}`;
     if (!reported.events.has(key)) {
       const at = await reminderTime(i.child, ev, i.clockOffsetMs);
