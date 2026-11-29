@@ -1,0 +1,91 @@
+{
+  "about": "The kid-word list for Wispr Flow's Dictionary (DECISIONS 42, 45). One source: scripts/wispr/export.mjs turns it, with today's bridge words from content/seed.json and the idea bubbles from content/demo.config.json, into docs/wispr/dictionary.csv and docs/wispr/snippets.json. Edit this file, run `node scripts/wispr/export.mjs`, never the two outputs by hand.",
+  "asOf": "2026-11-29",
+  "rules": [
+    "A word with no variants is a plain Dictionary entry (one column).",
+    "A variant becomes a `variant,Correct` row. Only Roman spellings of Hindi words and of the family's names get variants.",
+    "Never a variant that turns a child's mispronunciation into a right English word, and never a variant that is itself a common English word: the Dictionary belongs to the founder's Flow account, so his own dictation uses every row. The `neverVariant` list below is checked by the export.",
+    "The variants are best guesses at how Flow's Hinglish mode may spell a word. The voice test (docs/spec/flow-settings.md, `/stage?flowlog`) shows what Flow really wrote; trim or add after it."
+  ],
+  "neverVariant": [
+    "am", "rat", "han", "ha", "karen", "kare", "care", "shisha", "bazar", "bazaar", "do", "to", "so", "pay",
+    "mama", "mamma", "mummy", "nanny", "papa", "pappa", "sir", "sure", "moon", "mango", "monkey", "milk", "mouse"
+  ],
+  "names": [
+    { "word": "Aarav", "note": "the child", "variants": ["Arav", "Aarov"] },
+    { "word": "Nani", "note": "the grandma", "variants": ["Naani", "Nanee"] },
+    { "word": "Mumma", "note": "his mother" },
+    { "word": "Papa", "note": "his father" },
+    { "word": "Riya", "note": "his best friend (brain.md)" }
+  ],
+  "bridge": {
+    "letter": "M",
+    "source": "content/seed.json, the planner file, `## Today`, the line `- Bridge words:`. The export reads that line itself, so the list always follows the app; the snapshot below is checked against it (`node scripts/wispr/export.mjs --check`).",
+    "words": [
+      { "english": "Moon", "hindi": "chand" },
+      { "english": "Mango", "hindi": "aam" },
+      { "english": "Monkey", "hindi": "bandar" },
+      { "english": "Milk", "hindi": "doodh" },
+      { "english": "Mouse", "hindi": "chooha" },
+      { "english": "Mountain", "hindi": "pahaad" },
+      { "english": "Mirror", "hindi": "sheesha" },
+      { "english": "Market", "hindi": "bazaar" },
+      { "english": "Music", "hindi": "gaana" },
+      { "english": "Mummy" }
+    ]
+  },
+  "hindi": [
+    { "word": "chand", "means": "moon", "steps": [3], "variants": ["chaand"] },
+    { "word": "raat", "means": "night", "steps": [2] },
+    { "word": "aayenge", "means": "will come", "steps": [2], "variants": ["ayenge", "aaenge", "aayege"] },
+    { "word": "aasmaan", "means": "sky (Nani says it in step 2)", "steps": [], "variants": ["aasman", "asmaan", "asman"] },
+    { "word": "aam", "means": "mango", "steps": [] },
+    { "word": "kaise", "means": "how", "steps": [5], "variants": ["kaisey", "kese"] },
+    { "word": "karta", "means": "does", "steps": [5] },
+    { "word": "pee", "means": "drink", "steps": [7] },
+    { "word": "liya", "means": "took, drank", "steps": [7] },
+    { "word": "abhi", "means": "just now", "steps": [7] },
+    { "word": "paani", "means": "water (Nani's reminder in step 6)", "steps": [], "variants": ["pani", "paanee"] },
+    { "word": "ginti", "means": "counting", "steps": [10], "variants": ["gintee", "ginthi"] },
+    { "word": "karein", "means": "let us do", "steps": [10], "variants": ["karain"] },
+    { "word": "khelenge", "means": "will play", "steps": [12], "variants": ["khelege"] },
+    { "word": "sunana", "means": "to let hear", "steps": [13], "variants": ["sunaana"] },
+    { "word": "haan", "means": "yes", "steps": [13] },
+    { "word": "mujhe", "means": "to me", "steps": [], "variants": ["mujhey"] },
+    { "word": "dikhao", "means": "show", "steps": [], "variants": ["dikhaao"] },
+    { "word": "milenge", "means": "will meet (Nani's goodbye, step 16)", "steps": [] },
+    { "word": "phir", "means": "again (Nani's goodbye, step 16)", "steps": [] },
+    { "word": "bandar", "means": "monkey", "steps": [], "variants": ["bandaar"] },
+    { "word": "doodh", "means": "milk", "steps": [], "variants": ["dudh"] },
+    { "word": "chooha", "means": "mouse", "steps": [], "variants": ["chuha", "chuhaa"] },
+    { "word": "pahaad", "means": "mountain", "steps": [], "variants": ["pahad"] },
+    { "word": "sheesha", "means": "mirror", "steps": [], "variants": ["sheesa"] },
+    { "word": "gaana", "means": "song", "steps": [], "variants": ["gaanaa"] },
+    { "word": "beta", "means": "child, dear (Nani's word)", "steps": [] },
+    { "word": "shabaash", "means": "well done (Nani's word)", "steps": [], "variants": ["shabash", "shabaas"] },
+    { "word": "achha", "means": "good, okay (Nani's word)", "steps": [], "variants": ["accha", "acha", "achchha"] },
+    { "word": "wah", "means": "wow (Nani's word)", "steps": [], "variants": ["waah", "wahh"] },
+    { "word": "sher", "means": "lion", "steps": [] },
+    { "word": "ladoo", "means": "a sweet", "steps": [] }
+  ],
+  "snippetCues": {
+    "prefix": "note",
+    "why": "The cue starts with the word `note`, which a child does not say. The same Flow account hears the child on the stage, and a bare cue like `cars` would paste a parent's whole line into Nani's line box.",
+    "byBubbleId": {
+      "water": "water reminder",
+      "count-both": "count both",
+      "mangoes": "mangoes",
+      "talk-about": "talk about",
+      "call-hi": "call him",
+      "story-time": "story time",
+      "no-scary": "no scary",
+      "more-hindi": "more Hindi",
+      "cars": "cars",
+      "sad-gentle": "be gentle",
+      "learn-today": "learned today",
+      "week": "his week",
+      "water-check": "water check",
+      "rainbow": "rainbow"
+    }
+  }
+}
