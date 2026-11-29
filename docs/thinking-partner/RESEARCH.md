@@ -445,7 +445,7 @@ About the Vaani Hindi Whisper models (Hugging Face, `ARTPARK-IISc/whisper-{tiny,
   - Results: it got J, p, B and sun right. It heard A as "Hey", h as "Edge", M as "Amen", z as "Dad", cat as "Cut", and "Where is your house?" as "Where is your home?".
   - Spelled-out words: a child who spells before reading comes out as letters ("H.O.T.O.T.").
   - **A hallucination:** on a 14-second clip of "cow" with long pauses, it added "Go, go away honey… go away and die." That matters for a children's product.
-  - A prompt that names the expected answers, which Nani knows because she asked, fixed A, cat and the Hindi word नानी (written "Nani"). It turned p into "B".
+  - A prompt that names the expected answers, which Nani knows because she asked, fixed A, cat and the Hindi word नानी (written "Nani"). The run gave one answer list to all 14 clips, not one target per clip. It also turned p into "B" because B was in the list: a snap, and a ready example for TN-02's headline metric.
 - **Vaani Hindi small, transformers 5.18 and torch 2.14.1 on MPS fp16, Hindi.**
   - Speed: it loads in 1.2 s, takes about 0.2 s per short clip and 0.5 to 0.7 s for an 11 to 34 second paragraph, at 1.75 GB peak memory.
   - Hindi words: it got हीरा, नानी and पीला right. It wrote कैसा as कोसा, on a clip the examiner marked misread. A clean paragraph came out word for word, apart from one space.
@@ -461,3 +461,20 @@ About the Vaani Hindi Whisper models (Hugging Face, `ARTPARK-IISc/whisper-{tiny,
 - **Letter scoring must also accept Devanagari letter names** (ए, बी, एम), because the Vaani model writes them that way. The script metric will show that.
 - **The local OpenAI Whisper path is whisper.cpp,** already installed and running on Metal. whisper-small takes 488 MB. Large-v3-turbo takes 874 MB at q8_0 or 574 MB at q5_0, if the disk allows.
 - **The snap rate needs care.** The sample's misread share is low for letters (8 to 12%) and higher for words and sentences (about 25%), so balancing the test set will cost most of the correct letter clips.
+- **Disk.** The brief says about 8 GB was free at 01:00, with a 5 GB floor. This scout measured 20 to 22 GiB free between 01:30 and 01:55. CLAUDE.md's floor is 20 GB, and TN-02 adds "plus everything in CLAUDE.md". So TN-02 has about 2 GB of headroom under one rule and about 17 GB under the other. Its Coordinator picks one and logs the choice in DECISIONS. The 1.3 GB this scout added to the uv cache is the torch build that the Vaani run in TN-02 needs, so it was left in place.
+
+Sources, all read 30 Nov 2026:
+- The repo, https://github.com/PrathamOrg/ASER-Dataset, read through the GitHub API (README, tree, `.gitattributes`).
+- The vocabulary sheet, https://raw.githubusercontent.com/PrathamOrg/ASER-Dataset/master/Complete%20Vocabulary.xlsx
+- The English sentences file, https://raw.githubusercontent.com/PrathamOrg/ASER-Dataset/master/Baseline%20Solution/english.csv
+- The paper, https://arxiv.org/abs/1912.04381. Only its abstract was seen, through a search result, and the paper itself was not opened.
+- https://huggingface.co/datasets/PrathamOrgAI/ReadNet
+- https://huggingface.co/openai/whisper-small
+- https://huggingface.co/ggerganov/whisper.cpp
+- https://huggingface.co/mlx-community/whisper-small-mlx
+- https://huggingface.co/ARTPARK-IISc/whisper-tiny-vaani-hindi
+- https://huggingface.co/ARTPARK-IISc/whisper-small-vaani-hindi
+- https://huggingface.co/ARTPARK-IISc/whisper-medium-vaani-hindi
+- https://huggingface.co/ARTPARK-IISc/whisper-large-v3-vaani-hindi
+- https://huggingface.co/ARTPARK-IISc/Vaani-FastConformer-Hindi
+- The local runs: `whisper-cli` and a transformers script on 14 ASER clips, whose outputs are quoted above.
