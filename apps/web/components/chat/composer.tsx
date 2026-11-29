@@ -1,7 +1,14 @@
 "use client";
 // Sticky input: "Try saying…" chips (phones only; wide containers get idea bubbles), a growing text box, and a hold-to-record mic (slide off to cancel).
+//
+// Dictation (TN-01, brief 5.5, C5): a message Wispr Flow dictates into the box (lib/hearing/dictation.ts; on a phone,
+// two or more words in one insert) shows a short "Sending…" countdown and then sends itself. A tap on the countdown or
+// on the box, or any key but Enter, keeps it for editing. Enter sends at once (Flow's "press enter" on a laptop), and
+// a message is never sent twice. Typed text sends on Enter as before; values set from code (a chip) never count.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { BUBBLES } from "@/lib/config";
+import { isTouchDevice, watchDictation, type InsertInfo } from "@/lib/hearing/dictation";
+import { focusHome, LINE_ATTR } from "@/lib/hearing/focus";
 
 type RecState = "idle" | "starting" | "recording";
 
@@ -18,6 +25,9 @@ interface Rec {
 
 const MIN_MS = 600; // shorter than this is a tap, not a voice note
 const SLIDE = 56; // px outside the mic before release cancels
+const COUNTDOWN_MS = 2000; // a dictated message waits this long, visibly, before it sends itself
+/** Keys that never edit the text: they leave a countdown running (Enter sends at once instead). */
+const BARE_KEYS = new Set(["Enter", "Meta", "Control", "Shift", "Alt", "AltGraph", "OS"]);
 
 function pickMime(): string | undefined {
   if (typeof MediaRecorder === "undefined") return undefined;
@@ -135,6 +145,18 @@ export function Composer({
   const recRef = useRef<Rec | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
+  // The box's text as of the last event, written with `text` by every writer: a timer or a second Enter reads this,
+  // never a stale render's `text`, and a send empties it at once, so nothing goes out twice.
+  const textRef = useRef("");
+  // The running "Sending…" countdown: its id (a new one restarts the bar), 0 when none.
+  const [countdown, setCountdown] = useState(0);
+  const countTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countSeq = useRef(0);
+  // The latest props, for a countdown that fires after a re-render.
+  const latest = useRef({ disabled, onSendText, onSent });
+  useLayoutEffect(() => {
+    latest.current = { disabled, onSendText, onSent };
+  });
 
   // Grow the text box up to ~5 lines.
   useLayoutEffect(() => {
@@ -149,6 +171,7 @@ export function Composer({
       const r = recRef.current;
       r?.stream?.getTracks().forEach((t) => t.stop());
       if (hintTimer.current) clearTimeout(hintTimer.current);
+      if (countTimer.current) clearTimeout(countTimer.current);
     },
     [],
   );
@@ -159,17 +182,63 @@ export function Composer({
     hintTimer.current = setTimeout(() => setHint(null), 2000);
   };
 
+  const write = (s: string) => {
+    textRef.current = s;
+    setText(s);
+  };
+
+  const stopCountdown = () => {
+    if (countTimer.current) clearTimeout(countTimer.current);
+    countTimer.current = null;
+    setCountdown(0);
+  };
+
+  // On the stage (a desktop page with Nani's line box) the cursor goes home to Nani's box after a parent's send, so
+  // the Flow key's next paste is Aarav's and is never posted as Mumma's. Elsewhere (/, phones) the box keeps it.
+  const afterSend = () => {
+    const el = box.current;
+    if (el && !isTouchDevice() && document.querySelector(`[${LINE_ATTR}]`)) {
+      el.blur();
+      if (focusHome()) return;
+    }
+    el?.focus();
+  };
+
+  // Reads only refs, so a countdown set in an older render sends the current text, once.
   const send = () => {
-    const t = text.trim();
-    if (!t || disabled) return;
-    onSendText(t);
-    setText("");
-    onSent();
-    box.current?.focus();
+    stopCountdown();
+    const t = textRef.current.trim();
+    const { disabled: off, onSendText: post, onSent: sent } = latest.current;
+    if (!t || off) return;
+    write("");
+    post(t);
+    sent();
+    afterSend();
+  };
+
+  const startCountdown = () => {
+    if (countTimer.current) clearTimeout(countTimer.current);
+    setCountdown(++countSeq.current);
+    countTimer.current = setTimeout(() => {
+      countTimer.current = null;
+      send();
+    }, COUNTDOWN_MS);
+  };
+
+  /** A tap on the countdown: keep the message in the box for editing. */
+  const keep = () => {
+    stopCountdown();
+    flash("Kept. Edit it, then send");
+    const el = box.current;
+    if (!el) return;
+    el.focus();
+    const end = el.value.length;
+    el.setSelectionRange(end, end);
   };
 
   const fill = (s: string) => {
-    setText(s);
+    stopCountdown();
+    write(s);
     requestAnimationFrame(() => {
       const el = box.current;
       if (!el) return;
@@ -177,6 +246,26 @@ export function Composer({
       el.setSelectionRange(s.length, s.length);
     });
   };
+
+  // Watch the box for dictation. It is a new element after each voice note (the recorder replaces it).
+  // The watcher hears the input event before React does, and a state change there would re-render the box with the
+  // old text before onChange runs (React then drops the insertion). So it only notes the insertion here, and
+  // onChange, which runs next for the same event, acts on it.
+  const lastInsert = useRef<InsertInfo | null>(null);
+  const recording = rec !== "idle";
+  useEffect(() => {
+    const el = box.current;
+    if (!el || recording) return;
+    const w = watchDictation(
+      el,
+      (i) => {
+        // "poll" is a value set from code (a chip's fill) or one that fired no input event: it never sends itself.
+        if (i.inputType !== "poll") lastInsert.current = i;
+      },
+      { touchRule: "multiword" },
+    );
+    return () => w.dispose();
+  }, [recording]);
 
   // ---------- hold to record ----------
 
@@ -303,9 +392,9 @@ export function Composer({
     setStream(null);
   };
 
-  const recording = rec !== "idle";
   const hasText = text.trim().length > 0;
   const showChips = !hasText && !recording && !disabled;
+  const counting = hasText && !disabled ? countdown : 0;
 
   return (
     <div data-tg-composer className="tg-safe-bottom relative border-t border-line/80 bg-cream/95 backdrop-blur-md">
@@ -339,6 +428,32 @@ export function Composer({
             </div>
           </div>
         </div>
+
+        {/* A dictated message: "Sending…" fills up, then it sends itself. A tap keeps it for editing. */}
+        <div className="tg-collapse" data-open={counting > 0}>
+          <div>
+            <div className="px-3 pt-2">
+              <button
+                type="button"
+                data-dictation={counting ? "countdown" : "off"}
+                tabIndex={counting ? 0 : -1}
+                aria-hidden={!counting}
+                aria-label="Sending in a moment. Tap to keep editing"
+                onMouseDown={(e) => e.preventDefault()} // the box keeps the cursor
+                onClick={keep}
+                className="tg-press tg-count relative flex w-full items-center gap-2.5 overflow-hidden rounded-full border border-marigold/45 bg-paper px-4 py-2 text-left"
+              >
+                {counting > 0 && <span key={counting} className="tg-count-fill" style={{ animationDuration: `${COUNTDOWN_MS}ms` }} aria-hidden />}
+                <span className="tg-count-dot relative h-2 w-2 shrink-0 rounded-full bg-marigold" aria-hidden />
+                <span className="relative text-[14px] font-extrabold text-[#b86a00]">Sending…</span>
+                <span className="relative ml-auto text-[13px] font-bold whitespace-nowrap text-ink/55">Tap to edit</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <span className="sr-only" aria-live="polite">
+          {counting ? "Sending in a moment. Tap Sending to keep editing." : ""}
+        </span>
 
         <div className="flex items-end gap-2 px-3 pt-2">
           <div
@@ -378,11 +493,27 @@ export function Composer({
                 rows={1}
                 value={text}
                 disabled={disabled}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  write(e.target.value);
+                  const ins = lastInsert.current;
+                  lastInsert.current = null;
+                  const it = (e.nativeEvent as InputEvent).inputType ?? "";
+                  // A dictation starts (or restarts) the countdown. Typing, or a deletion (Backspace on a phone sends
+                  // no usable key), keeps the message for editing.
+                  if (ins && !it.startsWith("delete") && performance.now() - ins.at < 100) {
+                    if (ins.dictation) startCountdown();
+                    else stopCountdown();
+                  } else {
+                    stopCountdown();
+                  }
+                }}
+                onPointerDown={stopCountdown}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
                     send();
+                  } else if (!BARE_KEYS.has(e.key)) {
+                    stopCountdown(); // typing, Backspace, arrows, Esc: the parent is editing
                   }
                 }}
                 enterKeyHint="send"

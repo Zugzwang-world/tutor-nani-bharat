@@ -174,6 +174,44 @@
   transform: scale(0.97);
 }
 
+/* ---------- a dictated message's "Sending…" countdown (composer.tsx) ---------- */
+
+/* The pill fills from the left, calmly and evenly; when it is full the message sends. */
+@keyframes tg-count-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.tg-count-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--color-marigold-soft);
+  animation-name: tg-count-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes tg-count-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.tg-count-dot {
+  animation: tg-count-dot 1s ease-in-out infinite;
+}
+@media (hover: hover) {
+  .tg-count:hover {
+    border-color: var(--color-marigold);
+  }
+}
+
 /* ---------- typing rhythm ---------- */
 
 /* A new row opens its own height (the chat glides up). Defined before .tg-collapse so a collapse still wins. */
@@ -485,6 +523,8 @@
   }
   .tg-dots > span,
   .tg-writing,
+  .tg-count-fill,
+  .tg-count-dot,
   .tg-mic-ring,
   .tg-shimmer,
   .tg-nudge,
