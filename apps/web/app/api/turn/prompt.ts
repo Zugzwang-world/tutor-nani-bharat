@@ -93,6 +93,7 @@ Markers drive the wall (a projector). They are never spoken. Put each marker rig
 [[sound lion]]                  the toy plays an animal sound: lion, cow, cat, dog, elephant, monkey, duck, sheep, horse, rooster
 [[song]]                        the toy plays Nani's counting song
 [[call mumma]] / [[call papa]]  STARTS a call at once: offer in words first ("Mumma ko dikhaoge?"), use it only after Aarav says yes
+[[bye]]                         ENDS the session after your reply: only when ${CHILD} says bye. Say goodbye in Hindi, then English, and add it last
 [[note routine: …]] [[note rules: …]] [[note lessons: …]] [[note memory: …]] [[note nani: …]]   one casual line for the parents' chat
 </wall_markers>`;
 

@@ -35,6 +35,7 @@ The stage script, 15 steps, on one screen: **https://tutor-nani-bharat.vercel.ap
 13. Aarav says "Mumma ko roar sunana hai!", then "Haan!" → a call bubble appears in the chat: join as Mumma, roar, hear her reply, end the call.
 14. Tap Papa's bubble "Coming home soon. What should I talk to him about?" → 📔 Memory answers with today's real moments and three bedtime questions, plus a 📈 progress card.
 15. Papa opens the progress card → the report: today, then this week and this month.
+16. Aarav says "Bye Nani!" → Nani says goodbye in Hindi, then English; the stage shows a sleepy Nani and "Phir milenge!", and 📔 Memory posts today's session note in the parents' chat. (Checked and reported by the self-test; the founder's gate stays at steps 1 to 15.)
 
 Open floor: anyone taps Nani and asks anything, or taps any bubble.
 

@@ -43,16 +43,24 @@ export interface BriefResult {
   toVersion: number;
 }
 
-/** Heading, three lines about today, then the starters. */
-export function briefText(b: BriefOutput, quiet: boolean): string {
-  const heading = quiet ? `Quiet evening for ${child} 🌙` : `Evening! Here's ${child}'s day with ${nani} 🌙`;
+/** Heading, three lines about today, then the starters. A session note (Aarav said bye) has its own heading. */
+export function briefText(b: BriefOutput, quiet: boolean, session = false): string {
+  const heading = session
+    ? `${child} just said bye to ${nani} 👋 Today's session:`
+    : quiet
+      ? `Quiet evening for ${child} 🌙`
+      : `Evening! Here's ${child}'s day with ${nani} 🌙`;
   const today = b.today.map((l) => `• ${l}`).join("\n");
   const starters = b.starters.map((s, i) => `${i + 1}. ${s}`).join("\n");
   return `${heading}\n${today}\n\nAsk him at bedtime:\n${starters}`;
 }
 
-/** Runs the whole brief: brain call, file log (compare-and-swap), chat message. Throws if the brain fails twice. */
-export async function runBrief(): Promise<BriefResult> {
+/**
+ * Runs the whole brief: brain call, file log (compare-and-swap), chat message. Throws if the brain fails twice.
+ * `session`: the session note after "Bye Nani!" (`/api/turn`): the same brief under its own heading, meta `session: true`.
+ */
+export async function runBrief(opts: { session?: boolean } = {}): Promise<BriefResult> {
+  const session = !!opts.session;
   const demo = await getDemoState(CHILD_ID);
   const now = clockParts(demoNow(demo.clock_offset_ms));
   const [brain, turns, notes] = await Promise.all([getLatest(CHILD_ID, "brain"), dayTurns(CHILD_ID), dayNotes(CHILD_ID)]);
@@ -96,7 +104,7 @@ Write the brief now. JSON only.`;
   if (quiet) out = { ...out, today: [`No playtime with ${nani} today, and that's okay.`] };
 
   // Dated summary under "Last few days": one line per day, so a second brief today replaces the first. A quiet day adds nothing.
-  let meta: Message["meta"] = { kind: "brief" };
+  let meta: Message["meta"] = { kind: "brief", ...(session ? { session: true } : {}) };
   let toVersion = brain.version;
   if (!quiet) {
     const oneLine = out.summary.replace(/\s+/g, " ");
@@ -112,6 +120,7 @@ Write the brief now. JSON only.`;
       if (w.changed) {
         meta = {
           kind: "brief",
+          ...(session ? { session: true } : {}),
           file: "brain",
           fromVersion: w.fromVersion,
           toVersion: w.toVersion,
@@ -122,6 +131,6 @@ Write the brief now. JSON only.`;
     }
   }
 
-  const msg = await post(CHILD_ID, "memory", "bot", briefText(out, quiet), meta);
+  const msg = await post(CHILD_ID, "memory", "bot", briefText(out, quiet, session), meta);
   return { ok: true, messageId: msg.id, toVersion };
 }
