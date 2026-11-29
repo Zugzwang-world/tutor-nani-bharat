@@ -7,8 +7,8 @@
 | 1 | A working voice-first prototype for India: the main task in the product is done by speaking | Dashboard, The brief | DEMO.md walked by voice; the video | Coordinator | open |
 | 2 | One core flow that works end to end, not a full product | Dashboard, The brief | DEMO.md core flow, verify report in docs/verify/ | Coordinator | open |
 | 3 | One of five themes; chosen: Inclusive education | Dashboard, Theme | Submission form, theme field | Coordinator | open |
-| 4 | Build with a coding tool and Wispr Flow for one narrow use case | Dashboard, Approach | Wispr Flow in the voice path; named in the deck and video | Coordinator | open |
-| 5 | Test it: a few real users finish the task unaided | Dashboard, Approach | Session notes from real users, in docs/ | Coordinator | open |
+| 4 | Build with a coding tool and Wispr Flow for one narrow use case | Dashboard, Approach | Wispr Flow as the child's hearing on the stage (DECISIONS 40); the founder dictating to Claude Code through Flow, one shot in the video and one deck line (DECISIONS 41); named first on the dependencies slide | Coordinator | open |
+| 5 | Test it: a few real users finish the task unaided | Dashboard, Approach | Notes from two or three sessions with real children and a parent, in `docs/users/` (DECISIONS 48) | Coordinator | open |
 | 6 | Public GitHub project | Build requirements, Code | https://github.com/Zugzwang-world/tutor-nani-bharat (public, MIT) | Coordinator | done |
 | 7 | A `docker-compose.yml` starts the app with one command | Build requirements, Code | `docker compose up --build` on a fresh clone, 28 Nov 2026: started, all six pages passed in a browser | Coordinator | done |
 | 8 | A port in it (for example `3000:3000`) must show the app, not a default server page | Build requirements, Code | `3000:3000`; http://localhost:3000 shows the parents' chat with the seed (fresh clone, 28 Nov) | Coordinator | done |

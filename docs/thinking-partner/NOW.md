@@ -2,29 +2,28 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 28 Nov 2026, about 02:15 IST, Step 0 done
+Updated: 29 Nov 2026, about 16:45 IST, office hours done
 
 ## Stage
 
-Step 0 is done: the working app is in this repo, live on its own Vercel project, runs with Docker and no keys, and the docs are rewritten. Next is office hours, then the Wispr Flow hearing layer (Round 2 work).
+Office hours is done: Wispr Flow is Nani's ears, and the approach is chosen. Next is `/kit:scope` to plan the build. The founder answered OPEN 1 to 5 and the Flow plan; every other call at office hours is the Coordinator's, marked so in DECISIONS 39 to 49 for him to refine.
 
 ## What exists
 
-- **Live:** https://tutor-nani-bharat.vercel.app: `/stage` (the demo), `/` (parents' chat), `/toy`, `/home-base`, `/presenter`, `/pitch.html`, all public. Vercel project `tutor-nani-bharat` (team hrizzup, root `apps/web`, bom1, Node 26), deployed by the Git integration from `main`; seven env vars for Production and Preview, `BRAIN_PROVIDER=claude`.
-- **Measured on 28 Nov (Step 0's own numbers, docs/SELFTEST.md):** the stage script 15 of 15 on both runs of the latest self-test, on the live code; median time to Nani's first sentence 2.46 s over 22 voice turns; 0 of 22 turns fell back to Kimi. The run an hour earlier gave 1.97 s with 1 fallback (the first turn after a reset). The very first run was 14 of 15 (step 13, the call to Mumma); one persona line fixed it (DECISIONS 28).
-- **Preflight, 28 Nov:** Supabase, ElevenLabs (about 98,000 characters left of 171,111), Anthropic and Kimi (about 11.5 balance) all pass.
-- **After a reset the stage shows "Ready"** (1.8 s after the second tap on Reset, on the live code), with no page errors and no no-keys note.
-- **No keys and Docker:** on a fresh clone with no `.env`, `docker compose up --build` serves the app on http://localhost:3000; all six pages render in a browser with no page errors and a "Running without keys" note, and a typed line to Nani answers "key not set" with the missing key names. Data runs in memory from the seed; live updates between pages still work. About 1,700 new lines (DECISIONS 29 to 32).
-- **Database:** the existing project through env vars, shared with an earlier deployment; a read-only check found everything in place, so no SQL ran. The schema of record is the one baseline migration. Seed dates move with each reset, so the seed always ends yesterday.
-- **Docs:** README (fresh), HANDOFF, CLAUDE.md (app sections), docs/CONTRACTS.md, docs/spec/ (guidance, nani, seed), docs/LOOKUPS.md (checked 28 Nov), docs/pitch/PITCH.md, docs/SELFTEST.md, DEMO (the 15 steps with the new URLs), OPEN (rows 9 to 21 added), DECISIONS (13 to 32), RESEARCH (the digest appended), CHECKLIST (rows 7 to 10 and 13 done).
-- **Repo hygiene:** no old repository, deployment, project ref or hardware word in the tree or the commit log; all 39 commits are signed, with the no-reply address; every push to `main` was scanned for key patterns first (the two lane branches went up unscanned, and their content was scanned when the Coordinator pushed the merges: no match). The old stacks were not touched (the shared database excepted).
+- **Live:** https://tutor-nani-bharat.vercel.app: `/stage` (the demo), `/` (parents' chat), `/toy`, `/home-base`, `/presenter`, `/pitch.html`, all public, deployed from `main`. Unchanged since 28 Nov: the stage script 15 of 15 on both runs of the latest self-test, median 2.46 s to Nani's first sentence, no turns on Kimi (docs/SELFTEST.md). Docker with no keys runs on a fresh clone.
+- **The hearing layer, decided (BRIEF, Concept and Approach):** the child presses one key (Caps Lock or a spare mouse button), speaks, presses again; Flow, set to Hinglish with cleanup None, types his words into Nani's line box, which sends the moment they land. The paw tap keeps Scribe for roars and as the fallback. The approach is A, the Flow line box, plus a visible Flow state and a kid-word list for Flow's Dictionary. Fallback: if Flow cannot carry a real child's Hinglish, the paw carries the child and Flow stays with the parents and in the build story.
+- **Flow on this Mac:** the app is installed. The founder is on Pro through the hackathon's free month (to about 29 Dec). None of Flow's settings were changed: they go into a sheet at scope and are applied only with his OK (DECISIONS 47).
+- **Research (problem.md, LOOKUPS):** Flow pastes the whole line in one clipboard paste; cleanup can be None; Hinglish is picked by hand and Flow hears one language per dictation; Caps Lock can be the key alone; Press Enter is experimental and stays off. The closest prior art is Appu (Rocket Learning with Google.org), voice-first in Hindi for ages 3 to 6. Pain figures are stated exactly: ASER measures foundational reading, not English; NEP says the home language until at least Grade 5.
+- **Found in the code:** the stage takes focus off the line box after every send, and its Alt shortcuts are ignored while a text box has focus, so keeping focus for Flow clashes with Alt+2 in step 8 (OPEN 23).
+- **Docs updated:** BRIEF (decided concept, seven premises, three approaches, Decided 4 to 7), DECISIONS 33 to 49, OPEN (1 to 5 and 16 closed; 22 to 27 added for scope), CHECKLIST 4 and 5, RESEARCH (office hours findings), docs/spec/nani.md and the expert agent (two inputs, no switch), HANDOFF next actions.
 
 ## Next
 
-1. Office hours (`/kit:office-hours`): prior art, then OPEN 1 to 5 on the Wispr Flow hearing layer.
-2. The Project steps in `project/FOUNDER_STEPS.md` (the claude.ai Project syncs CLAUDE.md and docs/).
-3. Small fixes from OPEN: the stage's chat header title at 1440×900 (OPEN 10), dateless profile examples (OPEN 17).
-4. The deck and the video (CHECKLIST 14 to 20); the form's state is Maharashtra.
+1. `/kit:scope` on Approach A with OPEN 22 to 27: the paste-only send, the focus and shortcut clash, the key, the Flow settings sheet and the visible Flow state.
+2. The first test in the build: dictate one line through Flow into the stage box on this Mac and see whether Chrome reports a paste (OPEN 22), then the 15 stage lines once (OPEN 25).
+3. Two or three sessions with real children and a parent, notes in `docs/users/` (CHECKLIST 5).
+4. Small fixes from OPEN: the stage's chat header at 1440×900 (OPEN 10), dateless profile examples (OPEN 17).
+5. The deck and the video (CHECKLIST 14 to 20), including one shot of the founder dictating to Claude Code through Flow (DECISIONS 41). Submit by Mon 30 Nov, 11:59 pm IST.
 
 ## Blockers
 
@@ -32,4 +31,6 @@ None.
 
 ## Founder asks
 
-- Disk is at about 20 to 22 GB free, near the 20 GB floor: clear old Docker images or Downloads when convenient (OPEN 21).
+- Redeem the hackathon's free month of Flow Pro today (you said you would).
+- Line up two or three children aged 5 to 8, each with a parent, for a short session with Nani through Flow.
+- Disk is near the 20 GB floor: clear old Docker images or Downloads when convenient (OPEN 21).

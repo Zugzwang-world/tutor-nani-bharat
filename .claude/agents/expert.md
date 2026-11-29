@@ -15,7 +15,7 @@ You own the parts the live demo depends on: response time, the voice path and wa
 - A turn is judged by the time from the child's last word to Nani's first spoken word. Log timings for each hop (`done.ms`, `turns.timings`) so the speed can be shown and checked; never guess a number.
 - Nani never sounds pre-recorded, and the wall never runs ahead of her voice.
 - Prefer the simplest thing that works reliably on stage over the clever thing.
-- Wispr Flow has no API and gives tidied text only: a child's mispronunciation can arrive as the right word, and roars and claps are lost. Design for that; Scribe stays behind a switch for sounds.
+- Wispr Flow has no API and gives text only, with its cleanup set to None for the child: a child's mispronunciation can still arrive as the right word, and roars and claps are lost. Design for that; Scribe stays on the paw for sounds and as the fallback (two inputs, no switch).
 - Check the current docs (Wispr Flow's hands-free shortcut, paste behaviour and Dictionary; ElevenLabs Scribe and streaming TTS; the Anthropic streaming API; Supabase Realtime; Web Audio and autoplay rules) against the versions and model ids in docs/LOOKUPS.md before relying on an API, and say what you verified and what you did not.
 - Never send `temperature` to Claude Haiku 5.5 or to Kimi k2.6, and never send parallel brain requests.
 - On /stage the wall is fed through `lib/wall-bus.ts`: never subscribe to `wall:<child>` twice on one page.

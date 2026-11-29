@@ -8,7 +8,53 @@ Tutor Nani Bharat: an AI grandma, Nani, who teaches Indian children aged 5 to 8 
 
 The child talks and Nani answers in a grandma's voice, Hindi first, then English, in two short sentences and a question, playing the game inside whatever the child says. A wall (a projector or TV) shows what she talks about. Mumma and Papa steer her in plain words in a group chat where four agents (Routine, House rules, Lessons, Memory) apply their changes live, and a progress report shows today, this week, this month and all time. In this build there is no hardware: the child side runs in the browser.
 
-**Leaning, not decided:** Wispr Flow becomes Nani's hearing layer and the parents' dictation layer. The child presses a one-key pad bound to Flow's hands-free shortcut, Flow types the words into Nani's line box and the app sends them as text; Scribe stays behind a switch for sounds. Details in RESEARCH.md, sections 1 and 6.
+**Decided at office hours (29 Nov 2026):** Wispr Flow is Nani's ears, the one narrow use case. The child presses one key (Caps Lock or a spare mouse button, bound to Flow's hands-free shortcut), speaks, and presses it again; Flow, set to Hinglish with cleanup off, types his words into Nani's line box, and the box sends them the moment they land. The paw tap keeps Scribe for roars and other sounds and is the fallback. Parents can dictate into the group chat with Flow's own keyboard, a bonus that needs no code. Facts: problem.md; the calls: DECISIONS 33 to 49.
+
+## Premises
+
+Agreed as the Coordinator's call at office hours (DECISIONS 44); the founder may refine.
+
+1. The child finishes the main flow by speaking, and Flow is his ears. If Flow cannot carry a 5-to-8-year-old's Hinglish, the fallback in the Approach applies.
+2. Flow belongs inside the core flow, not beside it: the judges ask for one narrow use case built with Wispr Flow, so it is the child's hearing on the stage.
+3. Nothing new is needed on the server: the `text` path to `/api/turn` already runs end to end (15 of 15 on 28 Nov). Flow adds its own settings and one page change.
+4. Losing sounds in Flow does not hurt the core flow: the paw (Scribe) keeps the roars.
+5. Nani's teaching never leans on Flow's spelling: Flow's text says what the child meant, not how he said it.
+6. Two or three real children finishing the M lesson unaided is the evidence that moves judging point 4 most, and the only evidence on children's voices (no study found).
+7. The repo still runs with no keys: Flow is a desktop app and needs nothing in the repo, so the Docker run is unchanged.
+
+## Approach
+
+```
+APPROACH A: The Flow line box (minimal)  <- chosen, with two pieces of B
+  Summary: Flow on the stage Mac (Hinglish, cleanup None, the kid words in its Dictionary, hands-free on one key)
+           types Aarav's line into Nani's line box, which keeps focus while Flow is in use and sends when the
+           paste lands. The paw keeps Scribe for sounds.
+  Effort:  S to M
+  Risk:    low to med (the paste event and children's voices are untested)
+  Pros:    the smallest change; reuses the text path that passes 15 of 15; works on the live link for any judge with Flow
+  Cons:    Flow is invisible unless the screen shows it; needs Flow on the demo machine; focus clashes with the stage shortcuts (OPEN 23)
+  Reuse:   /api/turn text, the stage's line box, /toy?type, the paw and Scribe
+
+APPROACH B: Flow everywhere (ideal)
+  Summary: A, plus a visible Flow state on the stage and the wall, a kid-word Dictionary pack generated from content and
+           kept in sync, parents dictating on phones in the demo, a "suggestions for Wispr" note from real sessions, and a
+           Scribe-versus-Flow comparison logged on every turn.
+  Effort:  M to L
+  Risk:    med
+  Pros:    Flow shows in both halves of the demo; the comparison gives real numbers for the deck; the note is a gift to the sponsor
+  Cons:    more moving parts on the last day; the comparison doubles the hearing cost and time; phones add device risk (OPEN 15)
+  Reuse:   A, content/, the self-test, the parents' chat
+
+APPROACH C: Flow for the parents only (lateral)
+  Summary: Scribe stays the child's ears; parents dictate every bubble live with Flow's keyboard instead of tapping it.
+  Effort:  S
+  Risk:    low
+  Pros:    no code; no child-voice risk on Flow
+  Cons:    Flow sits outside the child's core flow, so the narrow use case is weak; the parents' half is already text, so nothing visible changes
+  Reuse:   the group chat as it is
+```
+
+**Chosen (Coordinator's call, DECISIONS 45):** A, plus two pieces of B: a visible Flow state by the line box, and a kid-word list in `content/` for Flow's Dictionary. It puts Wispr Flow inside the one core flow (judging points 2 and 3) for the least risk, and the real-child sessions (point 4) can run on it at once. **Fallback, decided in advance:** if the real-child test shows Flow cannot carry a 5-to-8-year-old's Hinglish, the paw (Scribe) carries the child, and Flow stays with the parents and in the build story (the founder dictating to Claude Code, DECISIONS 41).
 
 ## Event and rules
 
@@ -48,3 +94,7 @@ Plus the brief's bar: one core flow that works end to end. The deck is read for 
 | 1 | 28 Nov 2026 | Tempo: marathon. Lanes push their branches; the Coordinator merges to main | The build runs three days, 27 to 30 Nov | Founder, at kickoff; carry-in kit notes |
 | 2 | 28 Nov 2026 | Kit modules: deck-template and video only. The app, voice and database come in through the Step 0 run | The deck and the video are the two submission pieces the kit makes; the app has its own run | Founder, at kickoff; carry-in kit notes |
 | 3 | 28 Nov 2026 | Repo public from the start, with an MIT license | The rules require a public GitHub project | Founder, at kickoff; rules (carry-in section 2) |
+| 4 | 29 Nov 2026 | Wispr Flow is the child's hearing: the line box sends when Flow's paste lands; cleanup None; the paw keeps Scribe for sounds; Notetaker out of Round 2; every dependency on the deck | Closes OPEN 1 to 5 | Founder, at office hours (DECISIONS 33 to 37) |
+| 5 | 29 Nov 2026 | Flow Pro through the hackathon's free month, to about 29 Dec | No weekly word cap for rehearsals and user sessions | Founder (DECISIONS 38) |
+| 6 | 29 Nov 2026 | The one narrow use case is the child's hearing on the stage; the build story (dictating to Claude Code through Flow) covers the other reading | Judging point 3 | Coordinator's call (DECISIONS 40, 41) |
+| 7 | 29 Nov 2026 | Approach A with a visible Flow state and a kid-word list; the paw carries the child if Flow cannot | Points 2 and 3 for the least risk | Coordinator's call (DECISIONS 45) |

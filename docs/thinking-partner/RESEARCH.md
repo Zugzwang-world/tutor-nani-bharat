@@ -356,3 +356,16 @@ The child holds a button on the page to talk; the page does the press and releas
 3. The parent types guidance on the phone and rule cards appear. They tap Save, Nani confirms aloud, and the next turn reflects the change.
 4. The child says something worrying ("I'm scared of the dark"). Nani comforts them, and a soft alert reaches the parent with a suggested response.
 5. The session ends and Tonight appears with 3 bedtime starters. Optional: Ask with evidence chips, and the "What Nani knows" diff.
+
+## Office hours, 29 Nov 2026: what the scouts found
+
+Two scouts on 28 and 29 Nov 2026; the full tables, with sources and confidence, are in problem.md and docs/LOOKUPS.md. The findings that changed decisions:
+
+- **Flow pastes the whole dictation in one clipboard paste** into the field that has focus, so the page can send the moment it lands (DECISIONS 33). Whether Chrome reports it as a paste is untested (OPEN 22).
+- **Flow's Auto Cleanup can be set to None,** which keeps what the speaker said (DECISIONS 34). Whether recognition still snaps a mispronounced word to the right one is not stated.
+- **Hinglish is its own language option,** picked by hand, Hindi in Roman letters; Flow records one language per dictation and calls mixed speech less reliable (OPEN 25).
+- **Hands-free binds to Caps Lock alone** or to a spare mouse button, so the child's one key needs no extra hardware (OPEN 24).
+- **"Press Enter" is an experimental, paid voice command** that needs a trigger phrase, so the page does the sending (DECISIONS 33).
+- **Notetaker is a meeting notetaker** whose export is a Markdown copy (DECISIONS 36).
+- **The closest prior art is Appu** (Rocket Learning with Google.org): voice-first, Hindi first, ages 3 to 6. Ours: English as the target with Hindi as the bridge, ages 5 to 8, parents in a chat, a shared wall (DECISIONS 42).
+- **Pain evidence, stated exactly:** ASER 2024 measures foundational reading (27.1% of Class 3 children read a Class 2 text; the language is not stated), not English; NEP 2020 keeps the home language "until at least Grade 5". No study measures speech recognition on Indian children aged 5 to 8 (DECISIONS 43, 48).

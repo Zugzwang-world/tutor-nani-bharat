@@ -27,7 +27,7 @@ None open: both Step 0 lanes are merged and deleted. Lanes push `lane/*` branche
 
 ## Next actions, in order
 
-1. Office hours (`/kit:office-hours`): prior art, then OPEN 1 to 5 on the Wispr Flow hearing layer.
+1. `/kit:scope` on the chosen approach (BRIEF, Approach; office hours done 29 Nov, DECISIONS 33 to 49), with OPEN 22 to 27.
 2. Before any demo: `/preflight`, then `selftest.py script --runs 1`, then a reset.
 3. The founder's Project steps in `project/FOUNDER_STEPS.md` (the claude.ai Project syncs CLAUDE.md and docs/).
 4. Small fixes from OPEN: the chat header title at 1440×900 (OPEN 10), dateless profile examples (OPEN 17).
