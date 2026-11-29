@@ -9,7 +9,7 @@ Use these; do not write a second copy.
 | File | Gives you | Where |
 |---|---|---|
 | `config.ts` | `config` (all of `content/demo.config.json`), `CHILD_ID` ("aarav"), `BUBBLES`, `brainSettings(provider?)` (the committed provider's settings; the live choice is `brainProvider()` in `brain.ts`) | both |
-| `types.ts` | `FileName`, `BotKey`, `BOTS`, `BOT_OF_FILE`, `Message`, `MessageMeta`, `Turn`, `TurnTimings`, `Cue`, `Note`, `Job`, `TurnEvent`, `FallbackId`, `BoardState`, `NaniEvent`, `AudioEntry`, `Bubble`, `ProgressDayData`, `channelName`, the event unions | both |
+| `types.ts` | `FileName`, `BotKey`, `BOTS`, `BOT_OF_FILE`, `Message`, `MessageMeta`, `Turn`, `TurnTimings`, `Cue`, `Note`, `Job`, `TurnEvent`, `FallbackId`, `BoardState`, `NaniEvent`, `AudioEntry`, `Bubble`, `ProgressDayData`, `TurnSource` (`flow`, `paw`, `typed`), `channelName`, the event unions | both |
 | `supabase/server.ts` | `supabaseAdmin()` (secret key) | server |
 | `supabase/browser.ts` | `supabaseBrowser()` (publishable key: reads, Realtime and broadcast only) | client |
 | `files.ts` | `getLatest`, `getAllLatest`, `getHistory`, `getChangesSince`, `replaceSection`, `writeFile`; `WriteResult` = `{file, fromVersion, toVersion, changedLines, removedLines, changed}` | server |
@@ -26,6 +26,7 @@ Use these; do not write a second copy.
 | `audio.ts` | `AUDIO`, `audioById(id)`, `audioByKind(kind, area?)` | both |
 | `seed.ts` | `seedRows(child)`, `resetToSeed(child)`, `seedShiftDays`, `shiftText`, `shiftDeep` | server |
 | `wall-bus.ts` | `createWallBus()`, `WallBus`: the in-page wall feed used on `/stage` | client |
+| `nani-log.ts` | `naniLog(ev)`, `naniLogSnapshot()`, `NaniLogEvent`: the page log `window.__nani.log` (see "The page log") | client |
 | `voice/` | `player.ts` (`NaniPlayer`, Web Audio), `split.ts` (`SentenceSplitter`), `speech.ts` (`cleanSpeech`, `checkClip`), `pauses.ts` | both |
 | `call/` | `shared.ts` (names and limits), `client.ts` (clip recorder, WAV, `callApi`), `listen.ts` | client |
 | `agents/` | the guidance system: `sorter`, `apply`, `prompt`, `changes`, `memory`, `memory-answer`, `memory-brief`, `turn-notes` (see `docs/spec/guidance.md`) | server |
@@ -87,6 +88,7 @@ Markers sit inside Nani's reply and are never spoken. An invalid marker is dropp
 | `[[sound lion]]` | `{type:"sound", name}`: plays `animal_<name>` |
 | `[[song]]` | `{type:"song"}`: plays `song` |
 | `[[call mumma]]` / `[[call papa]]` | `{type:"call", who}`: starts a call; `/api/turn` drops it unless the child's words were a yes |
+| `[[bye]]` | `{type:"bye"}`: Nani said goodbye. Never shown on the wall (the wall ignores it). Once the reply has played, the page closes the session; after the response closes, the server has 📔 Memory post today's session note (see "The session by voice") |
 | `[[note routine: text]]` (agents: `routine`, `rules`, `lessons`, `memory`, `nani`) | `Note {bot, text}`: a hint for the parents' chat, not sent to the wall |
 
 ## Idea bubbles and progress data
@@ -167,6 +169,7 @@ One child turn is one request: `POST /api/turn`. The `/toy` page and the stage's
 | `board` | JSON `BoardState`: what the wall shows, e.g. `{"spell":{"word":"MOON","gap":1,"tiles":["M","S","T"],"filled":false}}`, or `{}`. |
 | `lastEvent` | JSON `NaniEvent` or `null`: the last thing Nani did that was not a reply, e.g. `{"kind":"reminder","text":"Aarav beta, paani pi lo!","jobKey":"job_…","at":"<ISO>"}`. The page sends it once. |
 | `clockOffsetMs` | The presenter's demo clock offset (`demo_state.clock_offset_ms`, or the latest `toy:aarav` `clock`). `0` is real time. |
+| `source` | Optional, additive (TN-01): where the words came from, `flow` (Wispr Flow's dictation into the line box), `paw` (the paw's recording, with `audio`) or `typed` (a typed line plus Enter). The server logs it in `turns.timings.source` and in `done.ms.source`; a missing or unknown value is logged as nothing. |
 
 With neither a non-empty `text` nor a non-empty `audio`, `heard` is empty and the `not_heard` fallback follows. There is no `child` field: the route serves `CHILD_ID`.
 
@@ -177,7 +180,7 @@ With neither a non-empty `text` nor a non-empty `audio`, `heard` is empty and th
 1. `{"t":"heard","text":"…"}`: the transcript, always first. An empty `text` is followed by `{"t":"fallback","id":"not_heard"}`.
 2. `{"t":"say","i":0,"text":"Wah, Aarav!","cues":[…],"audio":"<base64 mp3>"}`, then `i` = 1, 2, …: one sentence each, strictly in order. `i` counts the lines actually sent. `text` is the speakable text (markers and emoji removed). `audio` is a base64 mp3 (44.1 kHz, 64 kbps, mono) to play as soon as it arrives, back to back, or `""` for a cue-only line (a reply of only `[[song]]` or `[[sound lion]]`). `cues` (possibly empty) go to the wall when that sentence starts playing.
 3. `{"t":"fallback","id":"not_heard"|"voice_failed"|"slow_brain"|"offline"}`: play the pre-made line `/audio/<id>.mp3`. It can come after some `say` lines (`voice_failed` when one sentence's voice is empty, far too short for its text, or later than 5 s); play it after the sentence that is playing. `slow_brain` means no usable reply (the brain gave no first token in 7 s, errored, or the files could not be read). `offline` is the page's own, when the request itself fails with no network.
-4. `{"t":"done","ms":{"stt":…,"brainFirst":…,"voiceFirst":…,"total":…,"brainProvider":"claude","brainAttempt":1}}`: last. A step that did not run is `-1`. `brainProvider` ("claude" or "kimi") and `brainAttempt` (1 is the first request, 2 or more a retry or the Kimi backup) say which request gave the first token; both are missing when no token came. If a stream ends without `done`, the page ends the turn itself.
+4. `{"t":"done","ms":{"stt":…,"brainFirst":…,"voiceFirst":…,"total":…,"brainProvider":"claude","brainAttempt":1,"source":"flow"}}`: last. A step that did not run is `-1`. `brainProvider` ("claude" or "kimi") and `brainAttempt` (1 is the first request, 2 or more a retry or the Kimi backup) say which request gave the first token; both are missing when no token came. If a stream ends without `done`, the page ends the turn itself.
 
 The server also saves the turn row after `done` (only when Nani spoke), and decides the outcome note and the song event once the response has closed, so they never slow a turn. When the client goes away (a barge-in), the brain and the voice stop at once.
 
@@ -188,6 +191,53 @@ The server also saves the turn row after `done` (only when Nani spoke), and deci
 - No first sentence at 8 s: the page aborts the request and plays `slow_brain` ("Ek baar phir bolo").
 - At the start of each sentence it sends that sentence's cues to `wall:aarav` and plays any animal sound, then the speech, then the song if asked for.
 - A tap while Nani speaks stops playback, aborts the request and starts recording.
+
+### The page log (`lib/nani-log.ts`, TN-01)
+
+`window.__nani.log` is an array of events appended by the hearing and turn modules on `/stage` and `/toy`, through `naniLog(ev)`. Every `at` is `performance.now()` in ms, rounded. Both talk loops emit it (the old loop in `app/toy/` through its adapter, the new one in `lib/turn/`). `selftest.py script --via flow` and the `?flowlog` panel read it. It keeps the last 400 events and is harmless in production.
+
+| Event | Fields | When |
+|---|---|---|
+| `insert` | `at, inputType, text, dictation` | text landed in Nani's line box; `dictation` per the rule below |
+| `flowKey` | `at, down` | the page saw the Flow key (Caps Lock, mouse button 3 or 4); best effort |
+| `send` | `at, turn, text, source` | a turn left the page; the first event of every turn (`text` is `""` for a paw recording) |
+| `echoDrop` | `at, text` | a dictation dropped as an echo of Nani's own words |
+| `heard` | `at, turn, text` | the server's `heard` line |
+| `say` | `at, turn, i, text, cues` | a `say` line arrived |
+| `play` | `at, turn, i` | that sentence started playing (the first `play` is when Nani is heard) |
+| `fallback` | `at, turn, id` | a fallback line ended the turn |
+| `notice` | `at, turn, text` | the server answered "key not set" |
+| `done` | `at, turn, ms` | the server's `done` line |
+| `bye` | `at, turn` | a `[[bye]]` reply finished playing and the page closed the session |
+
+`turn` is the page's own turn counter, the same for every event of one turn. Paste to first sentence is `play(i=0).at − insert.at` for the insert that caused the send.
+
+**Test hooks (stable selectors).** Nani's line box keeps `aria-label="Aarav's line"` on `/stage` and `/toy`; the paw keeps its labels ("Tap to talk to Nani", "Listening. Tap to send"); the chat composer's text field keeps `aria-label="Message"`.
+
+### Telling dictation from typing (`lib/hearing/dictation.ts`, TN-01)
+
+One framework-free module, used by Nani's line box (`components/hearing/`) and the chat composer (`components/chat/`). The interface, so the composer can be built against it:
+
+```ts
+export interface InsertInfo { at: number; inputType: string; text: string; dictation: boolean }
+/** Watch one field. Calls onInsert for every insertion (the inserted text, not the whole value). */
+export function watchDictation(
+  el: HTMLInputElement | HTMLTextAreaElement,
+  onInsert: (i: InsertInfo) => void,
+  opts?: { touchRule?: "any" | "multiword" },
+): { dispose(): void };
+export function isTouchDevice(): boolean;
+```
+
+- On a desktop, an insertion is a dictation when `inputType` is `insertFromPaste`, `insertFromDrop` or `insertReplacementText`, or it is any `insert…` with no plain typing key (one printable character without Cmd, Ctrl or Alt) in about the previous 100 ms. A short value poll catches insertions that fire no input event.
+- On a touch device there are no reliable key events: `touchRule: "any"` (Nani's box) counts every insertion; `"multiword"` (the composer) counts an insertion of two or more words in one input event (the Flow keyboard and the Flow Bubble insert the whole transcript at once).
+- What happens next belongs to the caller: Nani's box auto-sends a dictation after a short quiet gap (folding a trailing Enter or a second paste into one send); the composer shows a short "Sending…" countdown that a tap cancels, and Enter sends at once, never twice.
+
+### The session by voice (TN-01)
+
+- After the presenter's one setup tap (it unlocks sound), the session starts with Aarav's first words; a dictation wakes a sleeping Nani.
+- "Bye Nani!" → Nani says goodbye in Hindi, then English, and adds `[[bye]]`. Once that reply has played, the page closes the session (a sleepy face and a "Phir milenge!" caption) and logs `bye`. The next words start a new session (a new `sessionId`).
+- After the response closes, `/api/turn` has 📔 Memory post today's session note in the parents' chat (one brain call, never alongside another brain call for the same turn; message meta `kind: "brief"`, `session: true`). Without the brain key, nothing is posted.
 
 ### The other contracts the page uses
 

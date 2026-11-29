@@ -88,6 +88,8 @@ export function parseMarker(body: string): { cue?: Cue; note?: Note } | null {
       if (who !== "mumma" && who !== "papa") return null;
       return { cue: { type: "call", who } };
     }
+    case "bye":
+      return { cue: { type: "bye" } };
     case "note": {
       // [[note routine: Aarav said he drank water]]
       const nm = rest.match(/^(\w+)\s*:\s*([\s\S]+)$/);
@@ -146,5 +148,6 @@ export function cueToMarker(c: Cue): string {
     case "sound": return `[[sound ${c.name}]]`;
     case "song": return `[[song]]`;
     case "call": return `[[call ${c.who}]]`;
+    case "bye": return `[[bye]]`;
   }
 }

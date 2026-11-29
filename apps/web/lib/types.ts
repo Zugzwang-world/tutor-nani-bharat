@@ -165,7 +165,8 @@ export type Cue =
   | { type: "cheer"; emoji: string }
   | { type: "sound"; name: string }
   | { type: "song" }
-  | { type: "call"; who: "mumma" | "papa" };
+  | { type: "call"; who: "mumma" | "papa" }
+  | { type: "bye" }; // [[bye]]: Nani said goodbye; the page closes the session after this reply, never shown on the wall
 
 export interface Note {
   bot: BotKey;
@@ -212,7 +213,11 @@ export type TurnEvent =
   | { t: "heard"; text: string }
   | { t: "say"; i: number; text: string; cues: Cue[]; audio: string } // audio: base64 mp3
   | { t: "fallback"; id: FallbackId }
-  | { t: "done"; ms: { stt: number; brainFirst: number; voiceFirst: number; total: number; brainProvider?: string; brainAttempt?: number } };
+  | { t: "done"; ms: { stt: number; brainFirst: number; voiceFirst: number; total: number; brainProvider?: string; brainAttempt?: number; source?: TurnSource } };
+
+/** Where the child's words came from: Wispr Flow's dictation, the paw (speech-to-text), or a typed line. Sent as `source` on /api/turn. */
+export type TurnSource = "flow" | "paw" | "typed";
+export const TURN_SOURCES: readonly TurnSource[] = ["flow", "paw", "typed"];
 
 export type FallbackId = "not_heard" | "voice_failed" | "slow_brain" | "offline";
 

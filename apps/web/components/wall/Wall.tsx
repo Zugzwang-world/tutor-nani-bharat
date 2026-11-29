@@ -23,7 +23,7 @@ import {
   type SpellBoard,
 } from "./scenes";
 
-type BaseCue = Exclude<Cue, { type: "spell" } | { type: "tile" } | { type: "sound" }>;
+type BaseCue = Exclude<Cue, { type: "spell" } | { type: "tile" } | { type: "sound" } | { type: "bye" }>;
 
 type View =
   | { kind: "idle"; key: number }
@@ -60,6 +60,7 @@ function reduce(s: WallState, a: Action): WallState {
       return s.flash?.key === a.key ? { ...s, flash: null } : s;
     case "cue": {
       const c = a.cue;
+      if (c.type === "bye") return s; // the page closes the session; the wall shows nothing for it
       const n = s.n + 1;
       const next = { ...s, thinking: false, n };
       switch (c.type) {
