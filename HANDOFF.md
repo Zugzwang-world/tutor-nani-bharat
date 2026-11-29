@@ -6,10 +6,10 @@ A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then 
 
 ## State
 
-- Main (405ee7f) is live at https://tutor-nani-bharat.vercel.app (`/stage` is the demo; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
-- Run TN-01 merged three candidates, each gated on its merged tree (the 15-step self-test, the no-keys Docker check, the build and key scan): (1) the contract, the gates, the hearing layer and the docs; (2) Nani's side (`source`, "Bye Nani!" and the session note, the persona lines, the reminder-answer fix) and the parents' dictation; (3) the new turn client as the default, the old loop deleted. The last gate: `script --via flow` 15 of 15 plus step 16. The run log: `docs/verify/TN-01-run.md`; the calls: DECISIONS 50 to 78.
+- Main (the end-of-run docs on top of 53140e6) is live at https://tutor-nani-bharat.vercel.app (`/stage` is the demo; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
+- Run TN-01 merged three candidates, each gated on its merged tree (the 15-step self-test, the no-keys Docker check, the build and key scan): (1) the contract, the gates, the hearing layer and the docs; (2) Nani's side (`source`, "Bye Nani!" and the session note, the persona lines, the reminder-answer fix) and the parents' dictation; (3) the new turn client as the default, the old loop deleted. The final main on production: `script --via flow` 15 of 15 plus step 16, the Docker check and the build all passed; the parents' dictation was checked with keys on production `/stage`. The run log: `docs/verify/TN-01-run.md`; the calls: DECISIONS 50 to 78.
 - Production at T0 scored 13 of 15 (step 10 failing twice); the counting line in the persona fixed it. Step 13 (the call after "Haan!") is brain variance (OPEN 29).
-- `/preflight` at the end: Supabase, Anthropic and Kimi working; ElevenLabs 82,286 characters left (reserve 50,000).
+- `/preflight` at the end: Supabase, Anthropic and Kimi working; ElevenLabs 81,466 characters left (reserve 50,000).
 - Not built: the Flow API adapter (OPEN 32). Unverified: a real Flow paste into Chrome and whether the page sees the Flow key (OPEN 28), children's voices on Flow (OPEN 25), real phones (OPEN 15, 30, 31).
 
 ## Running

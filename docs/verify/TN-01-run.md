@@ -36,7 +36,7 @@ Brief: `docs/briefs/TN-01-wispr-flow-layer.md`. Coordinator: one Claude Code ses
 
 ## Gates
 
-ElevenLabs characters: 90,786 at 17:12, 87,770 before candidate 1's gate, 86,056 before its second tree, 82,741 at 18:36 and 82,286 at the end (about 8,500 used by the whole run; the reserve is 50,000).
+ElevenLabs characters: 90,786 at 17:12, 87,770 before candidate 1's gate, 86,056 before its second tree, 82,741 at 18:36 and 81,466 at the end (about 9,300 used by the whole run; the reserve is 50,000).
 
 | Candidate | Tree | G3 (build, scan) | G2 (no-keys Docker) | G1 | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -46,6 +46,15 @@ ElevenLabs characters: 90,786 at 17:12, 87,770 before candidate 1's gate, 86,056
 | 3 (L2 default, old loop deleted) | b593201 | pass | pass | **`--via flow` 15 of 15 plus step 16** | **merged 18:35** (405ee7f); production smoke passed (2,884 ms, one sample) |
 
 Production was reset after each smoke check, and after the L3 checks on its preview (trap 8).
+
+**The final main on production (53140e6, 18:43 to 18:49):**
+- **Through the page:** `script --via flow --runs 1` on https://tutor-nani-bharat.vercel.app passed **15 of 15 plus step 16**. Paste to first sentence heard: median 1,934 ms, p90 2,397 ms (n=11). `firstSayMs`: median 1,628 ms, p90 2,129 ms (n=12). `firstVoiceMs`: median 1,632 ms. No turn started the wait music (0 of 12).
+- **Docker and build:** `docker-check.sh main` passed every check, in 36 s. `pnpm build` passed.
+- **The parents' dictation, with keys:** checked on production `/stage` before that run. A dictation into the chat composer showed the countdown. It sent exactly once, as Mumma, and House rules replied. The cursor then went back to Nani's line box. The self-test's reset then cleared the message, and production was reset again at the end.
+
+**Gate cycle time:** a full cycle takes about 6 to 7 minutes on this machine: G3 (build and scan) about 10 s, G2 about 45 s, and G1 through the page about 4 to 5 minutes, or about 1.5 minutes in the API mode. The first cycle, candidate 1 at 17:52 to 17:56 in the API mode, took about 5 minutes including its crashed first attempt.
+
+**End:** weekly usage 21% (U0 15%, stop 23%), at 18:50 IST. The run ended early because the work list was done, with L6 not started, not at the stop line.
 
 ## Timings (through the page, `--via flow`, real Meta+V pastes)
 
