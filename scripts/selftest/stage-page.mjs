@@ -1,0 +1,429 @@
+// One headless /stage page for the self-test's `script --via flow` mode (selftest.py, class FlowPage).
+//
+// Aarav's lines enter the page the way Wispr Flow's do: pasted into Nani's line box ([aria-label="Aarav's line"]) with a real
+// clipboard paste (Meta+V on a Mac, Control+V elsewhere), or, when the probe finds that paste does not work in this browser,
+// with keyboard.insertText (an `insertText` input event, no key events). Roars go through the paw: Chrome's fake microphone
+// plays a WAV of the roar (--use-file-for-fake-audio-capture), the driver clicks the paw, waits, and clicks it again.
+// Everything Nani did is read from the page log (`window.__nani.log`, lib/nani-log.ts), grouped by the page's own turn number.
+//
+//   node stage-page.mjs <playwright-dir> <url> <logfile> <roar-wav>
+//
+// The page is woken with one tap ("Tap to wake Nani", the presenter's setup tap); a watcher taps it again whenever it shows
+// (first load, a reload, the server's `reset` broadcast). The bypass secret, when a preview needs it, arrives as the env var
+// VERCEL_AUTOMATION_BYPASS_SECRET (bypass.mjs) and is never printed.
+//
+// stdin, one command per line. Plain words: status | reload | quit. Or JSON `{"cmd": ...}`:
+//   probe                            find the paste path once (a throwaway textarea, no turn is sent)
+//   line   {text, idleMs?}           wait for quiet, put the text in the line box, wait for the turn to end and for Nani to stop
+//   paw    {kind: "turn"|"clip", ms} click the paw, wait ms, click it again; "turn": wait for the turn; "clip": wait for /api/clip
+//   alt    {code}                    press Alt+<code> with the line box focused (the presenter shortcut)
+//   endcall                          click "End call"
+//   snapshot                         the page's text, the box value, the last log events (for debugging)
+//   log                              the whole page log of this load
+// stdout, one JSON per line: {"ev": "ready"|"awake"|"status"|"probe"|"line"|"paw"|"alt"|"endcall"|"snapshot"|"log"|"reloaded"|"error"|"bye", ...}
+import { createRequire } from "node:module";
+import { appendFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+import { addBypass } from "./bypass.mjs";
+
+const [pwDir, url, logFile, roarWav] = process.argv.slice(2);
+if (!pwDir || !url) {
+  console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav]");
+  process.exit(2);
+}
+const require = createRequire(path.join(pwDir, "package.json"));
+const { chromium } = await import(pathToFileURL(require.resolve("playwright")).href).then((m) => m.default ?? m);
+
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\n");
+const log = (s) => {
+  if (logFile) appendFileSync(logFile, `${new Date().toISOString()} ${s}\n`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BOX = `[aria-label="Aarav's line"]`;
+const PAW = `[aria-label="Tap to talk to Nani"], [aria-label="Listening. Tap to send"]`;
+const PASTE_KEY = process.platform === "darwin" ? "Meta+V" : "Control+V";
+
+const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
+if (roarWav) args.push(`--use-file-for-fake-audio-capture=${roarWav}`);
+const browser = await chromium.launch({ headless: true, args });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["microphone", "clipboard-read", "clipboard-write"] });
+await addBypass(context, url);
+
+// Runs in every document before the page's own scripts. `__naniAll` keeps every page-log event: the page's own log is
+// trimmed to 400 (naniLog splices the front), so a long turn on a long run would lose its first events. `__probe` records
+// what the box received (input events) and what the keys did (was the default prevented?), whatever the page logs.
+await context.addInitScript(() => {
+  const all = [];
+  const mine = [];
+  const push = Array.prototype.push;
+  mine.push = function (...a) {
+    all.push(...a);
+    return push.apply(mine, a);
+  };
+  Object.defineProperty(window, "__nani", { configurable: true, writable: true, value: { log: mine } });
+  Object.defineProperty(window, "__naniAll", { configurable: true, value: all });
+  Object.defineProperty(window, "__naniMine", { configurable: true, value: mine });
+  const probe = { inputs: [], keys: [] };
+  Object.defineProperty(window, "__probe", { configurable: true, value: probe });
+  addEventListener(
+    "input",
+    (e) => {
+      const t = e.target;
+      if (t && t.matches && t.matches(`[aria-label="Aarav's line"]`)) probe.inputs.push({ at: Math.round(performance.now()), inputType: e.inputType, data: e.data });
+    },
+    true,
+  );
+  addEventListener("keydown", (e) => {
+    const r = { at: Math.round(performance.now()), code: e.code, key: e.key, alt: e.altKey, meta: e.metaKey, ctrl: e.ctrlKey, prevented: null };
+    probe.keys.push(r);
+    setTimeout(() => {
+      r.prevented = e.defaultPrevented; // read after every listener has run
+    }, 0);
+  });
+});
+
+const page = await context.newPage();
+let loads = 0;
+let wakes = 0;
+let closing = false;
+const clips = []; // /api/clip responses
+const turnPosts = []; // /api/turn requests: which `source` the page sent
+page.on("console", (m) => log(`[console.${m.type()}] ${m.text()}`));
+page.on("pageerror", (e) => log(`[pageerror] ${e.message}`));
+page.on("framenavigated", (f) => {
+  if (f === page.mainFrame()) {
+    loads++;
+    log(`[nav] ${f.url()}`);
+  }
+});
+page.on("request", (r) => {
+  if (r.method() === "POST" && /\/api\/turn(\?|$)/.test(r.url())) {
+    const body = (r.postDataBuffer() || Buffer.alloc(0)).toString("latin1");
+    const src = /name="source"\r\n\r\n([a-z]+)/.exec(body);
+    turnPosts.push({ source: src ? src[1] : null, text: /name="text"\r\n\r\n([^\r]*)/.exec(body)?.[1] ?? null, audio: /name="audio"/.test(body) });
+  }
+});
+page.on("response", async (r) => {
+  if (r.request().method() === "POST" && /\/api\/clip(\?|$)/.test(r.url())) {
+    let j = null;
+    try {
+      j = await r.json();
+    } catch {}
+    clips.push({ status: r.status(), ok: !!(j && j.ok), body: j });
+  }
+});
+
+async function overlayShowing() {
+  return page
+    .getByText("Tap to wake Nani")
+    .first()
+    .isVisible()
+    .catch(() => false);
+}
+
+async function wakeOnce() {
+  if (!(await overlayShowing())) return false;
+  await page.getByText("Tap to wake Nani").first().click({ timeout: 3000 }).catch(() => {});
+  wakes++;
+  out({ ev: "awake", n: wakes });
+  return true;
+}
+
+const readAll = () =>
+  page
+    .evaluate(() => {
+      const a = window.__naniAll || [];
+      const p = window.__nani && window.__nani.log;
+      return p && p !== window.__naniMine && p.length ? p.slice() : a.slice(); // the page replaced the log: read its own
+    })
+    .catch(() => []);
+const readProbe = () => page.evaluate(() => ({ inputs: window.__probe.inputs.slice(), keys: window.__probe.keys.slice() })).catch(() => ({ inputs: [], keys: [] }));
+const boxState = () =>
+  page
+    .evaluate((sel) => {
+      const b = document.querySelector(sel);
+      return { present: !!b, focused: !!b && document.activeElement === b, value: b ? b.value ?? b.textContent ?? "" : null };
+    }, BOX)
+    .catch(() => ({ present: false, focused: false, value: null }));
+const eyes = () =>
+  page
+    .evaluate(() => {
+      const f = document.querySelector(".stg-face svg[data-eyes]") || document.querySelector("svg[data-eyes]");
+      return f ? f.getAttribute("data-eyes") : null;
+    })
+    .catch(() => null);
+
+/** Nani is quiet: her face is not thinking, speaking or listening, for `ms` in a row. False if `cap` passes first. */
+async function waitQuiet(ms = 600, cap = 45000) {
+  const t0 = Date.now();
+  let since = null;
+  while (Date.now() - t0 < cap) {
+    const e = await eyes();
+    const busy = e === "thinking" || e === "speaking" || e === "listening";
+    if (busy) since = null;
+    else if (since === null) since = Date.now();
+    else if (Date.now() - since >= ms) return true;
+    await sleep(100);
+  }
+  return false;
+}
+
+/** After the action that starts a turn: wait for its `send`, then for the turn to end (done, a fallback, or the key-not-set notice). */
+async function waitTurn(n0, loads0, { sendTimeout = 9000, turnTimeout = 80000 } = {}) {
+  const t0 = Date.now();
+  const from = () => (loads !== loads0 ? 0 : n0); // the page reloaded during the turn (a late reset broadcast): its new log starts at 0
+  let send = null;
+  let echo = null;
+  while (Date.now() - t0 < sendTimeout) {
+    const L = (await readAll()).slice(from());
+    send = L.find((e) => e.t === "send");
+    if (send) break;
+    echo = L.find((e) => e.t === "echoDrop");
+    if (echo) break;
+    await sleep(100);
+  }
+  const grab = async () => (await readAll()).slice(from());
+  if (!send) return { noSend: true, echoDrop: !!echo, events: await grab() };
+  let ended = false;
+  let vfSince = null;
+  while (Date.now() - t0 < turnTimeout) {
+    const mine = (await grab()).filter((e) => e.turn === send.turn);
+    if (mine.some((e) => e.t === "done" || e.t === "notice" || (e.t === "fallback" && e.id !== "voice_failed"))) {
+      ended = true;
+      break;
+    }
+    if (mine.some((e) => e.t === "fallback" && e.id === "voice_failed")) {
+      vfSince ??= Date.now();
+      if (Date.now() - vfSince > 3000) {
+        ended = true;
+        break;
+      }
+    }
+    await sleep(100);
+  }
+  let events = await grab();
+  // A [[bye]] reply closes the session once it has played: wait for the `bye` event, then only a short quiet.
+  const says = events.filter((e) => e.t === "say" && e.turn === send.turn);
+  const hasBye = says.some((e) => (e.cues || []).some((c) => c.type === "bye"));
+  let byeSeen = false;
+  if (hasBye) {
+    const tb = Date.now();
+    while (Date.now() - tb < 40000) {
+      events = await grab();
+      if (events.some((e) => e.t === "bye" && e.turn === send.turn)) {
+        byeSeen = true;
+        break;
+      }
+      await sleep(150);
+    }
+  }
+  const quiet = await waitQuiet(600, hasBye ? 3000 : 45000);
+  events = await grab();
+  return { turn: send.turn, ended, quiet, events, hasBye, byeSeen };
+}
+
+// ---------------------------------------------------------------- commands
+
+let pasteMode = "paste"; // "paste" until the probe says otherwise
+
+async function probe() {
+  const r = { pasteKey: PASTE_KEY, clipboard: false, pasted: false };
+  const hadFocus = (await boxState()).focused;
+  try {
+    await page.evaluate(() => {
+      const t = document.createElement("textarea");
+      t.id = "__flowprobe";
+      t.setAttribute("aria-label", "flow probe");
+      t.style.cssText = "position:fixed;left:0;top:0;width:200px;height:40px;z-index:99999";
+      document.body.appendChild(t);
+      t.focus();
+    });
+    await page.evaluate(() => navigator.clipboard.writeText("flow probe words"));
+    r.clipboard = true;
+    await page.keyboard.press(PASTE_KEY);
+    await sleep(250);
+    const v = await page.evaluate(() => document.getElementById("__flowprobe")?.value ?? "");
+    r.pasted = v === "flow probe words";
+    r.value = v.slice(0, 40);
+  } catch (e) {
+    r.error = String(e.message || e).slice(0, 160);
+  } finally {
+    await page.evaluate(() => document.getElementById("__flowprobe")?.remove()).catch(() => {});
+    if (hadFocus) await page.locator(BOX).first().focus({ timeout: 2000 }).catch(() => {}); // give the cursor back, so the probe does not cost line 1 its focus
+  }
+  pasteMode = r.pasted ? "paste" : "insertText";
+  r.mode = pasteMode;
+  return r;
+}
+
+async function enterText(text) {
+  const box = page.locator(BOX).first();
+  const before = await boxState();
+  const res = { present: before.present, focusedBefore: before.focused, leftover: before.value || "", how: pasteMode };
+  if (!before.present) return res;
+  if (!before.focused) await box.focus({ timeout: 3000 }).catch(() => {});
+  if (before.value) await box.fill("").catch(() => {});
+  const n = (await readProbe()).inputs.length;
+  if (pasteMode === "paste") {
+    try {
+      await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+      await page.keyboard.press(PASTE_KEY);
+    } catch (e) {
+      res.pasteError = String(e.message || e).slice(0, 120);
+    }
+    // Did the box get an input event? A late paste could still land, so wait before falling back.
+    const t0 = Date.now();
+    let got = false;
+    while (Date.now() - t0 < 1500) {
+      if ((await readProbe()).inputs.length > n) {
+        got = true;
+        break;
+      }
+      await sleep(60);
+    }
+    if (!got) {
+      res.how = "insertText(fallback)";
+      await page.keyboard.insertText(text);
+    }
+  } else {
+    await page.keyboard.insertText(text);
+  }
+  const after = (await readProbe()).inputs.slice(n);
+  res.inputTypes = after.map((i) => i.inputType);
+  return res;
+}
+
+async function cmdLine({ text, idleMs = 600 }) {
+  const quiet0 = await waitQuiet(idleMs, 45000);
+  const L0 = await readAll();
+  const n0 = L0.length;
+  const loads0 = loads;
+  const turnPosts0 = turnPosts.length;
+  const entered = await enterText(text);
+  const t = await waitTurn(n0, loads0);
+  const st = await boxState();
+  return { ev: "line", text, quietBefore: quiet0, ...entered, focusedAfter: st.focused, boxAfter: (st.value || "").slice(0, 60), logLen: (await readAll()).length, posts: turnPosts.slice(turnPosts0), ...t, load: loads };
+}
+
+async function cmdPaw({ kind = "turn", ms = 3500 }) {
+  const quiet0 = await waitQuiet(600, 45000);
+  const L0 = await readAll();
+  const n0 = L0.length;
+  const loads0 = loads;
+  const turnPosts0 = turnPosts.length;
+  const c0 = clips.length;
+  const paw = page.locator(PAW).first();
+  await paw.click({ timeout: 4000 });
+  await sleep(ms);
+  const listening = await page.locator(`[aria-label="Listening. Tap to send"]`).count();
+  await page.locator(PAW).first().click({ timeout: 4000 });
+  const res = { ev: "paw", kind, ms, quietBefore: quiet0, wasListening: listening > 0, load: loads };
+  if (kind === "clip") {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 15000 && clips.length <= c0) await sleep(100);
+    res.clip = clips[c0] ?? null;
+    return res;
+  }
+  const t = await waitTurn(n0, loads0);
+  return { ...res, logLen: (await readAll()).length, posts: turnPosts.slice(turnPosts0), ...t };
+}
+
+async function cmdAlt({ code = "Digit2" }) {
+  const box = page.locator(BOX).first();
+  await box.focus({ timeout: 3000 }).catch(() => {});
+  const before = await readProbe();
+  await page.keyboard.press(`Alt+${code}`);
+  await sleep(500);
+  const after = await readProbe();
+  const keys = after.keys.slice(before.keys.length).filter((k) => k.code === code && k.alt);
+  const st = await boxState();
+  return { ev: "alt", code, value: st.value, focused: st.focused, keys, typed: after.inputs.slice(before.inputs.length).map((i) => i.data) };
+}
+
+async function cmdEndCall() {
+  const b = page.getByRole("button", { name: "End call" }).first();
+  const showing = await b.isVisible().catch(() => false);
+  if (showing) await b.click({ timeout: 3000 }).catch(() => {});
+  return { ev: "endcall", clicked: showing };
+}
+
+async function status() {
+  const showing = await overlayShowing();
+  const text = await page.locator("body").innerText({ timeout: 3000 }).catch(() => "");
+  const st = await boxState();
+  const L = await readAll();
+  return {
+    ev: "status",
+    awake: !showing && text.length > 0,
+    micPending: /Allow the microphone/i.test(text),
+    loads,
+    wakes,
+    url: page.url(),
+    eyes: await eyes(),
+    box: st.present,
+    boxFocused: st.focused,
+    logLen: L.length,
+    pasteMode,
+    text: text.replace(/\s+/g, " ").slice(0, 200),
+  };
+}
+
+// The watcher: every 700 ms, tap the wake overlay if it is showing (first load, reload, server reset).
+(async () => {
+  while (!closing) {
+    await wakeOnce().catch(() => {});
+    await sleep(700);
+  }
+})();
+
+await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+out({ ev: "ready", pasteKey: PASTE_KEY });
+
+let chain = Promise.resolve();
+const rl = createInterface({ input: process.stdin });
+rl.on("line", (line) => {
+  chain = chain.then(async () => {
+    let cmd = line.trim();
+    if (!cmd) return;
+    let a = {};
+    if (cmd.startsWith("{")) {
+      try {
+        a = JSON.parse(cmd);
+        cmd = a.cmd;
+      } catch (e) {
+        return out({ ev: "error", cmd: line.slice(0, 40), message: "bad json" });
+      }
+    }
+    try {
+      if (cmd === "status") out(await status());
+      else if (cmd === "reload") {
+        await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
+        out({ ev: "reloaded" });
+      } else if (cmd === "probe") out({ ev: "probe", ...(await probe()) });
+      else if (cmd === "line") out(await cmdLine(a));
+      else if (cmd === "paw") out(await cmdPaw(a));
+      else if (cmd === "alt") out(await cmdAlt(a));
+      else if (cmd === "endcall") out(await cmdEndCall());
+      else if (cmd === "log") out({ ev: "log", load: loads, events: await readAll() });
+      else if (cmd === "snapshot") {
+        const st = await boxState();
+        const L = await readAll();
+        out({ ev: "snapshot", box: st, eyes: await eyes(), logLen: L.length, last: L.slice(-12), turnPosts: turnPosts.slice(-6), text: (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400) });
+      } else if (cmd === "quit") {
+        closing = true;
+        await browser.close().catch(() => {});
+        out({ ev: "bye" });
+        process.exit(0);
+      }
+    } catch (e) {
+      out({ ev: "error", cmd, message: String(e.message || e).slice(0, 300) });
+    }
+  });
+});
+rl.on("close", async () => {
+  closing = true;
+  await browser.close().catch(() => {});
+  process.exit(0);
+});

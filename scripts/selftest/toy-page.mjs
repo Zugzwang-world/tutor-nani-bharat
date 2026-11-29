@@ -15,6 +15,7 @@ import { appendFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
+import { addBypass } from "./bypass.mjs";
 
 const [pwDir, url, logFile] = process.argv.slice(2);
 if (!pwDir || !url) {
@@ -34,6 +35,7 @@ const browser = await chromium.launch({
   args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
 });
 const context = await browser.newContext({ viewport: { width: 420, height: 800 }, permissions: ["microphone"] });
+await addBypass(context, url); // a preview behind the Vercel login (env VERCEL_AUTOMATION_BYPASS_SECRET); a no-op for production
 const page = await context.newPage();
 page.on("console", (m) => log(`[console.${m.type()}] ${m.text()}`));
 page.on("pageerror", (e) => log(`[pageerror] ${e.message}`));
