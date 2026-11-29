@@ -205,3 +205,46 @@ Failures:
 
 - run 1 step 10 · count cue with both: true · []
 - run 1 step 13 · call cue for mumma after "Haan!" · ['cheer 🥭']
+
+## Script mode · 2026-11-29 18:10 IST · https://tutor-nani-bharat-tjotsphh0-hrizzup.vercel.app
+
+- Stage script steps 1 to 15, 1 full run(s), one voice per run (adult female (Muskaan)). Wall time per run: 97 s.
+- Median time to Nani's first sentence (`firstSayMs`, 11 voice turns incl. retries): 2205 ms (n=11); last self-test: 2300 ms.
+- Turns that would start the wait music (no first sentence after 2.5 s, stalls included): 2/11 (18%).
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: [1.09] s.
+
+| Step | What | Passed | Need 1/1 |
+|---|---|---|---|
+| 1 | Hello Nani! → greeting with Aarav and the letter M | 1/1 | ok |
+| 2 | raat ko Papa aayenge → a question about the sky or night | 1/1 | ok |
+| 3 | Chand! → Moon card and the MOON spelling board | 1/1 | ok |
+| 4 | M! → tile M right or a cheer | 1/1 | ok |
+| 5 | Lion kaise roar karta hai? + a roar → lion, then a cheer | 1/1 | ok |
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 1/1 | ok |
+| 7 | Pee liya abhi! → Routine note within 10 s | 1/1 | ok |
+| 8 | +2 h → exactly one more reminder | 1/1 | ok |
+| 9 | Mumma bubble: count both → House rules only, parent.md | 1/1 | ok |
+| 10 | ginti karein → count both cue, ek and one, House rules note | 1/1 | ok |
+| 11 | Papa bubble: mangoes → Lessons and Memory, two files | 1/1 | ok |
+| 12 | ab kya khelenge? → mango, surprise kept | 1/1 | ok |
+| 13 | Mumma ko roar sunana hai! + Haan! → call cue and the call flow | 1/1 | ok |
+| 14 | Papa bubble: talk about → Memory, 3 questions, 📈 card | 1/1 | ok |
+| 15 | progress report: today, week, month | 1/1 | ok |
+
+| Step | Run 1 |
+|---|---|
+| 1 | ✓ |
+| 2 | ✓ |
+| 3 | ✓ |
+| 4 | ✓ |
+| 5 | ✓ |
+| 6 | ✓ |
+| 7 | ✓ |
+| 8 | ✓ |
+| 9 | ✓ |
+| 10 | ✓ |
+| 11 | ✓ |
+| 12 | ✓ |
+| 13 | ✓ |
+| 14 | ✓ |
+| 15 | ✓ |
