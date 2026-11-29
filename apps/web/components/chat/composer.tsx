@@ -7,7 +7,8 @@
 // a message is never sent twice. Typed text sends on Enter as before; values set from code (a chip) never count.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { BUBBLES } from "@/lib/config";
-import { watchDictation, type InsertInfo } from "@/lib/hearing/dictation";
+import { isTouchDevice, watchDictation, type InsertInfo } from "@/lib/hearing/dictation";
+import { focusHome, LINE_ATTR } from "@/lib/hearing/focus";
 
 type RecState = "idle" | "starting" | "recording";
 
@@ -192,6 +193,17 @@ export function Composer({
     setCountdown(0);
   };
 
+  // On the stage (a desktop page with Nani's line box) the cursor goes home to Nani's box after a parent's send, so
+  // the Flow key's next paste is Aarav's and is never posted as Mumma's. Elsewhere (/, phones) the box keeps it.
+  const afterSend = () => {
+    const el = box.current;
+    if (el && !isTouchDevice() && document.querySelector(`[${LINE_ATTR}]`)) {
+      el.blur();
+      if (focusHome()) return;
+    }
+    el?.focus();
+  };
+
   // Reads only refs, so a countdown set in an older render sends the current text, once.
   const send = () => {
     stopCountdown();
@@ -201,7 +213,7 @@ export function Composer({
     write("");
     post(t);
     sent();
-    box.current?.focus();
+    afterSend();
   };
 
   const startCountdown = () => {
