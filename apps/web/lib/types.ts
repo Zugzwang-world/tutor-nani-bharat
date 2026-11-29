@@ -166,7 +166,8 @@ export type Cue =
   | { type: "sound"; name: string }
   | { type: "song" }
   | { type: "call"; who: "mumma" | "papa" }
-  | { type: "bye" }; // [[bye]]: Nani said goodbye; the page closes the session after this reply, never shown on the wall
+  | { type: "bye" } // [[bye]]: Nani said goodbye; the page closes the session after this reply, never shown on the wall
+  | { type: "word"; target: string; verdict: LearnerVerdict; heard?: string; hint?: string }; // TN-03: a Learner Mode word card. Never a Nani marker: the page sends it when a check returns
 
 export interface Note {
   bot: BotKey;
@@ -220,6 +221,52 @@ export type TurnSource = "flow" | "paw" | "typed";
 export const TURN_SOURCES: readonly TurnSource[] = ["flow", "paw", "typed"];
 
 export type FallbackId = "not_heard" | "voice_failed" | "slow_brain" | "offline";
+
+// ---------- Learner Mode and Kid Guard (TN-03; docs/CONTRACTS.md, "Learner Mode") ----------
+
+/** The judge's three verdicts. "close" means "say it again with me", never "wrong" (TN-03 C4). */
+export type LearnerVerdict = "correct" | "close" | "wrong";
+/** Which judge answered: the Kid Learner Model on this Mac, or the cloud judge on Vercel. */
+export type LearnerEngine = "on-device" | "cloud";
+
+/** One target word checked against the audio. `heard` is always Kid Guard's masked text. */
+export interface LearnerCheck {
+  target: string;
+  verdict: LearnerVerdict;
+  score: number; // 0..1, the judge's probability that he read the target correctly
+  heard: string; // what he said (verbatim, guarded), e.g. "mun"
+  snap: boolean; // Flow's (or the paw's) text shows the target but the verbatim pass does not: dictation hid the gap
+  hint: string; // one short line for Nani, e.g. "oo lamba: Mooon"
+}
+
+/** Kid Guard's flag kinds. `detail` never carries the crude or personal text itself. */
+export type GuardFlagKind = "crude" | "hallucination" | "personal" | "borderline" | "topic";
+export interface GuardFlag {
+  kind: GuardFlagKind;
+  detail: string;
+}
+export interface GuardResult {
+  text_safe: string; // the text with flagged spans masked ("***", or "[phone]" for personal details)
+  flags: GuardFlag[];
+}
+
+/** The answer of POST /api/learner and of the on-device twin's POST /check. */
+export interface LearnerResult {
+  verbatim: string; // the verbatim pass (no keyterms), guarded
+  intended: string; // what Flow (or the paw) wrote, guarded
+  checks: LearnerCheck[];
+  dictionary: string[]; // suggested words for Flow's Dictionary from this check
+  engine: LearnerEngine;
+  guard: { flags: GuardFlag[] };
+  ms: number;
+}
+
+/** What the page sends back to /api/turn as the `learner` field: the latest checks, newest last. */
+export interface LearnerTurnCheck {
+  target: string;
+  verdict: LearnerVerdict;
+  heard: string;
+}
 
 // ---------- Realtime broadcast channels ----------
 

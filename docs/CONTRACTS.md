@@ -30,6 +30,7 @@ Use these; do not write a second copy.
 | `voice/` | `player.ts` (`NaniPlayer`, Web Audio), `split.ts` (`SentenceSplitter`), `speech.ts` (`cleanSpeech`, `checkClip`), `pauses.ts` | both |
 | `call/` | `shared.ts` (names and limits), `client.ts` (clip recorder, WAV, `callApi`), `listen.ts` | client |
 | `agents/` | the guidance system: `sorter`, `apply`, `prompt`, `changes`, `memory`, `memory-answer`, `memory-brief`, `turn-notes` (see `docs/spec/guidance.md`) | server |
+| `learner/` | `content-types.ts` (the content schemas), `guard.ts` (Kid Guard), `client.ts` (the learner client), and the cloud judge (see "Learner Mode and Kid Guard") | both |
 | `child.ts`, `child-context.tsx`, `tour-bus.ts` | the sandbox and tour contracts (see the last section) | both |
 
 Theme tokens in `globals.css`: `cream paper ink muted line marigold(-soft) routine(-soft) rules(-soft) lessons(-soft) memory(-soft) wall`. The `.emoji` class uses the bundled Noto Color Emoji.
@@ -245,6 +246,56 @@ export function isTouchDevice(): boolean;
 - **`toy:aarav`**: see "Realtime channels". `reset` reloads the page, `clock` moves the demo clock, `fire_next_job` fires the next routine job now, `call` and `clip` drive a call.
 - **Routine jobs** fire on the page: `POST /api/event` with `{bot: "routine", text, turn: {kind: "job", meta: {jobKey, dueAt, action, text}}}`. A reply with `duplicate: true` means another page fired it. Otherwise play the line (`POST /api/say {text}` returns `{url}`).
 - **Calls**: `POST /api/call {"action":"start","who":"mumma"}` returns `{callId}`; `join` and `end` take `{callId, sender}`. A clip is `POST /api/clip` with `file` (16 kHz mono WAV), `callId`, `from: "toy"` and `sender: "Aarav"`; the parent's phone plays it at once.
+
+## Learner Mode and Kid Guard (TN-03)
+
+Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). The shared types are in `apps/web/lib/types.ts` (`LearnerVerdict`, `LearnerEngine`, `LearnerCheck`, `GuardFlag`, `GuardResult`, `LearnerResult`, `LearnerTurnCheck`, the `word` cue); the content schemas are in `apps/web/lib/learner/content-types.ts`.
+
+### The data (outside the repo)
+
+- `DATA=/Users/hrishikesh/code/tutor-nani-bharat-data` holds the ASER subset, the WAV clips, the manifest, the models (`HF_HOME=$DATA/hf`), the runs and the logs. Nothing in it is ever committed or deployed: the ASER licence is CC BY-NC-SA 4.0 and the summaries carry device IDs. Children are `k-0001`…; the map to the zip names is only in `$DATA/manifest/private_children.csv`.
+- `$DATA/manifest/clips.csv`, one row per clip: `clip_id, child, class, region, lang (en|hi), item (CL|SL|W|S|L|WD), que_id, que_text, is_correct, split (asr|judge|dev|test|extra), prompt_heldout, duration, wav, scribe_subset, flow_sample`. Classes 1 to 3 (Hindi RJ and UP) are split by child: `asr` 56% (trains the Kid ASR head), `judge` 14% (trains the judges only), `dev` 10%, `test` 20%; `extra` is classes 4 and 5, for training only. `prompt_heldout` marks the prompts held out of all training (a fifth per item type; a letter in both cases). `noOfMistakes` is never used.
+- Every speech-to-text call in the product path trims leading and trailing silence and cuts long pauses first. The bench runs on the raw clips.
+
+### Normalisation (one module, two languages)
+
+`scripts/learner/normalize.py` and `apps/web/lib/learner/normalize.ts` give `norm_text(s, lang)`, `letter_of(s)`, `to_roman(s)`, `script_of(s)`, `match(output, target, item, lang)` and `cer(output, target, lang)` (TS: camelCase, `normText`, `letterOf`, `toRoman`, `scriptOf`, `match`, `cer`). Both must pass every case in `content/learner-normalize-cases.json` (`{version, cases: [{fn, …inputs, out}]}`): `uv run scripts/learner/normalize.py --test` and `node apps/web/lib/learner/normalize.test.mjs`.
+
+### Kid Guard (`apps/web/lib/learner/guard.ts`, twin `scripts/learner/guard.py`)
+
+- `guardText(text, {who?, audioSec?, speechSec?}) → GuardResult` is synchronous, browser and server safe; `guard(…)` adds a Claude Haiku check (no temperature, max one request, server only) only when the synchronous checks call the text borderline. It never throws.
+- What it checks: a word list of crude terms in Hindi, English and Hinglish, in both scripts, with common mishearings; a hallucination check (words per second of detected speech, text on a near-silent clip, repeated phrases); personal details (phone numbers, addresses), masked; for `who: "nani"`, the word list and the topic rules.
+- The word list is stored only as hashes (`apps/web/lib/learner/guard-words.json`: FNV-1a 64-bit of a salt plus each normalised, Roman-transliterated 1-, 2- and 3-word sequence), so no crude word appears in the public repo, the build or any page. The shared cases (`content/kid-guard-cases.json`) keep their inputs base64-encoded. `flags[].detail` names the rule, never the text.
+- Where it runs: in `/api/turn` before the brain sees any child text (Flow, typed or paw) and on Nani's reply before it is spoken; in `/api/learner` first; on every text a person can see (the stage caption, the line box, the `?flowlog` panel, the chat, the report, the page log). Masked text everywhere.
+
+### `POST /api/learner` (cloud) and `POST http://127.0.0.1:8765/check` (on-device)
+
+The two speak one contract. The cloud route runs the cloud judge (TypeScript, `apps/web/lib/learner/judge.ts`, weights from `content/learner-judge.json`, features only from `apps/web/lib/learner/features.ts`) on a Scribe verbatim pass with no keyterms. The on-device service (`uv run scripts/learner/serve.py`) runs the Kid Learner Model on MPS on this Mac.
+
+- Request, `multipart/form-data`: `audio` (16 kHz mono WAV or WebM; never stored), `flowText` (what Flow or the paw wrote), `targets` (optional JSON array of words; by default today's bridge words found in `flowText`), `item` (optional `CL|SL|W|S|L|WD`; by default a single letter is `CL`, one word `W`, more `S`), `lang` (`en|hi|auto`, default `auto`), `child` (default `aarav`).
+- Steps: Kid Guard on `flowText`; trim silence; the verbatim pass; the judge on each target; a snap when `flowText` matches the target but the verbatim pass does not; a one-line hint ("oo lamba: Mooon"); suggested Dictionary words; Kid Guard on the verbatim text; the check is added to the child's word profile (text and verdicts only).
+- Response: `LearnerResult` `{verbatim, intended, checks: [{target, verdict, score, heard, snap, hint}], dictionary, engine, guard: {flags}, ms}`.
+- Without the ElevenLabs key the cloud route answers 503 "key not set" (`lib/keys.ts`); the judge's weights still load and every page renders.
+- The on-device service also answers `GET /health` → `{ok, model, engine: "on-device"}`, and sends `Access-Control-Allow-Origin: *` and `Access-Control-Allow-Private-Network: true` (Chrome's local-network check). From the production page Chrome may block or ask; on `pnpm dev` it works.
+
+### The learner client (`apps/web/lib/learner/client.ts`)
+
+`checkLearner({audio?, flowText, targets?, lang?, child?, signal?}) → Promise<LearnerResult | null>`: `GET 127.0.0.1:8765/health` once per page (300 ms timeout, cached), then the on-device `/check` (3 s), else `/api/learner`. Never throws. The turn never waits for it (TN-02 C6).
+
+### In Nani
+
+- **The `word` cue** `{type: "word", target, verdict, heard?, hint?}` is never a Nani marker: the page sends it to the wall (the in-page bus on `/stage`, `wall:aarav` on `/toy`) when a check returns. The wall draws a word card (the target, 1 to 3 stars, "say it with Nani"); "close" is never shown as wrong.
+- **The `learner` field on `/api/turn`** (optional, additive): JSON `LearnerTurnCheck[]`, the latest checks, newest last. The prompt gets one line per check, e.g. `Word check: Moon — he said "mun" (close)`.
+- **The page log** gains `learner {at, turn, target, verdict, heard, snap, ms, engine}`.
+- **The word profile** is stored in `progress_days` rows with `child_id = "<child>:learner"` and the IST day, `data = {checks: [{at, target, verdict, heard, snap, engine}]}` (text and verdicts only); the profile is computed from those rows. `/api/reset` deletes them. The report's own rows (`child_id = "<child>"`) are untouched.
+
+### The numbers (`content/`, written by `uv run scripts/learner/run.py all`)
+
+`wispr-bench.json` (`WisprBench`: every Kid Bench row, the systems, text examples, Kid Guard's metrics, the headline), `learner-judge.json` (`LearnerJudgeFile`: the cloud judge's features, scaler, weights, thresholds and metrics), `kid-model.json` (`KidModelFile`: base, LoRA, training, the two heads' metrics, H1 to H5, where the weights live), `learner-engine.json` (`LearnerEngineFile`: the replay of the held-out children). A value not yet measured is `null` and shows as pending. Each file carries `status` (`placeholder`, `partial`, `measured`). Every number on `/wispr-flow`, in the README, the deck and the video comes from these files. The credit line, shown wherever the numbers are: "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0."
+
+### Pages
+
+`/wispr-flow` (the payoff screen, renders without keys from the committed JSON) and `/wispr-flow/bench` (the capture page for the Wispr Flow sample: a focused text box that logs each paste with its clip id and timestamps and sends nothing to Nani). ASER audio is never played on any page.
 
 ## Sandbox and tour contracts
 

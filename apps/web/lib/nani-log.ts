@@ -2,7 +2,7 @@
 // /toy. It is a contract and a test hook: `selftest.py script --via flow` reads replies, cues and timings from it,
 // and the `?flowlog` panel shows it for the founder's voice test. Harmless in production (kept to the last 400).
 // Every `at` is `performance.now()` in ms, rounded, so differences are page-local and monotonic. Client-only.
-import type { Cue, FallbackId, TurnEvent, TurnSource } from "./types";
+import type { Cue, FallbackId, LearnerEngine, LearnerVerdict, TurnEvent, TurnSource } from "./types";
 
 type DoneMs = Extract<TurnEvent, { t: "done" }>["ms"];
 
@@ -28,7 +28,9 @@ export type NaniLogEvent =
   /** The server's `done` line, with its hop timings. */
   | { t: "done"; at: number; turn: number; ms: DoneMs }
   /** The reply carried [[bye]] and has finished playing: the page closed the session. */
-  | { t: "bye"; at: number; turn: number };
+  | { t: "bye"; at: number; turn: number }
+  /** TN-03: a Learner Mode check returned for one target word (`heard` is Kid Guard's masked text). */
+  | { t: "learner"; at: number; turn: number; target: string; verdict: LearnerVerdict; heard: string; snap: boolean; ms: number; engine: LearnerEngine };
 
 type Omit_at<E> = E extends unknown ? Omit<E, "at"> & { at?: number } : never;
 
