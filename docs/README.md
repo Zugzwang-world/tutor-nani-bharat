@@ -17,6 +17,10 @@ An index of this folder. How the app works now is in `CONTRACTS.md` and `spec/`;
 - [pitch/PITCH.md](pitch/PITCH.md): the brief the tech pitch page is built from. The live page is https://tutor-nani-bharat.vercel.app/pitch.html.
 - [deck/](deck/): the demo deck's content and numbers (built with `scripts/deck/`).
 - [video/](video/): the demo video's edit list and numbers (built with `scripts/video/`).
+- [wispr/](wispr/): the Wispr Flow files (the Dictionary CSV and the snippets, written by `scripts/wispr/export.mjs`) and suggestions for Wispr.
+- [spec/flow-settings.md](spec/flow-settings.md): the Flow settings sheet for the stage Mac and the phones, and the founder's voice test.
+- [users/](users/): the real-user kit: the child's and the parent's tasks, the consent line and the notes template.
+- [verify/](verify/): run logs and checks (TN-01: `verify/TN-01-run.md`).
 - [submission.md](submission.md): the submission form text, one heading per portal field.
 
 ## Working files (`thinking-partner/`)
