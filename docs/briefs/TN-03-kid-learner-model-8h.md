@@ -321,7 +321,7 @@ These are TN-02 §7's gates G1 to G4, plus:
 
 **The GPU queue, one job at a time, in this order:**
 1. Time 50 training steps (C1).
-2. Base whisper-small (whisper.cpp) and Vaani small on test and dev.
+2. Base whisper-small on test and dev: in transformers (the fair H1 baseline), and in whisper.cpp as shipped and with the prompt. Then Vaani small on the Hindi test and dev clips.
 3. Kid ASR training.
 4. Kid ASR on test and dev, plus judge features on train, dev and test.
 5. Stretch jobs.
