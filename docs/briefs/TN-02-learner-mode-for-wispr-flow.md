@@ -1,5 +1,7 @@
 # TN-02 · Learner Mode for Wispr Flow
 
+> **Not run on its own.** Brief TN-03 (`docs/briefs/TN-03-kid-learner-model-8h.md`, 30 Nov) folds this brief into the 8-hour run and wins where the two differ. TN-03 cites this brief's sections 5.2 to 5.7 for detail.
+
 Written 30 Nov 2026, about 02:00 IST, by the thinking partner (the claude.ai Project). Size **L**. Mode: **unattended**. The Coordinator runs it after the scout and the Flow settings work (both sent at about 01:40) are pushed.
 
 ## 0. How to read this brief
