@@ -647,7 +647,115 @@ def toypage_check():
         p.close()
 
 
+# ---- the /stage page, for `script --via flow` (Aarav's lines enter as simulated Flow pastes)
+
+STAGE_JS = os.path.join(ROOT, "scripts/selftest/stage-page.mjs")
+ROAR_LINE = "Roarrrr!"
+ROAR_MS = {"hold": 3500}  # how long the paw is held for a roar (set from the roar file's length)
+
+
+def roar_wav(voice_idx=0):
+    """The fake microphone's file: step 5's roar (the cached test-voice recording of "Roarrrr!", so no new characters once it is
+    cached), three times with short gaps, as 16 kHz mono 16-bit WAV. Chrome loops the file, so any hold of a few seconds holds a roar."""
+    mp3 = tts_cached(ROAR_LINE, CONFIG["testVoices"][voice_idx]["id"])
+    key = hashlib.sha1(mp3).hexdigest()[:12]
+    path = os.path.join(CACHE, f"roar_{key}.wav")
+    src, one = os.path.join(CACHE, f"roar_{key}.mp3"), os.path.join(CACHE, f"roar_{key}_1.wav")
+    if not os.path.exists(path):
+        open(src, "wb").write(mp3)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", one], check=True)
+        with wave.open(one) as w:
+            pcm = w.readframes(w.getnframes())
+        gap = b"\0\0" * int(16000 * 0.3)
+        with wave.open(path, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes((pcm + gap) * 3)
+        os.remove(one)
+        os.remove(src)
+    with wave.open(path) as w:
+        one_s = w.getnframes() / 16000 / 3
+    ROAR_MS["hold"] = int(min(6.0, max(2.5, one_s + 1.5)) * 1000)
+    return path
+
+
+class FlowPage(ToyPage):
+    """One headless /stage page kept open for a whole run (stage-page.mjs): it takes the wake tap, Flow-style pastes, paw taps and
+    the presenter's Alt shortcut, and hands back what the page log says. The inherited status, reload, wake and reset helpers work as on the toy page."""
+
+    def __init__(self, url, wav):
+        super().__init__(url)
+        self.wav = wav
+        self.paste = None
+
+    def start(self):
+        if not os.path.exists(os.path.join(PW_DIR, "node_modules", "playwright")):
+            print(f"installing playwright@{PW_VERSION} into {PW_DIR} (once)", flush=True)
+            os.makedirs(PW_DIR, exist_ok=True)
+            subprocess.run(["npm", "install", "--prefix", PW_DIR, f"playwright@{PW_VERSION}", "--no-audit", "--no-fund", "--silent"], check=True)
+        log = os.path.join(OUT, "stage-page.log")
+        self.proc = subprocess.Popen(["node", STAGE_JS, PW_DIR, self.url, log, self.wav], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=node_env())
+        threading.Thread(target=self._read, daemon=True).start()
+        self._wait("ready", 60)
+
+    def _send(self, obj, ev, timeout):
+        self.proc.stdin.write(json.dumps(obj) + "\n")
+        self.proc.stdin.flush()
+        return self._wait(ev, timeout)
+
+    def probe(self):
+        r = self._send({"cmd": "probe"}, "probe", 30)
+        self.paste = r.get("mode")
+        return r
+
+    def line(self, text):
+        return self._send({"cmd": "line", "text": text}, "line", 180)
+
+    def paw_turn(self, ms):
+        return self._send({"cmd": "paw", "kind": "turn", "ms": ms}, "paw", 180)
+
+    def paw_clip(self, ms):
+        return self._send({"cmd": "paw", "kind": "clip", "ms": ms}, "paw", 60)
+
+    def alt(self, code):
+        return self._send({"cmd": "alt", "code": code}, "alt", 30)
+
+    def endcall(self):
+        return self._send({"cmd": "endcall"}, "endcall", 20)
+
+    def snapshot(self):
+        return self._send({"cmd": "snapshot"}, "snapshot", 20)
+
+
+def flowpage_check():
+    """`toypage`'s sibling: /stage opens, wakes, finds the line box and the paste path (no turn is sent, no key is used)."""
+    p = FlowPage(f"{BASE}/stage", roar_wav(0))
+    try:
+        p.start()
+        s = p.wait_awake(30)
+        time.sleep(2)
+        pr = p.probe()
+        s = p.status()
+        print("stage page:", {k: s[k] for k in ("awake", "micPending", "loads", "wakes", "box", "boxFocused", "eyes", "url")}, "| paste:", {k: pr.get(k) for k in ("pasteKey", "pasted", "mode")}, "|", s["text"][:100])
+        return s["awake"] and s["box"] and pr.get("pasted")
+    finally:
+        p.close()
+
+
 # ---- one script run
+
+def clock_offset():
+    r = sb("demo_state?select=clock_offset_ms&child_id=eq.aarav")
+    return int(r[0]["clock_offset_ms"]) if r else 0
+
+
+def pctl(xs, p):
+    xs = sorted(x for x in xs if isinstance(x, (int, float)))
+    if not xs:
+        return None
+    return round(xs[max(0, math.ceil(p / 100 * len(xs)) - 1)])
+
 
 class Ctx:
     """State of one script run: the voice, the session, the board, the clock offset, and a log of what happened."""
@@ -706,6 +814,146 @@ class Ctx:
             print(f"   no reply to {text!r} (attempt {attempt}): {err or 'empty'}", flush=True)
         return c
 
+    # What differs between the API mode and `--via flow`; the steps call these, so every check is the same in both.
+
+    def roar(self, line):
+        """A roar: API mode sends the line's voice recording like any other line."""
+        return self.say(line)
+
+    def add2h(self):
+        """The presenter's +2 h (API mode: the presenter route). Returns extra checks for step 8 (none in API mode)."""
+        jpost("/api/presenter", {"action": "clock", "addMs": 7_200_000})
+        self.offset += 7_200_000
+        return []
+
+    def run_call(self):
+        """The call after "Haan!": the test starts it, joins as Mumma, sends one clip each way and ends it (what use-call.ts and the chat's call panel do).
+        Returns (start, join, parent clip, toy clip, end, the call's bubbles)."""
+        start = jpost("/api/call", {"action": "start", "who": "mumma"}, 40)
+        cid = start.get("callId")
+        jn = jpost("/api/call", {"action": "join", "callId": cid, "sender": "Mumma"}, 40)
+        c1, c2 = post_clip(cid, "parent", "Mumma"), post_clip(cid, "toy", "Aarav")
+        time.sleep(1.0)
+        end = jpost("/api/call", {"action": "end", "callId": cid}, 40)
+        time.sleep(0.5)
+        ms = sb(f"messages?select=id,sender,text,meta&child_id=eq.aarav&meta->>callId=eq.{cid}&order=id") or []
+        return start, jn, c1, c2, end, ms
+
+
+class FlowCtx(Ctx):
+    """The same run through the /stage page. Aarav's lines are pasted into Nani's line box the way Wispr Flow pastes them, roars go
+    through the paw (Chrome's fake microphone plays the roar), and the replies, cues and timings come from the page log
+    (`window.__nani.log`, grouped by the page's own turn number). Parents' lines stay on /api/chat. The page sends `lastEvent` and
+    `clockOffsetMs` itself, so step 7's made-up reminder and the clock offset are not sent."""
+
+    via = "flow"
+
+    def __init__(self, run, voice_idx, page):
+        super().__init__(run, voice_idx, page)
+        self.dead = None  # set when the page log is empty after a line: the build under test does not emit it
+        self.last_mid = 0
+
+    def _from_page(self, line, r, attempt, source):
+        ev = r.get("events") or []
+        send = next((e for e in ev if e["t"] == "send"), None)
+        mine = [e for e in ev if e.get("turn") == send["turn"]] if send else []
+        says = [e for e in mine if e["t"] == "say"]
+        plays = [e for e in mine if e["t"] == "play"]
+        falls = [e["id"] for e in mine if e["t"] == "fallback"]
+        s0 = next((e for e in says if e.get("i") == 0), says[0] if says else None)
+        p0 = next((e for e in plays if e.get("i") == 0), plays[0] if plays else None)
+        ins = [e for e in ev if e["t"] == "insert" and send and e["at"] <= send["at"] + 5]
+        ins = ins[-1] if ins else None
+        cues = [c for s in says for c in (s.get("cues") or [])]
+        err = r.get("error")
+        if send is None and not err:
+            err = "the echo guard dropped the line" if r.get("echoDrop") else "the page never sent the line (no `send` in the page log)"
+        if err and send is None and not ev and not r.get("echoDrop"):
+            self.dead = err
+        t = {"kind": "voice", "via": "flow", "line": line, "attempt": attempt, "how": ("paw" if source == "paw" else r.get("how")),
+             "heard": next((e["text"] for e in mine if e["t"] == "heard"), None), "reply": " ".join(s["text"] for s in says).strip(), "cues": cues,
+             "cueText": [cue_str(c) for c in cues], "firstSayMs": round(s0["at"] - send["at"]) if s0 and send else None,
+             "firstVoiceMs": round(p0["at"] - send["at"]) if p0 and send else None,
+             "pasteToFirstMs": round(p0["at"] - ins["at"]) if p0 and ins else None, "sendGapMs": round(send["at"] - ins["at"]) if send and ins else None,
+             "ms": next((e["ms"] for e in mine if e["t"] == "done"), None), "fallback": falls, "error": err,
+             "source": send.get("source") if send else None, "wantSource": source, "sent": send.get("text") if send else None,
+             "posts": [p.get("source") for p in (r.get("posts") or [])], "echo": bool(r.get("echoDrop")) or any(e["t"] == "echoDrop" for e in ev),
+             "notice": next((e["text"] for e in mine if e["t"] == "notice"), None), "bye": any(e["t"] == "bye" for e in mine),
+             "focusedBefore": r.get("focusedBefore"), "quietBefore": r.get("quietBefore"), "quiet": r.get("quiet"), "inserts": [e.get("inputType") for e in ev if e["t"] == "insert"]}
+        t["stall"] = stalled({"error": t["error"], "fallback": falls, "says": says})
+        return t
+
+    def _turn(self, line, act, source):
+        final = None
+        self.last_mid = last_id("messages")
+        for attempt in (1, 2):
+            if self.dead:
+                r = {"error": f"skipped: {self.dead}", "events": []}
+            else:
+                try:
+                    r = act()
+                except Exception as e:
+                    r = {"error": f"{type(e).__name__}: {e}"[:160], "events": []}
+            t = self._from_page(line, r, attempt, source)
+            self.turns.append(t)
+            self.log.append(t)
+            final = t
+            if not t["stall"] or self.dead:
+                break
+            print(f"   stall on {line!r} (attempt {attempt}): {t['fallback'] or t['error'] or 'empty'}", flush=True)
+            if t["echo"]:
+                time.sleep(4.0)  # a few seconds of quiet, so the echo guard lets the repeat through
+        time.sleep(1.0)  # Aarav answers after Nani has finished speaking
+        return final
+
+    def say(self, line, last_event=None):
+        return self._turn(line, lambda: self.page.line(line), "flow")
+
+    def roar(self, line):
+        return self._turn(line, lambda: self.page.paw_turn(ROAR_MS["hold"]), "paw")
+
+    def add2h(self):
+        before = clock_offset()
+        r = self.page.alt("Digit2")
+        time.sleep(1.5)
+        after = clock_offset()
+        k = r.get("keys") or []
+        prevented = any(x.get("prevented") for x in k)
+        typed = [x for x in (r.get("typed") or []) if x] + ([r["value"]] if re.search(r"[™π]", r.get("value") or "") else [])
+        return [chk("Alt+2 in the line box: the page stops the key (no ™ typed on a Mac) and nothing lands in the box", k and prevented and not typed, f"key seen {bool(k)}, default prevented {prevented}, typed {typed}, box {r.get('value')!r}"),
+                chk("the demo clock moved +2 h", after - before == 7_200_000, f"{before} -> {after}")]
+
+    def run_call(self):
+        # The page starts the call itself when Nani says [[call mumma]] and her reply has played. Without that cue the test starts it, as in API mode, and the page rings.
+        def ringing():
+            r = sb(f"messages?select=id,meta&child_id=eq.aarav&id=gt.{self.last_mid}&meta->>kind=eq.call&order=id.desc&limit=1")
+            return r[0] if r and (r[0].get("meta") or {}).get("callState") == "ringing" else None
+        row = poll(ringing, 15)
+        if row:
+            cid = row["meta"].get("callId")
+            start = {"ok": True, "callId": cid, "state": "ringing", "by": "the page (Nani's [[call mumma]] cue)"}
+        else:
+            start = jpost("/api/call", {"action": "start", "who": "mumma"}, 40)
+            start["by"] = "the test: the page started no call after \"Haan!\""
+            cid = start.get("callId")
+            time.sleep(2.0)
+        jn = jpost("/api/call", {"action": "join", "callId": cid, "sender": "Mumma"}, 40)
+        time.sleep(1.5)  # the page hears that it is open
+        c1 = post_clip(cid, "parent", "Mumma")
+        pr = self.page.paw_clip(ROAR_MS["hold"])  # the toy's clip: a roar through the paw, then the page posts /api/clip itself
+        clip = pr.get("clip") or {}
+        c2 = {"ok": bool(clip.get("ok")), "via": "paw", "status": clip.get("status"), "wasListening": pr.get("wasListening")}
+        time.sleep(1.0)
+        e = self.page.endcall()
+        done = poll(lambda: [m for m in (sb(f"messages?select=id,meta&child_id=eq.aarav&meta->>callId=eq.{cid}&order=id") or []) if (m.get("meta") or {}).get("callState") == "ended"], 8)
+        end = {"state": "ended" if done else None, "by": "the End call button" if e.get("clicked") else "(no button)"}
+        if not done:
+            end = jpost("/api/call", {"action": "end", "callId": cid}, 40)
+            end["by"] = "the test (the page's End call did not end it)"
+        time.sleep(0.5)
+        ms = sb(f"messages?select=id,sender,text,meta&child_id=eq.aarav&meta->>callId=eq.{cid}&order=id") or []
+        return start, jn, c1, c2, end, ms
+
 
 def chk(name, ok, detail=""):
     return {"name": name, "ok": bool(ok), "detail": str(detail)[:240]}
@@ -758,7 +1006,7 @@ def step4(ctx):
 
 def step5(ctx):
     t1 = ctx.say("Lion kaise roar karta hai?")
-    t2 = ctx.say("Roarrrr!")
+    t2 = ctx.roar("Roarrrr!")  # API mode: the line's recording; --via flow: a roar through the paw
     lion = lambda c: (c["type"] == "sound" and "lion" in str(c.get("name")).lower()) or (c["type"] == "show" and ("🦁" in c.get("emoji", "") or "lion" in str(c.get("word", "")).lower()))
     return [chk("lion cue (sound lion or show 🦁)", any(lion(c) for c in t1["cues"] + t2["cues"]), t1["cueText"] + t2["cueText"]),
             chk("cheer after the roar", any(is_cheer(c) for c in t2["cues"]), t2["cueText"]),
@@ -802,8 +1050,7 @@ def step7(ctx):
 def step8(ctx):
     tid = last_id("turns")
     old = ((ctx.state.get("job") or {}).get("meta") or {})
-    jpost("/api/presenter", {"action": "clock", "addMs": 7_200_000})
-    ctx.offset += 7_200_000
+    extra = ctx.add2h()  # API mode: the presenter route; --via flow: Alt+2 in the page, plus two checks of its own
     if ctx.page is None:
         return [chk("exactly one more water reminder after +2 h, no burst", False, "no toy page (script mode ran with --no-page)")]
     first = poll(lambda: [j for j in job_turns_since(tid) if is_water(j)], 20)
@@ -816,7 +1063,7 @@ def step8(ctx):
     checks = [chk("exactly one more water reminder after +2 h, no burst", len(jobs) == 1, f"{len(jobs)}: {keys}" + (f"; other jobs fired too: {other}" if other else ""))]
     if jobs and old.get("jobKey"):
         checks.append(chk("it is the same job with a new due time", jobs[0]["meta"].get("jobKey") == old.get("jobKey") and jobs[0]["meta"].get("dueAt") != old.get("dueAt"), keys))
-    return checks
+    return checks + extra
 
 
 def step9(ctx):
@@ -877,15 +1124,10 @@ def step13(ctx):
     t = ctx.say("Haan!")
     checks = [chk("call cue for mumma after \"Haan!\"", has_cue(t["cues"], "call", lambda c: c.get("who") == "mumma"), t["cueText"])]
     # The call itself: start, join as Mumma, one clip each way, end (what use-call.ts and the chat's call panel do).
+    # API mode does every part through the API; --via flow lets the page start the call, sends the toy's clip through the paw and ends it with the button.
     try:
-        start = jpost("/api/call", {"action": "start", "who": "mumma"}, 40)
+        start, jn, c1, c2, end, ms = ctx.run_call()
         cid = start.get("callId")
-        jn = jpost("/api/call", {"action": "join", "callId": cid, "sender": "Mumma"}, 40)
-        c1, c2 = post_clip(cid, "parent", "Mumma"), post_clip(cid, "toy", "Aarav")
-        time.sleep(1.0)
-        end = jpost("/api/call", {"action": "end", "callId": cid}, 40)
-        time.sleep(0.5)
-        ms = sb(f"messages?select=id,sender,text,meta&child_id=eq.aarav&meta->>callId=eq.{cid}&order=id") or []
     except Exception as e:
         return checks + [chk("the call flow ran", False, f"{type(e).__name__}: {e}")]
     texts = [m["text"] for m in ms]
@@ -926,7 +1168,18 @@ def step15(ctx):
             chk("week and month return 200", cw == 200 and cm == 200, f"week {cw}, month {cm}")]
 
 
+def step16(ctx):
+    """Reported, never gating (DEMO step 16, TN-01 C4): "Bye Nani!" ends the session by voice and Memory posts the session note. Needs the page (`--via flow`)."""
+    mid = last_id("messages")
+    t = ctx.say("Bye Nani!")
+    note = poll(lambda: [m for m in msgs_since(mid) if m["sender"] == "memory" and kind_of(m) == "brief" and (m.get("meta") or {}).get("session")], 25)
+    return [chk("Nani says goodbye with a bye cue", not t["stall"] and has_cue(t["cues"], "bye"), (t["reply"] + " " + str(t["cueText"])).strip()),
+            chk("the page logged `bye` once the reply had played", t.get("bye"), "bye event" if t.get("bye") else "no bye event"),
+            chk("a 📔 Memory session note (meta kind brief, session true) within 25 s", note, note[0]["text"][:120] if note else "none")]
+
+
 BUBBLE = {b["id"]: b for b in BUBBLES}
+GATING = 15  # steps 1 to 15 gate; step 16 is reported
 STEPS = {
     1: (step1, "Hello Nani! → greeting with Aarav and the letter M"),
     2: (step2, "raat ko Papa aayenge → a question about the sky or night"),
@@ -943,6 +1196,7 @@ STEPS = {
     13: (step13, "Mumma ko roar sunana hai! + Haan! → call cue and the call flow"),
     14: (step14, "Papa bubble: talk about → Memory, 3 questions, 📈 card"),
     15: (step15, "progress report: today, week, month"),
+    16: (step16, "Bye Nani! → bye cue, the session closes, a 📔 Memory session note (reported, not gating)"),
 }
 
 
@@ -961,8 +1215,9 @@ def run_step(ctx, n):
 def script_run(ri, steps, args, page):
     t0 = time.time()
     voices = [int(x) for x in (args.voices or "0,1,2").split(",")]
-    ctx = Ctx(ri + 1, voices[ri % len(voices)], page)
-    print(f"\n== run {ri + 1} · voice {ctx.voice['label']} · session {ctx.session}", flush=True)
+    flow = getattr(args, "via", "api") == "flow"
+    ctx = (FlowCtx if flow else Ctx)(ri + 1, voices[ri % len(voices)], page)
+    print(f"\n== run {ri + 1} · " + ("through /stage, Flow-style pastes" if flow else f"voice {ctx.voice['label']}") + f" · session {ctx.session}", flush=True)
     if not args.no_reset:
         print("  reset:", {k: v for k, v in reset_ready(True).items() if k in ("ok", "ready", "warm")}, flush=True)
         if page:
@@ -970,12 +1225,41 @@ def script_run(ri, steps, args, page):
     for n in steps:
         r = run_step(ctx, n)
         print(f"  step {n:2d} {'PASS' if step_ok(r) else 'FAIL'} ({r['secs']} s) " + "; ".join(f"{c['name']}: {c['detail']}" for c in r["checks"] if not c["ok"])[:300], flush=True)
-    return {"run": ri + 1, "voice": ctx.voice["label"], "session": ctx.session, "secs": round(time.time() - t0, 1),
-            "steps": {str(n): r for n, r in ctx.results.items()}, "turns": ctx.turns, "log": ctx.log, "delay6": ctx.state.get("delay6")}
+    return {"run": ri + 1, "voice": "Flow paste" if flow else ctx.voice["label"], "session": ctx.session, "secs": round(time.time() - t0, 1),
+            "steps": {str(n): r for n, r in ctx.results.items()}, "turns": ctx.turns, "log": ctx.log, "delay6": ctx.state.get("delay6"), "via": "flow" if flow else "api"}
 
 
 def esc(s):
     return str(s).replace("|", "/").replace("\n", " ")
+
+
+def flow_report_head(runs, steps, turns, firsts, stalls, delays, need):
+    """The top of the `--via flow` report: the path each line took, what the page sent, and the timings from the page log."""
+    N = len(runs)
+    hows, srcs = {}, {}
+    for t in turns:
+        hows[t.get("how")] = hows.get(t.get("how"), 0) + 1
+        srcs[t.get("source")] = srcs.get(t.get("source"), 0) + 1
+    held = [t for t in turns if t.get("how") != "paw" and t.get("focusedBefore") is not None]
+    bad_src = [t for t in turns if t.get("source") and t["source"] != t.get("wantSource")]
+    pasted = [t for t in turns if t.get("pasteToFirstMs") is not None]
+    voiced = [t for t in turns if t.get("firstVoiceMs") is not None]
+    mod = "Meta+V" if sys.platform == "darwin" else "Control+V"
+    pairs = lambda d: ", ".join(f"{k} {v}" for k, v in sorted(d.items(), key=lambda kv: str(kv[0])))
+    wait_music = [t for t in turns if t.get("firstVoiceMs") is None or t["firstVoiceMs"] > MUSIC_AFTER_MS]
+    return [f"## Script mode, `--via flow` · {stamp()} IST · {BASE}", "",
+            f"- Stage script steps {min(steps)} to {max(steps)} (steps 1 to {GATING} gate, step 16 is reported), {N} full run(s), all through the /stage page: Aarav's lines are pasted into Nani's line box like Wispr Flow's, "
+            f"roars go through the paw (Chrome's fake microphone plays the roar), replies, cues and timings come from `window.__nani.log`; parents' lines stay on /api/chat. Wall time per run: {', '.join(str(round(r['secs'])) + ' s' for r in runs)}.",
+            f"- Input path per line ({len(turns)} turns incl. retries): {pairs(hows)}. `paste` is a real clipboard paste ({mod}); `insertText(fallback)` is `keyboard.insertText` after a paste that put nothing in the box; `paw` is a roar through the paw.",
+            f"- Source the page sent (`send.source`): {pairs(srcs)}; different from the input path: {len(bad_src)}. Line box had the cursor when the paste came: {sum(1 for t in held if t['focusedBefore'])}/{len(held)} lines. "
+            f"Echo drops: {sum(1 for t in turns if t.get('echo'))}. Key-not-set notices: {sum(1 for t in turns if t.get('notice'))}.",
+            f"- **Paste to first sentence heard** (`play(i=0).at − insert.at`, the page's own clock): median {med([t['pasteToFirstMs'] for t in pasted])} ms, p90 {pctl([t['pasteToFirstMs'] for t in pasted], 90)} ms, n={len(pasted)} "
+            f"(paste to send: median {med([t.get('sendGapMs') for t in pasted])} ms).",
+            f"- Send to first sentence arrived (`firstSayMs`, `say(i=0).at − send.at`): median {med(firsts)} ms, p90 {pctl(firsts, 90)} ms (n={len(firsts)}); send to first sentence heard (`firstVoiceMs`, `play(i=0).at − send.at`): "
+            f"median {med([t['firstVoiceMs'] for t in voiced])} ms, p90 {pctl([t['firstVoiceMs'] for t in voiced], 90)} ms (n={len(voiced)}). The API mode's `firstSayMs` on 28 Nov: 2400 to 2460 ms.",
+            f"- Turns that would start the wait music (no first sentence heard after {MUSIC_AFTER_MS / 1000:g} s, stalls included): {len(wait_music)}/{len(turns)}.",
+            f"- Kimi stalls (attempts that stalled and were repeated once): {len(stalls)}. Reminder delay after Routine's reply: {delays or 'none measured'} s.", "",
+            f"| Step | What | Passed | Need {need}/{N} |", "|---|---|---|---|"]
 
 
 def script_report(runs, steps, args):
@@ -986,15 +1270,20 @@ def script_report(runs, steps, args):
     late = [t for t in turns if t["firstSayMs"] is None or t["firstSayMs"] > MUSIC_AFTER_MS]
     stalls = [t for t in turns if t["stall"]]
     delays = [r["delay6"] for r in runs if r.get("delay6") is not None]
-    L = [f"## Script mode · {stamp()} IST · {BASE}", "",
-         f"- Stage script steps {min(steps)} to {max(steps)}, {N} full run(s), one voice per run ({', '.join(r['voice'] for r in runs)}). Wall time per run: {', '.join(str(round(r['secs'])) + ' s' for r in runs)}.",
-         f"- Median time to Nani's first sentence (`firstSayMs`, {len(turns)} voice turns incl. retries): {med(firsts)} ms (n={len(firsts)}); last self-test: 2300 ms.",
-         f"- Turns that would start the wait music (no first sentence after {MUSIC_AFTER_MS / 1000:g} s, stalls included): {len(late)}/{len(turns)} ({round(100 * len(late) / max(1, len(turns)))}%).",
-         f"- Kimi stalls (attempts that stalled and were repeated once): {len(stalls)}. Reminder delay after Routine's reply: {delays or 'none measured'} s.", "",
-         f"| Step | What | Passed | Need {need}/{N} |", "|---|---|---|---|"]
+    flow = getattr(args, "via", "api") == "flow"
+    if flow:
+        L = flow_report_head(runs, steps, turns, firsts, stalls, delays, need)
+    else:
+        L = [f"## Script mode · {stamp()} IST · {BASE}", "",
+             f"- Stage script steps {min(steps)} to {max(steps)}, {N} full run(s), one voice per run ({', '.join(r['voice'] for r in runs)}). Wall time per run: {', '.join(str(round(r['secs'])) + ' s' for r in runs)}.",
+             f"- Median time to Nani's first sentence (`firstSayMs`, {len(turns)} voice turns incl. retries): {med(firsts)} ms (n={len(firsts)}); last self-test: 2300 ms.",
+             f"- Turns that would start the wait music (no first sentence after {MUSIC_AFTER_MS / 1000:g} s, stalls included): {len(late)}/{len(turns)} ({round(100 * len(late) / max(1, len(turns)))}%).",
+             f"- Kimi stalls (attempts that stalled and were repeated once): {len(stalls)}. Reminder delay after Routine's reply: {delays or 'none measured'} s.", "",
+             f"| Step | What | Passed | Need {need}/{N} |", "|---|---|---|---|"]
     for n in steps:
         p = sum(1 for r in runs if r["steps"].get(str(n)) and step_ok(r["steps"][str(n)]))
-        L.append(f"| {n} | {esc(STEPS[n][1])} | {p}/{N} | {'ok' if p >= need else 'FAIL'} |")
+        verdict = ("ok" if p >= need else "FAIL") if n <= GATING else "reported, not gating"
+        L.append(f"| {n} | {esc(STEPS[n][1])} | {p}/{N} | {verdict} |")
     L += ["", "| Step | " + " | ".join(f"Run {r['run']}" for r in runs) + " |", "|---|" + "---|" * N]
     for n in steps:
         cells = []
@@ -1022,10 +1311,27 @@ def append_doc(lines):
 
 
 def script_mode(args):
-    steps = parse_range(args.steps or "1-15", 15)
-    use_page = not args.no_page and (args.page or any(n in steps for n in (6, 8)))
+    flow = getattr(args, "via", "api") == "flow"
+    steps = parse_range(args.steps or ("1-16" if flow else "1-15"), 16)
+    if not flow and 16 in steps:
+        print("step 16 (\"Bye Nani!\") needs the page: it is skipped without --via flow", flush=True)
+        steps = [n for n in steps if n != 16]
+    use_page = flow or (not args.no_page and (args.page or any(n in steps for n in (6, 8))))
     page = None
-    if use_page:
+    if flow:
+        page = FlowPage(f"{BASE}/stage", roar_wav(0))
+        try:
+            page.start()
+            s = page.wait_awake(30)
+            time.sleep(2)
+            pr = page.probe()
+            print("stage page open and awake:", {k: s[k] for k in ("awake", "micPending", "loads", "wakes")}, "| line box:", page.status().get("box"),
+                  "| paste:", {k: pr.get(k) for k in ("pasteKey", "pasted", "mode")}, "| roar hold", ROAR_MS["hold"], "ms", flush=True)
+        except Exception as e:
+            print("FAILED: the stage page did not open and wake:", e, flush=True)
+            page.close()
+            return
+    elif use_page:
         page = ToyPage(f"{BASE}/toy")
         try:
             page.start()
@@ -1190,9 +1496,10 @@ def main():
         "  script     stage script, N full runs; appends to the self-test report\n"
         "  bubbles    each idea bubble reaches exactly the agents it shows; appends to the self-test report\n"
         "  offscript  30 off-script lines as text turns; appends to the self-test report\n"
-        "  toypage    check that the headless toy page opens and wakes (no test)",
+        "  toypage    check that the headless toy page opens and wakes (no test)\n"
+        "  stagepage  check that the headless /stage page opens, wakes, has the line box and takes a paste (no turn is sent)",
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", nargs="?", default="all", choices=["all", "voice", "chat", "script", "bubbles", "offscript", "toypage"])
+    ap.add_argument("mode", nargs="?", default="all", choices=["all", "voice", "chat", "script", "bubbles", "offscript", "toypage", "stagepage"])
     ap.add_argument("--voices", help="voice mode: 0,1,2 (default all three); script mode: the voices to rotate per run")
     ap.add_argument("--lines", help="voice mode: lines 1-17; offscript: lines 1-30 (e.g. 1-3 or 1,16,17)")
     ap.add_argument("--runs", type=int, default=4, help="script: number of full runs (default 4)")
@@ -1202,6 +1509,9 @@ def main():
     ap.add_argument("--no-report", action="store_true", help="do not write the self-test report")
     ap.add_argument("--no-page", action="store_true", help="script: never open the headless toy page (steps 6 and 8 then fail)")
     ap.add_argument("--page", action="store_true", help="script: open the toy page even if steps 6 and 8 are not in --steps")
+    ap.add_argument("--via", choices=["api", "flow"], default="api",
+                    help="script: how Aarav's lines get in. api (default): voice recordings posted to /api/turn. flow: the same 15 steps through the /stage page, "
+                    "lines pasted into Nani's line box like Wispr Flow's, roars through the paw, replies read from window.__nani.log; also runs step 16 (Bye Nani!, reported, not gating)")
     args = ap.parse_args()
     mode = args.mode
     if mode == "script":
@@ -1212,6 +1522,8 @@ def main():
         return offscript_mode(args)
     if mode == "toypage":
         return sys.exit(0 if toypage_check() else 1)
+    if mode == "stagepage":
+        return sys.exit(0 if flowpage_check() else 1)
     do_reset = not args.no_reset
     voices = [int(x) for x in (args.voices or "0,1,2").split(",")]
     lines = parse_range(args.lines or "1-17", 17)
