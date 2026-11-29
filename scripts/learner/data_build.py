@@ -639,6 +639,9 @@ def manifest(pool):
     stats["pool"] = pool
     atomic_write(MAN / "stats.json", json.dumps(stats, ensure_ascii=False, indent=2) + "\n")
     if pool == "main":
+        # a rewritten class 1-3 manifest has no class 4-5 rows until `manifest --pool all` runs again
+        if (MAN / "READY2").exists():
+            (MAN / "READY2").unlink()
         (MAN / "READY").touch()
     elif pool == "all":
         (MAN / "READY2").touch()  # class 4 and 5 rows (test and extra) are in clips.csv
