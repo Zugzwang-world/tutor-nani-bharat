@@ -6,7 +6,7 @@ const intFmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 const dec1 = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 
 /** 0.623 → "62%"; with digits 1 → "62.3%". Small shares keep one decimal (0.0208 → "2.1%"), so a 2% snap rate
- *  never reads as a round number. Null stays null (the caller shows "measuring"). */
+ *  never reads as a round number. Null stays null (the caller shows "not run"). */
 export function pct(v: number | null | undefined, digits = 0): string | null {
   if (v == null || !Number.isFinite(v)) return null;
   const d = v !== 0 && Math.abs(v) < 0.1 ? Math.max(digits, 1) : digits;
@@ -82,8 +82,8 @@ export const PROMPTS_LABEL: Record<BenchRow["prompts"], string> = {
 export const LANG_LABEL: Record<BenchRow["lang"], string> = { en: "English", hi: "Hindi" };
 
 export const STATUS_NOTE: Record<Status, string | null> = {
-  placeholder: "Numbers pending",
-  partial: "Some numbers still measuring",
+  placeholder: "Not run in this round",
+  partial: "Partial run: some systems on part of the test set",
   measured: null,
 };
 
@@ -103,7 +103,7 @@ export function tone(sys: BenchSystem | undefined): "ours" | "flow" | "other" {
   return "other";
 }
 
-/** Whether the Wispr Flow sample is in the bench yet (cut for 30 Nov: the page says "sample pending" until it is). */
+/** Whether the Wispr Flow sample is in the bench yet (not run in this round: the page says so). */
 export function hasFlowSample(bench: WisprBench): boolean {
   return bench.systems.some((s) => s.id === "wispr-flow" || s.kind === "dictation");
 }
@@ -154,7 +154,7 @@ export function nameIds(bench: WisprBench, text: string): string {
   return out;
 }
 /** The condition under a chart: each distinct base condition once, then any per-system progress notes
- *  ("…; run in progress or partial: 52 of 1,500 clips" → "OpenAI Whisper base, 52 of 1,500 clips so far"). */
+ *  ("…; run in progress or partial: 52 of 1,500 clips" → "OpenAI Whisper base, 52 of 1,500 clips"). */
 export function condLine(bench: WisprBench, rows: BenchRow[]): string {
   const bases = uniq(rows.map((r) => r.condition.split(";")[0].trim().replace(/\.$/, ""))).filter(Boolean);
   const notes = uniq(
@@ -165,10 +165,10 @@ export function condLine(bench: WisprBench, rows: BenchRow[]): string {
         const x = rest.replace(/^run in progress or partial:\s*/i, "");
         const label = splitLabel(systemLabel(bench, r.system));
         const who = label.detail && label.name.startsWith("ElevenLabs") ? `${label.name} (${label.detail})` : label.name;
-        return x !== rest ? `${who}, ${x} so far` : `${who}: ${rest}`;
+        return x !== rest ? `${who}, ${x}` : `${who}: ${rest}`;
       }),
   );
-  return `${bases.map(cap).join(". ")}.${notes.length ? ` Still running: ${notes.join("; ")}.` : ""}`;
+  return `${bases.map(cap).join(". ")}.${notes.length ? ` Ran on part of the set: ${notes.join("; ")}.` : ""}`;
 }
 
 /** Which clip set a row was measured on. Rows are told apart by how their condition starts, never by equality

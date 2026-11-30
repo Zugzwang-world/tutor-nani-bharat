@@ -5,9 +5,9 @@ import type { Status } from "@/lib/learner/content-types";
 import type { LearnerVerdict } from "@/lib/types";
 import { STATUS_NOTE } from "./fmt";
 
-/** A formatted value, or the calm "measuring" state for a null. */
+/** A formatted value, or the calm "not run" state for a null. */
 export function Val({ v, unit }: { v: string | null; unit?: string }) {
-  if (v == null) return <span className="wf-measuring">measuring</span>;
+  if (v == null) return <span className="wf-measuring">not run</span>;
   return (
     <>
       {v}
@@ -16,12 +16,12 @@ export function Val({ v, unit }: { v: string | null; unit?: string }) {
   );
 }
 
-/** "Numbers pending" (or "some still measuring") for a file that is not fully measured yet. */
+/** "Not run in this round" (or "Partial run") for a file whose runs did not all finish. */
 export function Pending({ status }: { status: Status | undefined }) {
   const note = status ? STATUS_NOTE[status] : null;
   if (!note) return null;
   return (
-    <span className="wf-pending" title="The run that measures these is still going; the page fills in as it lands">
+    <span className="wf-pending" title="A partial run: some systems ran on part of the test set; the notes under each chart say which">
       <span className="wf-pending-dot" aria-hidden />
       {note}
     </span>

@@ -40,7 +40,7 @@ function ResultsTable({ data }: { data: WfData }) {
   const systems = uniq(pool.filter((r) => cols.some((c) => c.item === r.item && c.prompts === r.prompts)).map((r) => r.system)).sort(
     (a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99),
   );
-  if (!ours.length) systems.push("kid-asr"); // a "measuring" row until the head has run
+  if (!ours.length) systems.push("kid-asr"); // a "not run" row until the head has run
   const get = (s: string, c: { item: ItemGroup; prompts: BenchRow["prompts"] }) => pool.find((r) => r.system === s && r.item === c.item && r.prompts === c.prompts);
   const best = cols.map((c) => {
     const vs = systems.map((s) => get(s, c)?.exact).filter((v): v is number => v != null);
@@ -102,7 +102,7 @@ function ResultsTable({ data }: { data: WfData }) {
                         <strong>{pct(r.exact) ?? <span className="wf-measuring">measuring</span>}</strong>
                         {isBest ? <span className="wf-best"> best</span> : null}
                         <span className="wf-td-sub">
-                          CER {cer(r.cer) ?? "measuring"}, n {int(r.nCorrect)}
+                          CER {cer(r.cer) ?? "not run"}, n {int(r.nCorrect)}
                         </span>
                       </td>
                     );
@@ -157,7 +157,7 @@ function Training({ data }: { data: WfData }) {
             highlightX={t.bestStep}
             highlightLabel={`kept: step ${int(t.bestStep)}`}
           />
-          <Caption>Dev children only ({int(data.bench.dataset.split?.dev) ?? "measuring"} children); the test children were never looked at before the final evaluation.</Caption>
+          <Caption>Dev children only ({int(data.bench.dataset.split?.dev) ?? "not run"} children); the test children were never looked at before the final evaluation.</Caption>
         </figure>
       ) : null}
     </div>
@@ -259,11 +259,11 @@ export function KidModel({ data }: { data: WfData }) {
 function judgeRows(label: string, m: JudgeMetrics | null | undefined) {
   return [
     label,
-    m ? `${int(m.nClips)} clips, ${int(m.nChildren)} children` : "measuring",
-    pct(m?.accuracy) ?? "measuring",
-    pct(m?.balancedAccuracy) ?? "measuring",
-    pct(m?.falseAlarmRate, 1) ?? "measuring",
-    pct(m?.misreadCaught) ?? "measuring",
+    m ? `${int(m.nClips)} clips, ${int(m.nChildren)} children` : "not run",
+    pct(m?.accuracy) ?? "not run",
+    pct(m?.balancedAccuracy) ?? "not run",
+    pct(m?.falseAlarmRate, 1) ?? "not run",
+    pct(m?.misreadCaught) ?? "not run",
   ];
 }
 
@@ -345,7 +345,7 @@ export function Judge({ data }: { data: WfData }) {
             <span className="wf-chart-sub">Each row adds up to 100%. Darker is a larger share of the row.</span>
           </figcaption>
           {dev?.confusion?.length ? <Confusion cells={dev.confusion} /> : <Empty>The confusion lands with the judge&apos;s test run.</Empty>}
-          <Caption>{dev ? `${int(dev.nClips)} clips, ${int(dev.nChildren)} children; ${dev.condition}.` : "Held-out children; measuring."}</Caption>
+          <Caption>{dev ? `${int(dev.nClips)} clips, ${int(dev.nChildren)} children; ${dev.condition}.` : "Held-out children; not run."}</Caption>
         </figure>
 
         <figure className="wf-chart">
@@ -354,7 +354,7 @@ export function Judge({ data }: { data: WfData }) {
             <span className="wf-chart-sub">Balanced accuracy. The shortcut flags a misread only when the text differs from the prompt.</span>
           </figcaption>
           {shortBars.length ? <BarList label="Judge against the shortcut" bars={shortBars} /> : <Empty>The shortcut comparison lands with the judge&apos;s test run.</Empty>}
-          <Caption>{dev ? `${int(dev.nClips)} clips, ${int(dev.nChildren)} children; ${dev.condition}.` : "Held-out children; measuring."}</Caption>
+          <Caption>{dev ? `${int(dev.nClips)} clips, ${int(dev.nChildren)} children; ${dev.condition}.` : "Held-out children; not run."}</Caption>
         </figure>
       </div>
 
@@ -390,7 +390,7 @@ export function Judge({ data }: { data: WfData }) {
           head={["Item type", "Clips", "Accuracy", "Balanced accuracy"]}
           rows={ITEM_ORDER.filter((i) => dev.byItem?.[i as keyof typeof dev.byItem]).map((i) => {
             const b = dev.byItem![i as keyof typeof dev.byItem]!;
-            return [ITEM_LABEL[i], int(b.n), pct(b.accuracy) ?? "measuring", pct(b.balancedAccuracy) ?? "measuring"];
+            return [ITEM_LABEL[i], int(b.n), pct(b.accuracy) ?? "not run", pct(b.balancedAccuracy) ?? "not run"];
           })}
         />
       ) : null}

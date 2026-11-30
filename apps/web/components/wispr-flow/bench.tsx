@@ -244,13 +244,13 @@ export function KidBench({ data }: { data: WfData }) {
           int(r.nClips),
           int(r.nChildren),
           `${int(r.nCorrect)} / ${int(r.nMisread)}`,
-          pct(r.exact) ?? "measuring",
-          cer(r.cer) ?? "measuring",
-          ...(item.includes("L") || item === "letters" ? [pct(r.letterAcc) ?? "measuring"] : []),
-          pct(r.snapRate) ?? "measuring",
-          ...(isHindi ? [pct(r.scriptDevanagari) ?? "measuring"] : []),
-          pct(r.hallucinationRate) ?? "measuring",
-          r.latencyMs ? `${ms(r.latencyMs.median)}, ${ms(r.latencyMs.p90)}` : "measuring",
+          pct(r.exact) ?? "not run",
+          cer(r.cer) ?? "not run",
+          ...(item.includes("L") || item === "letters" ? [pct(r.letterAcc) ?? "not run"] : []),
+          pct(r.snapRate) ?? "not run",
+          ...(isHindi ? [pct(r.scriptDevanagari) ?? "not run"] : []),
+          pct(r.hallucinationRate) ?? "not run",
+          r.latencyMs ? `${ms(r.latencyMs.median)}, ${ms(r.latencyMs.p90)}` : "not timed",
         ])}
       />
       <FlowPending data={data} />
@@ -265,8 +265,8 @@ function FlowPending({ data }: { data: WfData }) {
     <p className="wf-note wf-flow-pending">
       <span className="wf-bar-key" aria-hidden data-tone="flow" data-tag="on" />
       <span>
-        Wispr Flow: sample pending. Test clips played through the Mac&apos;s speakers into Flow, logged on the{" "}
-        <a href="/wispr-flow/bench">capture page</a>; until then no Flow numbers are shown.
+        Wispr Flow: not run in this round. Its sample is test clips played through the Mac&apos;s speakers into Flow, logged on
+        the <a href="/wispr-flow/bench">capture page</a>; no Flow numbers are shown.
       </span>
     </p>
   );
@@ -282,7 +282,7 @@ function DatasetLine({ data }: { data: WfData }) {
     : null;
   return (
     <p className="wf-note">
-      The data: {int(d.children) ?? "measuring"} children in classes 1 to 3, {int(d.clips) ?? "measuring"} clips
+      The data: {int(d.children) ?? "not run"} children in classes 1 to 3, {int(d.clips) ?? "not run"} clips
       {d.hours != null ? `, ${dec(d.hours)} hours` : ""}
       {d.split ? `; split by child: ${int(d.split.asr)} train the Kid ASR head, ${int(d.split.judge)} train the judges, ${int(d.split.dev)} dev, ${int(d.split.test)} test` : ""}
       .{share ? ` Share misread on the test children: ${share}.` : ""}

@@ -149,15 +149,15 @@ export function Scale({ data }: { data: WfData }) {
           <dl className="wf-facts">
             <div>
               <dt>Child-word pairs mastered</dt>
-              <dd>{int(e.mastered) ?? <span className="wf-measuring">measuring</span>}</dd>
+              <dd>{int(e.mastered) ?? <span className="wf-measuring">not run</span>}</dd>
             </div>
             <div>
               <dt>Still in progress</dt>
-              <dd>{int(e.inProgress) ?? <span className="wf-measuring">measuring</span>}</dd>
+              <dd>{int(e.inProgress) ?? <span className="wf-measuring">not run</span>}</dd>
             </div>
             <div>
               <dt>Dictionary words suggested for Flow</dt>
-              <dd>{int(e.dictionarySuggestions) ?? <span className="wf-measuring">measuring</span>}</dd>
+              <dd>{int(e.dictionarySuggestions) ?? <span className="wf-measuring">not run</span>}</dd>
             </div>
             {flags.map(([k, n]) => (
               <div key={k}>

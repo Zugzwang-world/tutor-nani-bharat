@@ -1,5 +1,5 @@
 // The four Learner Mode number files, imported at build time. Every number on /wispr-flow comes from these
-// (docs/CONTRACTS.md, "The numbers"); a null shows as "measuring", and status "placeholder" shows "numbers pending".
+// (docs/CONTRACTS.md, "The numbers"); a null shows as "not run", and status "placeholder" shows "Not run in this round".
 // JSON imports widen literals (0.86, 1, "placeholder") and type empty arrays as never[], hence the casts.
 import benchRaw from "../../../../content/wispr-bench.json";
 import kidRaw from "../../../../content/kid-model.json";

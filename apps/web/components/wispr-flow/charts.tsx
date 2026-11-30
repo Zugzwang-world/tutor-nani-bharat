@@ -12,7 +12,7 @@ export interface Bar {
   label: string;
   sub?: string;
   value: number | null; // 0..max
-  display: string | null; // formatted value, null shows "measuring"
+  display: string | null; // formatted value, null shows "not run"
   tone: Tone;
   tag?: string; // e.g. "indicative"
   tip?: ReactNode; // extra lines for the readout
@@ -63,12 +63,12 @@ export function BarList({ bars, max = 1, markers = [], label }: { bars: Bar[]; m
               </>
             ) : (
               <span className="wf-bar-val wf-measuring" style={{ ["--x" as string]: 0 }}>
-                measuring
+                not run
               </span>
             )}
           </div>
           <div className="wf-tip" role="tooltip">
-            <strong>{b.display ?? "measuring"}</strong>
+            <strong>{b.display ?? "not run"}</strong>
             <span>{b.label}</span>
             {b.tip}
           </div>
@@ -335,7 +335,7 @@ export function Heat({
               {cols.map((c) => {
                 const x = cell(r.key, c.key);
                 if (!x) return <td key={c.key} className="wf-heat-na">·</td>;
-                if (x.v == null) return <td key={c.key} className="wf-heat-na"><span className="wf-measuring">measuring</span></td>;
+                if (x.v == null) return <td key={c.key} className="wf-heat-na"><span className="wf-measuring">not run</span></td>;
                 const step = Math.min(8, Math.max(0, Math.round((x.v / (max || 1)) * 8)));
                 return (
                   <td key={c.key} className="wf-heat-cell" data-step={step} title={x.tip}>
