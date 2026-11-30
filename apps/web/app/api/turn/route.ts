@@ -29,9 +29,10 @@ import { getAllLatest } from "@/lib/files";
 import { needKeys } from "@/lib/keys";
 import { parseMarkers, stripMarkers } from "@/lib/markers";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { FILE_NAMES, TURN_SOURCES, type AgentFile, type BoardState, type Cue, type FileName, type NaniEvent, type Note, type Turn, type TurnEvent, type TurnSource } from "@/lib/types";
+import { FILE_NAMES, TURN_SOURCES, type AgentFile, type BoardState, type Cue, type FileName, type GuardFlag, type LearnerTurnCheck, type NaniEvent, type Note, type Turn, type TurnEvent, type TurnSource } from "@/lib/types";
 import { checkClip, cleanSpeech } from "@/lib/voice/speech";
 import { SentenceSplitter, isAudioMarker } from "@/lib/voice/split";
+import { guardChild, guardNaniSpeech, markersOnly, parseLearner, secondsField } from "./guard-turn";
 import { bridgeKeyterms, buildTurnPrompt } from "./prompt";
 
 export const maxDuration = 60;
@@ -90,6 +91,9 @@ export async function POST(req: Request) {
     lastEvent: json<NaniEvent>(form.get("lastEvent")),
     clockOffsetMs: Number(form.get("clockOffsetMs") ?? 0) || 0,
     source: sourceOf(form.get("source")),
+    learner: parseLearner(form.get("learner")),
+    audioSec: secondsField(form.get("audioSec")),
+    speechSec: secondsField(form.get("speechSec")),
   };
   const timings: Timings = { form: since() };
 
@@ -167,6 +171,9 @@ interface TurnInput {
   lastEvent: NaniEvent | null;
   clockOffsetMs: number;
   source: TurnSource | undefined; // where the words came from (flow, paw, typed); logged, never used to answer
+  learner: LearnerTurnCheck[]; // TN-03: the page's latest word checks (newest last); [] when missing or malformed
+  audioSec: number | undefined; // TN-03: the paw's clip length and its seconds of speech, for Kid Guard's hallucination check
+  speechSec: number | undefined;
 }
 
 async function runTurn(
@@ -220,10 +227,23 @@ async function runTurn(
     timings.stt = Math.round(performance.now() - t);
     childText = snapToTiles(childText, input.board);
   }
+  // ---- Kid Guard (TN-03): from here on only the masked text exists: heard, the prompt, the turn row, the notes,
+  // every log. It runs before the brain request starts (never alongside it); on a text turn it overlaps the
+  // files and turns read that started above, so the synchronous checks add nothing measurable. ----
+  const fromAudio = !input.text.trim();
+  const g = await guardChild(childText, { audio: fromAudio, audioSec: input.audioSec, speechSec: input.speechSec });
+  childText = g.text;
+  const guardFlags: GuardFlag[] = g.flags;
+  timings.guard = g.ms;
+  if (g.flags.length) timings.guardFlags = g.flags.length;
+  if (g.flags.length || g.capped) {
+    console.log(`[turn] kid guard ${JSON.stringify({ kinds: [...new Set(g.flags.map((f) => f.kind))], hallucination: g.hallucination, capped: g.capped, ms: g.ms })}`);
+  }
+  if (ac.signal.aborted) return null;
   emit({ t: "heard", text: childText });
   if (!childText) {
     emit({ t: "fallback", id: "not_heard" });
-    finish({ fallback: "not_heard", audioBytes: input.audio instanceof Blob ? input.audio.size : 0 });
+    finish({ fallback: "not_heard", audioBytes: input.audio instanceof Blob ? input.audio.size : 0, ...(g.hallucination ? { guard: "hallucination" } : {}) });
     return null;
   }
 
@@ -252,7 +272,10 @@ async function runTurn(
     clockOffsetMs: input.clockOffsetMs,
     clock: clockParts(demoNow(input.clockOffsetMs)),
     childText,
+    guardFlags,
+    learner: input.learner,
   });
+  if (input.learner.length) timings.wordChecks = input.learner.length;
 
   // ---- 3 + 4. Brain stream -> sentences -> parallel TTS ----
   const work = new AbortController(); // brain + TTS; also stopped on a voice failure
@@ -269,9 +292,21 @@ async function runTurn(
     w?.();
   };
 
+  // Kid Guard on each of Nani's sentences (who: "nani"), before any voice is spent: a flagged one is dropped, its
+  // markers still go to the wall, and only the flag kinds are logged.
+  const naniDropped: { i: number; kinds: string[] }[] = [];
+  let guardNaniMs = 0;
   const addChunk = (raw: string) => {
-    const speech = cleanSpeech(stripMarkers(raw));
-    const c: Chunk = { i: chunks.length, raw, speech, tts: null, cutAt: since(), emitted: false };
+    let speech = cleanSpeech(stripMarkers(raw));
+    const tg = performance.now();
+    const ng = guardNaniSpeech(speech);
+    guardNaniMs += performance.now() - tg;
+    if (ng.dropped) {
+      naniDropped.push({ i: chunks.length, kinds: ng.kinds });
+      console.warn(`[turn] kid guard dropped Nani's sentence ${chunks.length} ${JSON.stringify(ng.kinds)}`);
+      speech = "";
+    }
+    const c: Chunk = { i: chunks.length, raw: ng.dropped ? markersOnly(raw) : raw, speech, tts: null, cutAt: since(), emitted: false };
     if (speech) {
       const t = performance.now();
       c.tts = tts(speech, { languageCode: TTS_LANGUAGE, signal: AbortSignal.any([work.signal, AbortSignal.timeout(TTS_TIMEOUT_MS)]) }).then((b) => {
@@ -397,6 +432,10 @@ async function runTurn(
     await new Promise<void>((r) => (wake = r));
   }
   await producer;
+  timings.guardNani = Math.round(guardNaniMs * 100) / 100;
+  if (naniDropped.length) timings.guardNaniDropped = naniDropped.length;
+  // What is stored and shown later (the turn row, the parents' notes, the logs): her reply without the dropped sentences.
+  if (naniDropped.length) reply = chunks.map((c) => c.raw).join(" ");
   if (ac.signal.aborted) {
     console.log(`[turn] aborted by client at ${since()} ms after ${sent.length} sentences ${JSON.stringify({ ...timings, ...brainTag(), heard: childText })}`);
     return null;
@@ -438,6 +477,8 @@ async function runTurn(
           board: input.board,
           lastEvent: input.lastEvent,
           newChanges,
+          ...(guardFlags.length || naniDropped.length ? { guard: { child: guardFlags.map((f) => f.kind), naniDropped } } : {}),
+          ...(input.learner.length ? { learner: input.learner } : {}),
           ...(voiceFailed ? { voiceFailed } : {}),
           ...(brainError ? { brainError } : {}),
         },
