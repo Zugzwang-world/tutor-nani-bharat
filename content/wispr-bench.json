@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "partial",
-  "generatedAt": "2026-11-30T15:57:45+0530",
+  "generatedAt": "2026-11-30T16:11:10+0530",
   "command": "uv run scripts/learner/run.py all",
   "credit": "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0.",
   "dataset": {
@@ -3621,7 +3621,10 @@
       "snapRate": 0.125,
       "scriptDevanagari": null,
       "hallucinationRate": 0.0049,
-      "latencyMs": null
+      "latencyMs": {
+        "median": 62.9,
+        "p90": 67.6
+      }
     },
     {
       "system": "kid-asr",
@@ -3906,7 +3909,10 @@
       "snapRate": 0.0701,
       "scriptDevanagari": 1.0,
       "hallucinationRate": 0.0176,
-      "latencyMs": null
+      "latencyMs": {
+        "median": 70.2,
+        "p90": 100.1
+      }
     },
     {
       "system": "kid-asr",
@@ -4156,7 +4162,123 @@
       "latencyMs": null
     }
   ],
-  "examples": [],
+  "examples": [
+    {
+      "target": "O",
+      "item": "CL",
+      "read": "misread",
+      "lines": [
+        {
+          "system": "whisper-small-hf",
+          "text": "Oh"
+        },
+        {
+          "system": "scribe",
+          "text": "Uh. Uh."
+        },
+        {
+          "system": "scribe-keyterm",
+          "text": "Uh. Uh."
+        },
+        {
+          "system": "kid-asr",
+          "text": "p"
+        }
+      ],
+      "judge": {
+        "verdict": "wrong",
+        "score": 0.122
+      }
+    },
+    {
+      "target": "cow",
+      "item": "W",
+      "read": "misread",
+      "lines": [
+        {
+          "system": "whisper-small-hf",
+          "text": "COW"
+        },
+        {
+          "system": "scribe",
+          "text": "C-O-W."
+        },
+        {
+          "system": "kid-asr",
+          "text": "W"
+        }
+      ],
+      "judge": {
+        "verdict": "wrong",
+        "score": 0.022
+      }
+    },
+    {
+      "target": "I like to sing.",
+      "item": "S",
+      "read": "misread",
+      "lines": [
+        {
+          "system": "whisper-small-hf",
+          "text": "I like to sing."
+        },
+        {
+          "system": "kid-asr",
+          "text": "L"
+        }
+      ],
+      "judge": {
+        "verdict": "wrong",
+        "score": 0.004
+      }
+    },
+    {
+      "target": "u",
+      "item": "SL",
+      "read": "misread",
+      "lines": [
+        {
+          "system": "whisper-small-hf",
+          "text": "You"
+        },
+        {
+          "system": "kid-asr",
+          "text": "Q"
+        }
+      ],
+      "judge": {
+        "verdict": "wrong",
+        "score": 0.065
+      }
+    },
+    {
+      "target": "hot",
+      "item": "W",
+      "read": "correct",
+      "lines": [
+        {
+          "system": "whisper-small-hf",
+          "text": "Hot."
+        },
+        {
+          "system": "scribe",
+          "text": "Hot."
+        },
+        {
+          "system": "scribe-keyterm",
+          "text": "Hot."
+        },
+        {
+          "system": "kid-asr",
+          "text": "hot"
+        }
+      ],
+      "judge": {
+        "verdict": "correct",
+        "score": 0.862
+      }
+    }
+  ],
   "guard": {
     "redTeam": {
       "n": 30,
@@ -4184,15 +4306,15 @@
       "source": "clean by construction: 739 whisper-small-hf transcripts of test clips read correctly (classes 1 to 3) whose text equals the prompt after normalising, plus 52 clean cases from content/kid-guard-cases.json"
     },
     "latencyMs": {
-      "median": 0.008,
-      "p90": 0.051
+      "median": 0.01,
+      "p90": 0.066
     }
   },
   "headline": {
     "snapRate": 0.0922,
     "snapSystem": "scribe-keyterm",
-    "judgeBalancedAcc": null,
-    "judgeAcc": null,
+    "judgeBalancedAcc": 0.8655,
+    "judgeAcc": 0.8676,
     "paperBaseline": 0.86,
     "fieldBar": 0.95,
     "children": 303,

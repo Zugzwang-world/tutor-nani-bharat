@@ -113,7 +113,7 @@ Every number below is filled from the JSON. A value that is not measured says "p
 
 <!-- source: content/wispr-bench.json → headline; one sentence -->
 <!-- numbers:headline -->
-9.2% of English misreads by children in classes 1 to 3 were hidden by ElevenLabs Scribe v3 (the item's text as keyterm) (141 misreads, Scribe subset (balanced); partial run), next to ElevenLabs Scribe v3 (no keyterms) 3.6% (221 misreads, Scribe subset (balanced); partial run); the judge's numbers are pending; 303 held-out children and 4,494 clips tested.
+9.2% of English misreads by children in classes 1 to 3 were hidden by ElevenLabs Scribe v3 (the item's text as keyterm) (141 misreads, Scribe subset (balanced); partial run), next to ElevenLabs Scribe v3 (no keyterms) 3.6% (221 misreads, Scribe subset (balanced); partial run); the Learner Judge's accuracy on English sentences is 86.8% (balanced 86.6%) against the paper's 86% and the 95% field bar; 303 held-out children and 4,494 clips tested.
 <!-- /numbers:headline -->
 
 ### English, by system
@@ -183,7 +183,7 @@ Letters, words and sentences, classes 1 to 3, new children, seen and unseen prom
 | kid-asr | letters | class1-3 | all | 2,363 | 288 | 1,955 / 408 | 79.8% | 0.246 | 79.8% | 8.1% | 0.3% | - | test children |
 | kid-asr | English words | class1-3 | all | 578 | 121 | 321 / 257 | 79.1% | 0.154 | - | 16.7% | 0.7% | - | test children |
 | kid-asr | English sentences | class1-3 | all | 136 | 39 | 81 / 55 | 86.4% | 0.075 | - | 25.4% | 2.9% | - | test children |
-| kid-asr | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 80.0% | 0.228 | - | 12.5% | 0.5% | - | test children |
+| kid-asr | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 80.0% | 0.228 | - | 12.5% | 0.5% | 63 ms (p90 68) | test children |
 | kid-asr | all items | class1-3 | seen | 2,493 | 289 | 1,899 / 594 | 86.6% | 0.135 | - | 14.0% | 0.6% | - | test children |
 | kid-asr | all items | class1-3 | unseen | 584 | 244 | 458 / 126 | 52.4% | 0.615 | - | 5.6% | 0.2% | - | test children |
 | kid-asr | capital letters | class1-3 | all | 220 | 147 | 110 / 110 | 80.0% | 0.427 | 80.0% | 8.2% | 1.4% | - | Scribe subset (balanced) |
@@ -226,7 +226,7 @@ Letters and words. Whether each system writes Devanagari or Roman letters is its
 | scribe-keyterm | all items | class1-3 | all | 106 | 44 | 58 / 48 | 34.5% | 2.534 | - | 4.2% | 85.7% | 0.0% | 978 ms (p90 1506) | Scribe subset (balanced); partial run |
 | kid-asr | Hindi letters | class1-3 | all | 812 | 168 | 610 / 202 | 65.6% | 0.397 | 65.6% | 11.9% | 100.0% | 0.6% | - | test children |
 | kid-asr | Hindi words | class1-3 | all | 605 | 130 | 308 / 297 | 61.4% | 0.253 | - | 3.7% | 100.0% | 3.3% | - | test children |
-| kid-asr | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 64.2% | 0.349 | - | 7.0% | 100.0% | 1.8% | - | test children |
+| kid-asr | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 64.2% | 0.349 | - | 7.0% | 100.0% | 1.8% | 70 ms (p90 100) | test children |
 | kid-asr | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 78.6% | 0.216 | - | 8.9% | 100.0% | 1.7% | - | test children |
 | kid-asr | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 16.0% | 0.790 | - | 0.0% | 100.0% | 1.9% | - | test children |
 | kid-asr | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 71.6% | 0.330 | 71.6% | 12.8% | 100.0% | 0.5% | - | Scribe subset (balanced) |
@@ -261,7 +261,13 @@ Text only. No audio is ever shown or played. Each example is a prompt, the exami
 
 <!-- source: content/wispr-bench.json → examples[]; Markdown table -->
 <!-- numbers:examples -->
-pending
+| Target | Item | Examiner | What each system wrote | Judge |
+| --- | --- | --- | --- | --- |
+| O | capital letters | misread | whisper-small-hf: "Oh"; scribe: "Uh. Uh."; scribe-keyterm: "Uh. Uh."; kid-asr: "p" | wrong (0.12) |
+| cow | English words | misread | whisper-small-hf: "COW"; scribe: "C-O-W."; kid-asr: "W" | wrong (0.02) |
+| I like to sing. | English sentences | misread | whisper-small-hf: "I like to sing."; kid-asr: "L" | wrong (0.00) |
+| u | small letters | misread | whisper-small-hf: "You"; kid-asr: "Q" | wrong (0.07) |
+| hot | English words | correct | whisper-small-hf: "Hot."; scribe: "Hot."; scribe-keyterm: "Hot."; kid-asr: "hot" | correct (0.86) |
 <!-- /numbers:examples -->
 
 ### The Learner Judge (H2)
@@ -272,6 +278,9 @@ Test children, the examiner's label as the truth, the on-device judge and the cl
 <!-- numbers:judge-test -->
 | Judge | Condition | n clips | n children | correct / misread | Accuracy | Balanced accuracy | False alarms | Misreads caught |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Learner Judge (on device) | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | 86.6% | 86.7% | 8.5% | 86.8% |
+| Shortcut: OpenAI Whisper small (transformers, greedy, no prompt) text equals the prompt | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | - | 60.6% | - | - |
+| Shortcut: Kid ASR head (ours: Whisper base + LoRA) text equals the prompt | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | - | 82.6% | - | - |
 | Cloud judge (Scribe features) | test children (held out), Scribe v3 without keyterms on raw clips; the credit-limited Scribe subset: whole children, English words and sentences first | 572 | 110 | 303 / 269 | 68.4% | 69.7% | 5.6% | 92.9% |
 <!-- /numbers:judge-test -->
 
@@ -279,7 +288,7 @@ Test children, the examiner's label as the truth, the on-device judge and the cl
 
 <!-- source: content/wispr-bench.json → headline.{judgeAcc,judgeBalancedAcc,paperBaseline,fieldBar}; one sentence -->
 <!-- numbers:judge-paper -->
-pending
+On English sentences read by the test children in classes 1 to 3, the on-device judge's accuracy is 86.8% (balanced 86.6%), against the paper's 86% on a different test set; it is 8.2 points below the 95% the paper says field use needs.
 <!-- /numbers:judge-paper -->
 
 ### The hypotheses
@@ -291,8 +300,8 @@ H1 to H5, written before training (the claims are in [MODEL_CARD.md](MODEL_CARD.
 | Hypothesis | Held | Result |
 | --- | --- | --- |
 | H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding. The head itself is Whisper base + LoRA, the size the timing chose (TN-03 C1); it is also compared with untuned Whisper base. | yes | Held. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on words only, since on letters it scores the format, not the hearing): on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 25.2% (word CER 2.248) for the untuned OpenAI Whisper small (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 41.5% (word CER 3.291). Against the head's own untuned base size: on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 15.9% (word CER 2.963) for the untuned OpenAI Whisper base (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 36.7% (word CER 3.393). |
-| H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. The judge has not run yet, so the misreads it recovers are pending. |
+| H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | yes | Held. On test children in classes 1 to 3 (4,494 clips, 303 children) the judge's balanced accuracy is 86.7%, with 8.5% false alarms and 86.8% of misreads caught; balanced accuracy 86.7% against 60.6% for the shortcut with base Whisper small (4,494 clips, 303 children); 81.6% against 62.9% for the shortcut with Scribe (572 clips, 110 children); 81.3% against 70.0% for the shortcut with Scribe with keyterm (368 clips, 70 children); on English sentences its accuracy is 86.8% (136 clips) against the paper's 86% (a different test set), 8.2 points below the 95% field bar. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | no | Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->
@@ -303,7 +312,19 @@ Every held-out test child, replayed through Learner Mode in order: the words mas
 
 <!-- source: content/learner-engine.json → all fields; one sentence plus a Markdown table -->
 <!-- numbers:engine -->
-pending
+In a replay of held-out children from a public dataset, 303 children made 4,494 checks: 2,995 words mastered and 1,499 in progress; the judge caught 1,058 mistakes, 5 of which a dictation system had hidden; 623 Dictionary suggestions.
+
+| Checks so far | Share mastered |
+| --- | --- |
+| 1 | 60.4% |
+| 2 | 61.1% |
+| 3 | 62.0% |
+| 5 | 63.9% |
+| 8 | 67.6% |
+| 10 | 69.1% |
+| 15 | 73.0% |
+| 20 | 71.3% |
+| 25 | 60.3% |
 <!-- /numbers:engine -->
 
 ## The Wispr Flow sample (pending: a founder step)

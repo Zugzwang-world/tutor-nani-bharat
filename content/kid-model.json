@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "partial",
+  "status": "measured",
   "name": "Kid Learner Model",
   "base": "openai/whisper-base",
   "lora": {
@@ -502,7 +502,10 @@
         "snapRate": 0.125,
         "scriptDevanagari": null,
         "hallucinationRate": 0.0049,
-        "latencyMs": null
+        "latencyMs": {
+          "median": 62.9,
+          "p90": 67.6
+        }
       },
       {
         "system": "kid-asr",
@@ -787,7 +790,10 @@
         "snapRate": 0.0701,
         "scriptDevanagari": 1.0,
         "hallucinationRate": 0.0176,
-        "latencyMs": null
+        "latencyMs": {
+          "median": 70.2,
+          "p90": 100.1
+        }
       },
       {
         "system": "kid-asr",
@@ -1038,7 +1044,206 @@
       }
     ]
   },
-  "judge": null,
+  "judge": {
+    "features": [
+      "ll_tgt_mean",
+      "ll_tgt_sum",
+      "ll_dec_mean",
+      "ll_dec_sum",
+      "ll_diff_mean",
+      "ll_diff_sum",
+      "n_tgt",
+      "n_dec",
+      "edit",
+      "sound",
+      "match",
+      "len_ratio",
+      "log_duration",
+      "item_CL",
+      "item_SL",
+      "item_W",
+      "item_S",
+      "item_L",
+      "item_WD",
+      "lang_hi"
+    ],
+    "classifier": "logistic regression on the Kid ASR head's log-likelihoods and distances",
+    "thresholds": {
+      "wrong": 0.214459,
+      "correct": 0.418214
+    },
+    "test": {
+      "condition": "test children (held out), classes 1 to 3, seen and unseen prompts",
+      "nClips": 4494,
+      "nChildren": 303,
+      "nCorrect": 3275,
+      "nMisread": 1219,
+      "accuracy": 0.866,
+      "balancedAccuracy": 0.8666,
+      "falseAlarmRate": 0.0846,
+      "misreadCaught": 0.8679,
+      "verdicts": {
+        "correct": 2995,
+        "close": 252,
+        "wrong": 1247
+      },
+      "confusion": [
+        {
+          "label": "correct",
+          "verdict": "correct",
+          "n": 2834
+        },
+        {
+          "label": "correct",
+          "verdict": "close",
+          "n": 164
+        },
+        {
+          "label": "correct",
+          "verdict": "wrong",
+          "n": 277
+        },
+        {
+          "label": "misread",
+          "verdict": "correct",
+          "n": 161
+        },
+        {
+          "label": "misread",
+          "verdict": "close",
+          "n": 88
+        },
+        {
+          "label": "misread",
+          "verdict": "wrong",
+          "n": 970
+        }
+      ],
+      "byItem": {
+        "CL": {
+          "n": 1403,
+          "accuracy": 0.9052,
+          "balancedAccuracy": 0.9072
+        },
+        "SL": {
+          "n": 960,
+          "accuracy": 0.9198,
+          "balancedAccuracy": 0.8751
+        },
+        "W": {
+          "n": 578,
+          "accuracy": 0.8166,
+          "balancedAccuracy": 0.817
+        },
+        "S": {
+          "n": 136,
+          "accuracy": 0.8676,
+          "balancedAccuracy": 0.8655
+        },
+        "L": {
+          "n": 812,
+          "accuracy": 0.7968,
+          "balancedAccuracy": 0.8085
+        },
+        "WD": {
+          "n": 605,
+          "accuracy": 0.8298,
+          "balancedAccuracy": 0.8313
+        }
+      },
+      "shortcut": [
+        {
+          "system": "whisper-small-hf",
+          "balancedAccuracy": 0.6059
+        },
+        {
+          "system": "kid-asr",
+          "balancedAccuracy": 0.8264
+        }
+      ]
+    },
+    "dev": {
+      "condition": "dev children, seen prompts (the classifier and thresholds were chosen here)",
+      "nClips": 1852,
+      "nChildren": 152,
+      "nCorrect": 1318,
+      "nMisread": 534,
+      "accuracy": 0.9055,
+      "balancedAccuracy": 0.893,
+      "falseAlarmRate": 0.0501,
+      "misreadCaught": 0.8633,
+      "verdicts": {
+        "correct": 1289,
+        "close": 84,
+        "wrong": 479
+      },
+      "confusion": [
+        {
+          "label": "correct",
+          "verdict": "correct",
+          "n": 1216
+        },
+        {
+          "label": "correct",
+          "verdict": "close",
+          "n": 36
+        },
+        {
+          "label": "correct",
+          "verdict": "wrong",
+          "n": 66
+        },
+        {
+          "label": "misread",
+          "verdict": "correct",
+          "n": 73
+        },
+        {
+          "label": "misread",
+          "verdict": "close",
+          "n": 48
+        },
+        {
+          "label": "misread",
+          "verdict": "wrong",
+          "n": 413
+        }
+      ],
+      "byItem": {
+        "CL": {
+          "n": 590,
+          "accuracy": 0.9153,
+          "balancedAccuracy": 0.903
+        },
+        "SL": {
+          "n": 357,
+          "accuracy": 0.9552,
+          "balancedAccuracy": 0.9371
+        },
+        "W": {
+          "n": 249,
+          "accuracy": 0.8394,
+          "balancedAccuracy": 0.8292
+        },
+        "S": {
+          "n": 77,
+          "accuracy": 0.8701,
+          "balancedAccuracy": 0.8617
+        },
+        "L": {
+          "n": 328,
+          "accuracy": 0.8963,
+          "balancedAccuracy": 0.8821
+        },
+        "WD": {
+          "n": 251,
+          "accuracy": 0.9004,
+          "balancedAccuracy": 0.902
+        }
+      },
+      "shortcut": null
+    }
+  },
   "hypotheses": [
     {
       "id": "H1",
@@ -1049,14 +1254,14 @@
     {
       "id": "H2",
       "claim": "On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%.",
-      "held": null,
-      "result": "not measured yet: the judge has not run on the Kid ASR head's features"
+      "held": true,
+      "result": "Held. On test children in classes 1 to 3 (4,494 clips, 303 children) the judge's balanced accuracy is 86.7%, with 8.5% false alarms and 86.8% of misreads caught; balanced accuracy 86.7% against 60.6% for the shortcut with base Whisper small (4,494 clips, 303 children); 81.6% against 62.9% for the shortcut with Scribe (572 clips, 110 children); 81.3% against 70.0% for the shortcut with Scribe with keyterm (368 clips, 70 children); on English sentences its accuracy is 86.8% (136 clips) against the paper's 86% (a different test set), 8.2 points below the 95% field bar."
     },
     {
       "id": "H3",
       "claim": "Every system's snap rate, and how many hidden misreads the judge recovers.",
-      "held": null,
-      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. The judge has not run yet, so the misreads it recovers are pending."
+      "held": false,
+      "result": "Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125."
     },
     {
       "id": "H4",
@@ -1078,7 +1283,10 @@
   },
   "onDevice": {
     "service": "http://127.0.0.1:8765/check",
-    "latencyMs": null
+    "latencyMs": {
+      "median": 63.8,
+      "p90": 83.5
+    }
   },
   "credit": "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0."
 }

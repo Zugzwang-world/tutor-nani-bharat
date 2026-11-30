@@ -137,6 +137,9 @@ Test children (held out), the examiner's label as the truth. Accuracy and balanc
 <!-- numbers:judge-test -->
 | Judge | Condition | n clips | n children | correct / misread | Accuracy | Balanced accuracy | False alarms | Misreads caught |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Learner Judge (on device) | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | 86.6% | 86.7% | 8.5% | 86.8% |
+| Shortcut: OpenAI Whisper small (transformers, greedy, no prompt) text equals the prompt | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | - | 60.6% | - | - |
+| Shortcut: Kid ASR head (ours: Whisper base + LoRA) text equals the prompt | test children (held out), classes 1 to 3, seen and unseen prompts | 4,494 | 303 | 3,275 / 1,219 | - | 82.6% | - | - |
 | Cloud judge (Scribe features) | test children (held out), Scribe v3 without keyterms on raw clips; the credit-limited Scribe subset: whole children, English words and sentences first | 572 | 110 | 303 / 269 | 68.4% | 69.7% | 5.6% | 92.9% |
 <!-- /numbers:judge-test -->
 
@@ -144,7 +147,7 @@ The thresholds were chosen on the dev children:
 
 <!-- source: content/kid-model.json → judge.thresholds and judge.dev; one sentence -->
 <!-- numbers:judge-dev -->
-pending
+Chosen on the dev children only (1,852 clips, 152 children, seen prompts): a score under 0.214 is "wrong" (false alarms on dev 5.0%, the cap is 5%), a score of 0.418 or more is "correct", and between is "close"; dev balanced accuracy 89.3%.
 <!-- /numbers:judge-dev -->
 
 ### The hypotheses
@@ -162,8 +165,8 @@ These were written before any training, in brief TN-03 (committed as d78b759 on 
 | Hypothesis | Held | Result |
 | --- | --- | --- |
 | H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding. The head itself is Whisper base + LoRA, the size the timing chose (TN-03 C1); it is also compared with untuned Whisper base. | yes | Held. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on words only, since on letters it scores the format, not the hearing): on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 25.2% (word CER 2.248) for the untuned OpenAI Whisper small (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 41.5% (word CER 3.291). Against the head's own untuned base size: on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 15.9% (word CER 2.963) for the untuned OpenAI Whisper base (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 36.7% (word CER 3.393). |
-| H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. The judge has not run yet, so the misreads it recovers are pending. |
+| H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | yes | Held. On test children in classes 1 to 3 (4,494 clips, 303 children) the judge's balanced accuracy is 86.7%, with 8.5% false alarms and 86.8% of misreads caught; balanced accuracy 86.7% against 60.6% for the shortcut with base Whisper small (4,494 clips, 303 children); 81.6% against 62.9% for the shortcut with Scribe (572 clips, 110 children); 81.3% against 70.0% for the shortcut with Scribe with keyterm (368 clips, 70 children); on English sentences its accuracy is 86.8% (136 clips) against the paper's 86% (a different test set), 8.2 points below the 95% field bar. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | no | Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->
@@ -208,7 +211,7 @@ The adapter weights are /Users/hrishikesh/code/tutor-nani-bharat-data/models/kid
 
 <!-- source: content/kid-model.json → onDevice.latencyMs; one sentence -->
 <!-- numbers:onDevice -->
-pending
+On this Mac the Kid ASR head takes a median of 64 ms per clip (p90 84 ms), timed one clip at a time; the service answers at http://127.0.0.1:8765/check.
 <!-- /numbers:onDevice -->
 
 ## How Wispr Flow would retrain it

@@ -1,21 +1,136 @@
 {
   "version": 1,
-  "status": "partial",
+  "status": "measured",
   "label": "a replay of held-out children from a public dataset",
-  "children": null,
-  "wordsChecked": null,
-  "mastered": null,
-  "inProgress": null,
-  "mistakesCaught": null,
-  "hiddenByDictation": null,
-  "dictionarySuggestions": null,
+  "children": 303,
+  "wordsChecked": 4494,
+  "mastered": 2995,
+  "inProgress": 1499,
+  "mistakesCaught": 1058,
+  "hiddenByDictation": 5,
+  "dictionarySuggestions": 623,
   "guardFlags": {
     "crude": 12,
-    "hallucination": 1053,
+    "hallucination": 1116,
     "personal": 0,
     "borderline": 39,
     "topic": 0
   },
-  "masteryCurve": null,
-  "children_examples": null
+  "masteryCurve": [
+    {
+      "checks": 1,
+      "masteredShare": 0.604
+    },
+    {
+      "checks": 2,
+      "masteredShare": 0.6109
+    },
+    {
+      "checks": 3,
+      "masteredShare": 0.6202
+    },
+    {
+      "checks": 5,
+      "masteredShare": 0.6391
+    },
+    {
+      "checks": 8,
+      "masteredShare": 0.6761
+    },
+    {
+      "checks": 10,
+      "masteredShare": 0.6907
+    },
+    {
+      "checks": 15,
+      "masteredShare": 0.7296
+    },
+    {
+      "checks": 20,
+      "masteredShare": 0.7127
+    },
+    {
+      "checks": 25,
+      "masteredShare": 0.6029
+    }
+  ],
+  "children_examples": [
+    {
+      "child": "k-0765",
+      "mastered": [
+        "खुश",
+        "झोला",
+        "A",
+        "J",
+        "Q",
+        "R",
+        "E",
+        "h"
+      ],
+      "inProgress": [
+        "गाना",
+        "मोती",
+        "पैर",
+        "fan"
+      ],
+      "caught": 1
+    },
+    {
+      "child": "k-0368",
+      "mastered": [
+        "म",
+        "क",
+        "ल",
+        "ब",
+        "थ",
+        "Q",
+        "O",
+        "R"
+      ],
+      "inProgress": [
+        "A",
+        "x",
+        "sun",
+        "lip",
+        "bus"
+      ],
+      "caught": 4
+    },
+    {
+      "child": "k-1520",
+      "mastered": [
+        "म",
+        "च",
+        "D"
+      ],
+      "inProgress": [
+        "न",
+        "र",
+        "स",
+        "L",
+        "T",
+        "G",
+        "X"
+      ],
+      "caught": 4
+    },
+    {
+      "child": "k-0733",
+      "mastered": [
+        "ल",
+        "क",
+        "म",
+        "A",
+        "O"
+      ],
+      "inProgress": [
+        "श",
+        "न",
+        "J",
+        "R",
+        "Q"
+      ],
+      "caught": 4
+    }
+  ]
 }
