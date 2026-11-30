@@ -109,7 +109,10 @@
   padding: 0 22px;
 }
 .sc6-plate-body .wf-hero {
-  min-height: 0;
+  padding: 18px 0 32px;
+}
+.sc6-plate-body .wf-h1 {
+  font-size: clamp(32px, 4vw, 52px);
 }
 
 /* the closing */
