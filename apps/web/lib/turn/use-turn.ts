@@ -57,15 +57,13 @@ export interface TurnCore {
 const NANI_AUDIO_EYES = new Set(["speaking", "thinking", "calling"]);
 
 /**
- * The shadow recording is on for people. Under automation (Playwright's fake mic beeps, which would start word
- * checks and change Nani's replies in the self-test gate) it is off unless `?shadow=1`; `?shadow=0` turns it off anywhere.
+ * The shadow recording (Learner Mode's audio for word checks) is opt-in: on only with `?shadow=1` (DEMO v2's learner
+ * moment). Off by default, so the stage behaves exactly as the 15-step gate tested it, and no local-network prompt or
+ * word card appears unasked on the projector (TN-03 run call, the reviewer's pass). Paw turns are still checked.
  */
 function shadowWanted(): boolean {
   if (typeof window === "undefined") return false;
-  const q = new URLSearchParams(window.location.search).get("shadow");
-  if (q === "0") return false;
-  if (q === "1") return true;
-  return !navigator.webdriver;
+  return new URLSearchParams(window.location.search).get("shadow") === "1";
 }
 
 /** Kid Guard's synchronous screen: what a person sees of his words. */

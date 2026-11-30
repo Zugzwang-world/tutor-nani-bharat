@@ -80,7 +80,9 @@ test("the real guard (lib/learner/guard.ts) on the same line: masked once lane L
   const casesPath = `${ROOT}content/kid-guard-cases.json`;
   if (!existsSync(casesPath)) return console.log("# content/kid-guard-cases.json not here yet");
   const cases = JSON.parse(readFileSync(casesPath, "utf8"));
-  const list = (cases.cases ?? cases).filter((c) => c && (c.flagged ?? c.expectFlag ?? c.expect?.flagged) === true);
+  // L2's schema: {set: "redteam"|"holdout"|"clean", kind, b64, flags: [...], safe}. Only the tuned red-team set is
+  // expected to be caught in full by the synchronous checks (the holdout set measures H4 and is not 100%).
+  const list = (cases.cases ?? cases).filter((c) => c && c.set === "redteam" && Array.isArray(c.flags) && c.flags.length > 0 && c.kind !== "hallucination");
   let n = 0;
   for (const c of list.slice(0, 40)) {
     const b64 = c.input_b64 ?? c.text_b64 ?? c.b64 ?? c.input;

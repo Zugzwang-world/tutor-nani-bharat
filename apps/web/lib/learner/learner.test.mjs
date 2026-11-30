@@ -63,9 +63,10 @@ test("targets: today's bridge words in Flow's text, either script; else the one 
   const pairs = C.bridgePairs(planner);
   assert.ok(pairs.some((p) => p.en === "Moon" && p.hi.includes("chand")));
   assert.deepEqual(C.defaultTargets("Nani, moon kitna bada hai?", pairs), ["Moon"]);
-  assert.deepEqual(C.defaultTargets("Chand!", pairs), ["Moon"]);
+  assert.deepEqual(C.defaultTargets("Chand!", pairs), []); // a Hindi answer is not an attempt at the English word
   assert.deepEqual(C.defaultTargets("मून", pairs), ["Moon"]);
-  assert.deepEqual(C.defaultTargets("Cat.", pairs), ["Cat"]);
+  assert.deepEqual(C.defaultTargets("Cat.", pairs), []);
+  assert.deepEqual(C.defaultTargets("M!", pairs), ["M"]);
   assert.deepEqual(C.defaultTargets("mujhe kahani sunao", pairs), []);
 });
 

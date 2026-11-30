@@ -34,19 +34,20 @@ export function romanWords(text: string): string[] {
 const sameWord = (a: string, b: string) => a === b || romanKey(a) === romanKey(b) || (soundKey(a) !== "" && soundKey(a) === soundKey(b));
 
 /**
- * The default targets: today's bridge words that Flow's text mentions, in English or in Hindi, in either script
- * ("Chand!" or "मून" -> Moon). None found and Flow wrote one letter or one word: that, as the target. Else none.
+ * The default targets: today's bridge words whose English form Flow's text contains, in either script ("Moon" or
+ * "मून" -> Moon). A Hindi answer ("Chand!") is not an attempt at the English word, so it is never checked against it
+ * (TN-03 run call, the reviewer's pass). None found and Flow wrote one Roman letter: that letter. Else none.
  */
 export function defaultTargets(flowText: string, pairs: BridgePair[]): string[] {
   const ws = romanWords(flowText);
   const out: string[] = [];
   for (const p of pairs) {
-    const forms = [p.en, ...p.hi].map((f) => normText(f, "en")).filter(Boolean);
+    const forms = [p.en].map((f) => normText(f, "en")).filter(Boolean);
     if (ws.some((w) => forms.some((f) => sameWord(w, f)))) out.push(p.en);
   }
   if (out.length) return [...new Set(out)].slice(0, 5);
-  const raw = normText(stripTags(flowText), "en").split(" ").filter(Boolean);
-  if (raw.length === 1) return [stripTags(flowText).replace(/[.!?,]+$/g, "").trim()];
+  const one = stripTags(flowText).replace(/[.!?,]+$/g, "").trim();
+  if (/^[A-Za-z]$/.test(one)) return [one];
   return [];
 }
 
