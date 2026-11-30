@@ -1,0 +1,111 @@
+/* Chapter 3, "He speaks": the step trail. Plain CSS, sc3- prefix; tokens from story.css (.sty) with fallbacks. */
+.sc3 {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.sc3-trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  counter-reset: sc3;
+}
+.sc3-step {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 12px 14px;
+  border-radius: var(--sty-radius, 14px);
+  background: var(--sty-card, #fffaf2);
+  border: 1px solid var(--sty-line, #e6dccb);
+  opacity: 0.45;
+  transform: translateY(4px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+  min-width: 0;
+}
+.sc3-step[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.sc3-step::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--sty-nani, #b0560e);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.sc3-step[data-now]::after {
+  opacity: 1;
+}
+.sc3-step:nth-child(n + 3):nth-child(-n + 4) {
+  --sc3-tone: var(--sty-cloud, #1d6b73);
+}
+.sc3-n {
+  font-family: var(--sty-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--sc3-tone, var(--sty-nani, #b0560e));
+}
+.sc3-step b {
+  font-family: var(--sty-font-head, inherit);
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--sty-ink, #2b2118);
+}
+.sc3-step small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--sty-muted, #6b5d4f);
+}
+.sc3-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+.sc3-try,
+.sc3-honest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.sc3-try-k {
+  margin-right: 2px;
+}
+.sc3-line {
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .sc3-trail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .sc3-trail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sc3-step {
+    padding: 10px;
+  }
+  .sc3-step b {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc3-step,
+  .sc3-step::after {
+    transition: none;
+  }
+}
