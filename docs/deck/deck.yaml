@@ -55,6 +55,78 @@ slides:
       - The repo starts with one Docker Compose command and no keys; features that need a key say "key not set".
     notes: "To do after the last gate: refresh the numbers from docs/SELFTEST.md (docs/deck/numbers.md says how) and replace the 28 Nov bullet with the final gate's result, then add the time from Flow's paste to Nani's first sentence as a new key. Do not quote a number that is not in numbers.json."
 
+  # ---- Learner Mode for Wispr Flow (TN-03). Every number is a {{LEARNER_*}} key from docs/deck/numbers.json, written by
+  # `node scripts/wispr/numbers.mjs` from content/*.json. A key that reads "pending" means the bench has not measured it:
+  # do not ship the deck while any of these slides shows the word pending. Where each key comes from: scripts/wispr/numbers.mjs (LEARNER_KEYS).
+  - layout: Title and Content
+    title: "Learner Mode: what dictation hides"
+    bullets:
+      - "Dictation answers \"what did he say?\" and fixes it. A child learning English needs another question answered: did he say the word he was trying to say?"
+      - "Flow writes \"Moon\" when he said \"mun\". A teacher needs to know he said \"mun\"."
+      - "We call it a snap when a system's text equals the prompt on a clip the examiner marked misread. On held-out children, a dictation system snapped on {{LEARNER_SNAP_RATE}} of misread clips ({{LEARNER_SNAP_SYSTEM}})."
+      - "Learner Mode is what Wispr Flow could put in its product to win India's children who learn English from their home language. Nani is the first app on it."
+      - "{{LEARNER_CREDIT}}"
+    notes: "The headline is Wispr Flow, not Nani's AI. The demo walks a live Nani session first and /wispr-flow is the payoff. The snap rate is for one named system on held-out children in classes 1 to 3; the page shows every system. Never say it is a study of children learning."
+
+  - layout: Title and Content
+    title: The Kid Learner Model
+    bullets:
+      - "OpenAI Whisper small ({{LEARNER_MODEL_BASE}}) with two heads. Kid ASR is a LoRA fine-tune on children's voices that hears what he meant. The Learner Judge checks the target word against the audio and says correct, close or wrong."
+      - "It runs on the stage Mac, about {{LEARNER_ONDEVICE_MS}} a clip, so the child's audio stays on the Mac. A cloud judge on Vercel is the fallback."
+      - "It never tells a child he is wrong unless it is sure: between the thresholds Nani says \"phir se bolo\". On held-out children, {{LEARNER_FALSE_ALARM}} of correct readings were judged wrong, and {{LEARNER_MISREADS_CAUGHT}} of misreads were caught."
+      - "Trained on correct readings of children in classes 1 to 3 (which stand for ages 5 to 8; no exact ages are claimed). The weights stay on the Mac under the dataset's non-commercial licence."
+      - "{{LEARNER_CREDIT}}"
+    notes: "Two heads on one base. The judge trains on children the hearing head never saw. Say it is a research prototype. If the base reads whisper-base, training time forced it (DECISIONS)."
+
+  - layout: Title and Content
+    title: Kid Bench
+    bullets:
+      - "Real Indian children reading aloud, from the public ASER dataset: {{LEARNER_TEST_CHILDREN}} held-out children and {{LEARNER_TEST_CLIPS}} clips on the test side. English letters, words and sentences; Hindi letters and words."
+      - "Split by child, never by clip, with two test conditions: new children on prompts seen in training, and on prompts held out."
+      - "Systems: OpenAI Whisper small and base, the Vaani Hindi Whisper, ElevenLabs Scribe with and without the target word, our Kid ASR head, and an indicative Wispr Flow sample ({{LEARNER_FLOW_SAMPLE_N}} played through a speaker; snap rate {{LEARNER_FLOW_SNAP_RATE}})."
+      - "Hypotheses, written before training. H1, the Kid ASR head beats base Whisper small: {{LEARNER_H1}}. H2, the judge beats \"his text equals the prompt\": {{LEARNER_H2}}. H3, snap rates reported: {{LEARNER_H3}}. H4, Kid Guard: {{LEARNER_H4}}. H5, per-child gains (stretch): {{LEARNER_H5}}."
+      - "{{LEARNER_CREDIT}}"
+    notes: "Say plainly which hypotheses did not hold. The Flow sample is indicative: 50 clips through a speaker, in one setting, on one day. The 14-clip spot check is never evidence."
+
+  - layout: Title and Content
+    title: The judge against the dataset paper
+    bullets:
+      - "The paper behind the dataset reports {{LEARNER_PAPER_BASELINE}} for English and says field use needs more than {{LEARNER_FIELD_BAR}}. Its test is a different one: it decides whether a child is at sentence level, from a commercial service's transcript, with a random forest."
+      - "Our judge decides per clip, on held-out children. On English sentences: accuracy {{LEARNER_JUDGE_ACC}}, balanced accuracy {{LEARNER_JUDGE_BAL_ACC}}."
+      - "Against the paper's {{LEARNER_PAPER_BASELINE}}: {{LEARNER_JUDGE_VS_PAPER}}. Distance from the {{LEARNER_FIELD_BAR}} the paper says field use needs: {{LEARNER_JUDGE_GAP_TO_BAR}}."
+      - "The comparison is for reference and is not like for like."
+      - "{{LEARNER_CREDIT}}"
+    notes: "Read the paper's two numbers exactly: 86% is in its abstract, the 95% target is in its section 4.2. Do not call ours a win unless the page says so, and never without the not-like-for-like line."
+
+  - layout: Title and Content
+    title: Kid Guard
+    bullets:
+      - "It screens what children's speech turns into before anyone sees it: crude words in Hindi, English and Hinglish in both scripts, text a recogniser invented on silence or long pauses, and phone numbers and addresses. It screens Nani's own replies too."
+      - "Why: Whisper can add text that was never said (its own model card says so), and research finds more of it around long pauses. A child pauses."
+      - "On our own red-team set it caught {{LEARNER_GUARD_CATCH}}. On clean test transcripts it raised false alarms on {{LEARNER_GUARD_FALSE_ALARM}}."
+      - "Our red-team set is one we wrote, so it is a floor on what we missed and not a promise. The word list is stored only as hashes, so no crude word is in the repo or on any page."
+      - "{{LEARNER_CREDIT}}"
+    notes: "Never read an example out loud. The page and the docs describe them and do not quote them. A guard is a filter, not a review by a person, and a child-safety specialist should check it before it meets a real child."
+
+  - layout: Title and Content
+    title: "At scale: the data engine"
+    bullets:
+      - "Every child gets a word profile: words mastered, words in progress, and the mistakes caught that a dictation tool hid. The profile writes suggested words for Flow's Dictionary and tells Nani what to practise next."
+      - "A replay of held-out children from a public dataset: {{LEARNER_ENGINE_CHILDREN}} children, {{LEARNER_ENGINE_WORDS}} words checked, {{LEARNER_ENGINE_CAUGHT}} mistakes caught, {{LEARNER_ENGINE_HIDDEN}} of them hidden by dictation."
+      - "It shows what the loop does at scale. It is not a study of children getting better."
+      - "{{LEARNER_CREDIT}}"
+    notes: "Say \"a replay of held-out children from a public dataset\" every time. No session audio is stored; the profile holds text and verdicts only."
+
+  - layout: Title and Content
+    title: What Wispr Flow can ship
+    bullets:
+      - "A Learner Mode switch: what he said, what he meant, and the gap, alongside the text."
+      - "Per-child dictionary context on each turn, and Kid Guard as a post-processing step."
+      - "Defaults for a child: \"Improve the model for everyone\" off (Wispr says it was called Privacy Mode before), and the judge on the device. Flow's transcription always happens in the cloud, so the device is the part that stays at home."
+      - "Kids' profiles held by a parent need Flow to change its terms: the consumer terms set the minimum age at 13 in the United States and 16 elsewhere, and the business terms say not for children under 13. This is a proposal."
+      - "The recipe and the data engine, so Flow can train its own Kid Learner Model on consented data from parents. Our weights prove the recipe on public research data under a non-commercial licence."
+    notes: "Open the For Wispr Flow section of docs/learner/BENCH.md. Read the age terms exactly; they were opened on 30 Nov 2026 (docs/LOOKUPS.md). The personal-account default for \"Improve the model\" and Dictation Cloud Storage are not stated on Wispr's page, so do not claim them."
+
   - layout: Title and Content
     title: Testing it with real users
     bullets:
@@ -131,6 +203,7 @@ slides:
     title: Round 3 and honest notes
     bullets:
       - "Round 3 ideas, not built or tested: a Flow API adapter on the server (needs Wispr's approval), Flow notes read through Flow's MCP server, and Notetaker bringing a parents' conversation into the chat."
+      - "Learner Mode is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: the weights stay on the stage Mac, the Flow numbers are an indicative sample, and Flow's own terms do not allow an account for a child of 5 to 8."
       - "Nani's voice is a library stand-in, not a clone of the family's grandma."
       - "The earlier weeks in the progress report are sample history; today is live."
       - "This build has no hardware: the child's side runs in the browser."
