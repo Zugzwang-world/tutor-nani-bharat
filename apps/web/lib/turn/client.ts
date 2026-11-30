@@ -8,7 +8,7 @@
 // file has only type imports, so the plain-Node harness (turn.test.mjs) loads it as it is.
 import type { readKeyNotSet } from "@/lib/keys";
 import type { naniLog } from "@/lib/nani-log";
-import type { BoardState, Cue, FallbackId, NaniEvent, TurnEvent, TurnSource, WallEvent } from "@/lib/types";
+import type { BoardState, Cue, FallbackId, LearnerResult, LearnerTurnCheck, LearnerVerdict, NaniEvent, TurnEvent, TurnSource, WallEvent } from "@/lib/types";
 import type { Clip, NaniPlayer } from "@/lib/voice/player";
 import type { Recorder } from "./recorder";
 
@@ -72,6 +72,29 @@ export interface TalkStats {
   notice?: string; // "Key not set: …": the server has no voice or brain key (lib/keys.ts)
 }
 
+/** His line's audio for a Learner Mode check: the shadow recording, trimmed, as a 16 kHz mono WAV. */
+export interface LearnerCut {
+  audio: Blob;
+  /** The window cut from the mic buffer, before trimming (s). */
+  audioSec: number;
+  /** Seconds of detected speech in it. */
+  speechSec: number;
+}
+
+/**
+ * TN-03 Learner Mode (TN-02 C6: the check never slows Nani). Optional: without it the client is as before.
+ * The check starts when the server's `heard` line arrives (the turn's request is already out) and is never awaited.
+ */
+export interface LearnerDeps {
+  /** lib/learner/client.ts checkLearner: the on-device service, else /api/learner. Null when neither answered. */
+  check: (req: { audio: Blob; flowText: string; targets?: string[] }) => Promise<LearnerResult | null>;
+  /**
+   * Cut his line from the shadow recording: a Flow line up to the paste (from the end of Nani's last audio, or about
+   * 12 s back), or the paw's own window. Null when there is none (no mic buffer, Nani was talking, under 0.3 s of speech).
+   */
+  cut?: (w: { source: TurnSource; to: number; from?: number }) => LearnerCut | null;
+}
+
 export interface TurnDeps {
   player: TurnPlayer;
   recorder: Recorder;
@@ -99,6 +122,10 @@ export interface TurnDeps {
   reactions: string[];
   /** The wait music (manifest id and file), or null when the manifest has none. */
   music: { id: string; file: string } | null;
+  /** Kid Guard's synchronous screen (lib/learner/guard.ts guardText().text_safe): what a person sees of his words. Default: as is. */
+  mask?: (text: string) => string;
+  /** TN-03 Learner Mode word checks. */
+  learner?: LearnerDeps;
   fetch?: typeof fetch;
   online?: () => boolean;
   timing?: Partial<TurnTiming>;
@@ -114,6 +141,10 @@ interface Line {
 
 interface Turn {
   n: number;
+  source: TurnSource;
+  cut: LearnerCut | null; // his line's audio, cut at the send (Flow) or the release (paw)
+  pawAudio?: Promise<Blob>;
+  checked: boolean; // the word check has started
   ac: AbortController;
   t0: number;
   timers: ReturnType<typeof setTimeout>[];
@@ -136,7 +167,17 @@ interface Input {
   audio?: Promise<Blob>;
   filename?: string;
   source: TurnSource;
+  /** Flow: when his words landed in the box (the shadow cut ends there). */
+  pasteAt?: number;
+  /** The paw: the recording's window (performance.now()). */
+  window?: { from: number; to: number };
 }
+
+/** At most this many word checks wait for the next turn (newest last). */
+const MAX_CHECKS = 3;
+const VERDICTS: readonly LearnerVerdict[] = ["correct", "close", "wrong"];
+/** The wall shows the latest word card: the one to practise goes last. */
+const VERDICT_ORDER: Record<LearnerVerdict, number> = { correct: 0, close: 1, wrong: 2 };
 
 export class TurnClient {
   /** What the wall shows now; sent with every turn. */
@@ -151,6 +192,7 @@ export class TurnClient {
   private lastReaction: string | null = null;
   private musicLoad: Promise<AudioBuffer | null> | null = null;
   private musicBuffer: AudioBuffer | null = null;
+  private checks: LearnerTurnCheck[] = []; // the latest word checks, sent once with the next turn
 
   constructor(deps: TurnDeps) {
     this.d = deps;
@@ -197,7 +239,7 @@ export class TurnClient {
       return;
     }
     this.sentAt = performance.now();
-    void this.run({ audio: r.blob, filename: r.filename, source: "paw" });
+    void this.run({ audio: r.blob, filename: r.filename, source: "paw", window: { from: this.sentAt - r.heldMs, to: this.sentAt } });
   }
 
   /** Drop the recording without sending it: a call took over the paw (the face shows the call). */
@@ -209,11 +251,16 @@ export class TurnClient {
   }
 
   /** The child's words as text (Flow's dictation, or a typed line): stops Nani if she is talking, then sends. */
-  say(text: string, source: TurnSource = "typed"): void {
+  say(text: string, source: TurnSource = "typed", opts: { pasteAt?: number } = {}): void {
     const words = text.trim();
     if (!words) return;
     this.stop();
-    void this.run({ text: words, source });
+    void this.run({ text: words, source, pasteAt: opts.pasteAt });
+  }
+
+  /** The word checks waiting for the next turn (a copy). */
+  get pendingChecks(): LearnerTurnCheck[] {
+    return [...this.checks];
   }
 
   /** Stop all sound and the turn in flight (its request is aborted). */
@@ -230,6 +277,10 @@ export class TurnClient {
   private async run(input: Input): Promise<void> {
     const t: Turn = {
       n: ++this.turnNo,
+      source: input.source,
+      cut: this.cutLine(input),
+      pawAudio: input.source === "paw" ? input.audio : undefined,
+      checked: false,
       ac: new AbortController(),
       t0: performance.now(),
       timers: [],
@@ -242,12 +293,12 @@ export class TurnClient {
       current: null,
       serverDone: false,
       over: false,
-      // His words show as the caption at once, before the server's `heard` (Flow and typed lines).
-      stats: input.text ? { turn: this.turnNo, source: input.source, heard: input.text } : { turn: this.turnNo, source: input.source },
+      // His words show as the caption at once, before the server's `heard` (Flow and typed lines), screened by Kid Guard.
+      stats: input.text ? { turn: this.turnNo, source: input.source, heard: this.mask(input.text) } : { turn: this.turnNo, source: input.source },
       bye: false,
     };
     this.turn = t;
-    this.d.log({ t: "send", turn: t.n, text: input.text ?? "", source: input.source });
+    this.d.log({ t: "send", turn: t.n, text: this.mask(input.text ?? ""), source: input.source });
 
     const reaction = this.pickReaction();
     t.reaction = reaction ? this.d.player.playId(reaction) : null;
@@ -277,6 +328,14 @@ export class TurnClient {
       fd.append("board", JSON.stringify(this.board));
       fd.append("lastEvent", JSON.stringify(this.d.lastEvent()));
       fd.append("clockOffsetMs", String(this.d.clockOffsetMs()));
+      // TN-03: the latest word checks, sent once (Nani corrects a word only once), and the paw's clip length for
+      // Kid Guard's hallucination check.
+      const checks = this.takeChecks();
+      if (checks.length) fd.append("learner", JSON.stringify(checks));
+      if (input.window) {
+        fd.append("audioSec", (t.cut?.audioSec ?? (input.window.to - input.window.from) / 1000).toFixed(2));
+        if (t.cut) fd.append("speechSec", t.cut.speechSec.toFixed(2));
+      }
       const res = await this.doFetch(this.d.url ?? "/api/turn", { method: "POST", body: fd, signal: t.ac.signal });
       const noKey = res.ok ? null : await this.d.readKeyNotSet(res);
       if (noKey) return this.endWithNotice(t, noKey.note, input.text);
@@ -298,11 +357,14 @@ export class TurnClient {
   private handle(t: Turn, ev: TurnEvent): void {
     if (t.over) return;
     switch (ev.t) {
-      case "heard":
-        t.stats.heard = ev.text;
-        this.d.log({ t: "heard", turn: t.n, text: ev.text });
+      case "heard": {
+        const heard = this.mask(ev.text);
+        t.stats.heard = heard;
+        this.d.log({ t: "heard", turn: t.n, text: heard });
         this.emitStats(t);
+        if (heard) this.checkWords(t, heard); // alongside the turn, never awaited
         break;
+      }
       case "say": {
         if (t.ending) return; // a fallback is closing the turn (the server sends nothing after one)
         const first = t.stats.firstSayMs === undefined;
@@ -496,7 +558,7 @@ export class TurnClient {
    */
   private endWithNotice(t: Turn, note: string, typed?: string): void {
     if (t.over) return;
-    if (typed) t.stats.heard = typed;
+    if (typed) t.stats.heard = this.mask(typed);
     t.stats.notice = note;
     t.started = true; // no wait music
     console.warn(`[toy] turn ${t.n}: ${note}`);
@@ -522,6 +584,92 @@ export class TurnClient {
     if (t.bye) this.d.log({ t: "bye", turn: t.n });
     if (t.call) this.d.onCall?.(t.call);
     if (t.bye) this.d.onBye?.();
+  }
+
+  // ---------- Learner Mode (TN-03) ----------
+
+  private mask(text: string): string {
+    if (!text || !this.d.mask) return text;
+    try {
+      return this.d.mask(text);
+    } catch {
+      return "";
+    }
+  }
+
+  /** His line's audio, cut at the send: before Nani's reaction plays, so the cut never holds her voice. */
+  private cutLine(input: Input): LearnerCut | null {
+    const cut = this.d.learner?.cut;
+    if (!cut || (input.source !== "flow" && input.source !== "paw")) return null;
+    try {
+      return input.window
+        ? cut({ source: input.source, from: input.window.from, to: input.window.to })
+        : cut({ source: input.source, to: input.pasteAt ?? performance.now() });
+    } catch (e) {
+      console.warn("[toy] shadow cut failed", e);
+      return null;
+    }
+  }
+
+  /**
+   * Check his words against his voice (Flow: the shadow cut; the paw: the cut, else its own recording). `flowText` is
+   * the server's `heard` (Kid Guard's text). When it returns: a word card per check on the wall, a `learner` log
+   * event, and the checks wait for the next turn. Nothing here is awaited by the turn.
+   */
+  private checkWords(t: Turn, text: string): void {
+    const L = this.d.learner;
+    if (!L || t.checked || (t.source !== "flow" && t.source !== "paw")) return;
+    if (text.startsWith("(")) return; // "(Aarav made a sound, not words…)": a roar has no word to check
+    t.checked = true;
+    const targets = this.targetsFor(text);
+    const t0 = performance.now();
+    void (async () => {
+      try {
+        const audio = t.cut?.audio ?? (t.pawAudio ? await t.pawAudio : null);
+        if (!audio || !audio.size) return;
+        const r = await L.check({ audio, flowText: text, ...(targets ? { targets } : {}) });
+        const list = (r?.checks ?? []).filter((c) => c && typeof c.target === "string" && c.target.trim() && VERDICTS.includes(c.verdict));
+        if (!r || !list.length) return;
+        const ms = Math.round(performance.now() - t0);
+        for (const c of list.sort((a, b) => VERDICT_ORDER[a.verdict] - VERDICT_ORDER[b.verdict])) {
+          const target = c.target.trim();
+          const heard = this.mask(typeof c.heard === "string" ? c.heard : "");
+          this.d.log({ t: "learner", turn: t.n, target, verdict: c.verdict, heard, snap: !!c.snap, ms, engine: r.engine });
+          this.addCheck({ target, verdict: c.verdict, heard });
+          const cue: Cue = { type: "word", target, verdict: c.verdict, ...(heard ? { heard } : {}), ...(c.hint ? { hint: this.mask(c.hint) } : {}) };
+          this.d.sendWall("cue", { cue });
+        }
+      } catch (e) {
+        console.warn("[toy] word check failed", e);
+      }
+    })();
+  }
+
+  /** The words he was looking at that he said: the wall's card or spelling word, or a tile letter. Else the client's default. */
+  private targetsFor(text: string): string[] | undefined {
+    const said = new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map((w) => w.normalize("NFC")));
+    const b = this.board;
+    const out: string[] = [];
+    const show = b.showing?.type === "show" ? b.showing.word : null;
+    for (const w of [show, b.spell?.word]) {
+      if (!w || !said.has(w.toLowerCase()) || out.some((o) => o.toLowerCase() === w.toLowerCase())) continue;
+      out.push(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+    }
+    if (!out.length && b.spell && !b.spell.filled && said.size === 1) {
+      const only = [...said][0].toUpperCase();
+      if (only.length === 1 && b.spell.tiles.some((x) => x.toUpperCase() === only)) out.push(only);
+    }
+    return out.length ? out : undefined;
+  }
+
+  private addCheck(c: LearnerTurnCheck): void {
+    this.checks = [...this.checks.filter((x) => x.target.toLowerCase() !== c.target.toLowerCase()), c].slice(-MAX_CHECKS);
+  }
+
+  private takeChecks(): LearnerTurnCheck[] {
+    const c = this.checks;
+    this.checks = [];
+    return c;
   }
 
   private clearTimers(t: Turn): void {

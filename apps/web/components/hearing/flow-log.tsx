@@ -33,6 +33,7 @@ interface Row {
   pasteToHeard?: number;
   turn?: number;
   end?: string; // fallback, notice or bye
+  check?: string; // TN-03: the Learner Mode word checks for this turn ("Moon close")
 }
 
 /** One row per insertion (and per paw turn), with its timings, from the log. */
@@ -91,6 +92,11 @@ export function flowRows(log: NaniLogEvent[]): Row[] {
         if (!t?.row || t.row.sendToHeard !== undefined) break;
         t.row.sendToHeard = e.at - t.send;
         if (t.row.kind !== "paw") t.row.pasteToHeard = e.at - t.row.at;
+        break;
+      }
+      case "learner": {
+        const t = byTurn.get(e.turn);
+        if (t?.row) t.row.check = `${t.row.check ? `${t.row.check}, ` : ""}${e.target} ${e.verdict}${e.snap ? " (snap)" : ""}`;
         break;
       }
       case "fallback":
@@ -185,6 +191,7 @@ export function FlowLog() {
                   <th>send→heard</th>
                   <th>paste→heard</th>
                   <th>end</th>
+                  <th>check</th>
                 </tr>
               </thead>
               <tbody>
@@ -203,6 +210,7 @@ export function FlowLog() {
                       <td>{ms(r.sendToHeard)}</td>
                       <td>{ms(r.pasteToHeard)}</td>
                       <td>{r.end ?? ""}</td>
+                      <td>{r.check ?? ""}</td>
                     </tr>
                   ))}
               </tbody>
