@@ -297,15 +297,14 @@ export function Heat({
   cols,
   cell,
   corner,
-  invert,
+  max = 1,
 }: {
   rows: { key: string; label: string; tone: Tone; tag?: string }[];
   cols: { key: string; label: string }[];
   cell: (row: string, col: string) => { v: number | null; display: string | null; tip?: string } | null;
   corner: string;
-  invert?: boolean; // lower is better: the ramp still means "more", the caption says which way is good
+  max?: number; // the value the darkest step stands for; the caption says it
 }) {
-  void invert;
   return (
     <div className="wf-tv-scroll">
       <table className="wf-heat">
@@ -333,7 +332,7 @@ export function Heat({
                 const x = cell(r.key, c.key);
                 if (!x) return <td key={c.key} className="wf-heat-na">·</td>;
                 if (x.v == null) return <td key={c.key} className="wf-heat-na"><span className="wf-measuring">measuring</span></td>;
-                const step = Math.min(8, Math.max(0, Math.round(x.v * 8)));
+                const step = Math.min(8, Math.max(0, Math.round((x.v / (max || 1)) * 8)));
                 return (
                   <td key={c.key} className="wf-heat-cell" data-step={step} title={x.tip}>
                     {x.display}

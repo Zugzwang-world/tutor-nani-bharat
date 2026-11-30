@@ -54,7 +54,7 @@ function row(system: string, lang: "en" | "hi", item: ItemGroup, slice: "class1-
     item,
     slice,
     prompts,
-    condition: flow ? "25 test children, played through the Mac's speakers" : "test children (held out), raw clips",
+    condition: flow ? "Wispr Flow sample: 25 test children, played through the Mac's speakers" : "Test children (held out), raw clips",
     nClips: n,
     nChildren: kids,
     nCorrect: n - misread,

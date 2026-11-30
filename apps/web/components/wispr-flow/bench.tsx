@@ -10,8 +10,14 @@ import {
   ITEM_ORDER,
   LANG_LABEL,
   PROMPTS_LABEL,
+  SET_LABEL,
+  SET_ORDER,
   SLICE_LABEL,
-  cap,
+  type ClipSet,
+  condLine,
+  setOf,
+  splitLabel,
+  shareMax,
   cer,
   dec,
   dedupeItems,
@@ -39,7 +45,14 @@ export function KidBench({ data }: { data: WfData }) {
   const rows = bench.rows;
   const langs = uniq(rows.map((r) => r.lang)).sort((a) => (a === "en" ? -1 : 1));
   const [lang, setLang] = useState<BenchRow["lang"]>(langs[0] ?? "en");
-  const inLang = rows.filter((r) => r.lang === lang);
+  const inLangAll = rows.filter((r) => r.lang === lang);
+  // the clip set: systems are compared only on the same clips; the Flow sample rides along as an indicative bar
+  const sysCount = (s: ClipSet) => uniq(inLangAll.filter((r) => setOf(r) === s).map((r) => r.system)).length;
+  const sets = SET_ORDER.filter((s) => sysCount(s) > 0).sort((a, b) => sysCount(b) - sysCount(a));
+  const [setSel, setSet] = useState<ClipSet | undefined>(undefined);
+  const clipSet = setSel && sets.includes(setSel) ? setSel : (sets[0] ?? "test");
+  const flowRows = inLangAll.filter((r) => setOf(r) === "flow");
+  const inLang = inLangAll.filter((r) => setOf(r) === clipSet);
   const slices = SLICES.filter((s) => inLang.some((r) => r.slice === s));
   const [sliceSel, setSlice] = useState<BenchRow["slice"] | undefined>(undefined);
   const slice = sliceSel && slices.includes(sliceSel) ? sliceSel : pick(SLICES, slices, "class1-3")!;
@@ -51,11 +64,13 @@ export function KidBench({ data }: { data: WfData }) {
   const itemsHave = dedupeItems(ITEM_ORDER.filter((i) => scoped.some((r) => r.item === i)));
   const [itemSel, setItem] = useState<ItemGroup | undefined>(undefined);
   const item = itemSel && itemsHave.includes(itemSel) ? itemSel : pick(ITEM_ORDER, itemsHave, "all")!;
-  const cut = scoped.filter((r) => r.item === item);
+  const flowCut = flowRows.find((r) => r.item === item);
+  const cut = [...scoped.filter((r) => r.item === item), ...(flowCut ? [flowCut] : [])];
 
   // systems in the file's order; a system with no row in this cut is left out
   const order = useMemo(() => new Map(bench.systems.map((s, i) => [s.id, i])), [bench.systems]);
   const sorted = [...cut].sort((a, b) => (order.get(a.system) ?? 99) - (order.get(b.system) ?? 99));
+  const snapMax = shareMax(sorted.map((r) => r.snapRate));
 
   const tipFor = (r: BenchRow) => (
     <>
@@ -68,10 +83,11 @@ export function KidBench({ data }: { data: WfData }) {
   const barsOf = (metric: (r: BenchRow) => number | null): Bar[] =>
     sorted.map((r) => {
       const s = systemOf(bench, r.system);
+      const l = splitLabel(s?.label ?? r.system);
       return {
         key: r.system,
-        label: s?.label ?? r.system,
-        sub: s?.runtime,
+        label: l.name,
+        sub: l.detail ?? s?.runtime,
         value: metric(r),
         display: pct(metric(r)),
         tone: tone(s),
@@ -80,14 +96,13 @@ export function KidBench({ data }: { data: WfData }) {
       };
     });
 
-  const conds = uniq(cut.map((r) => r.condition)).filter(Boolean);
-  const hasFlow = cut.some((r) => systemOf(bench, r.system)?.indicative);
-  const flowRow = cut.find((r) => systemOf(bench, r.system)?.indicative);
+  const main = cut.filter((r) => setOf(r) !== "flow");
+  const flowRow = cut.find((r) => setOf(r) === "flow" || systemOf(bench, r.system)?.indicative);
   const captionTail = (
     <>
-      {nLine(cut)}. {LANG_LABEL[lang]} {ITEM_LABEL[item]}, {SLICE_LABEL[slice]}, {PROMPTS_LABEL[prompts]}.
-      {conds.length ? ` ${conds.map(cap).join(". ")}.` : ""}
-      {hasFlow && flowRow ? ` Wispr Flow is indicative: n = ${int(flowRow.nClips)}, played through speakers.` : ""}
+      {nLine(main)}. {LANG_LABEL[lang]} {ITEM_LABEL[item]}, {SLICE_LABEL[slice]}, {PROMPTS_LABEL[prompts]}.
+      {main.length ? ` ${condLine(bench, main)}` : ""}
+      {flowRow ? ` Wispr Flow is indicative, on its own sample: ${int(flowRow.nClips)} clips, ${int(flowRow.nChildren)} children.` : ""}
     </>
   );
 
@@ -95,6 +110,7 @@ export function KidBench({ data }: { data: WfData }) {
   const heatItems = itemsHave.filter((i) => i !== "all");
   const heatSystems = uniq(scoped.map((r) => r.system)).sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
   const [heatMetric, setHeatMetric] = useState<"exact" | "snap">("exact");
+  const heatSnapMax = shareMax(scoped.filter((r) => r.item !== "all").map((r) => r.snapRate));
 
   const isHindi = lang === "hi";
 
@@ -126,6 +142,7 @@ export function KidBench({ data }: { data: WfData }) {
     >
       <div className="wf-filters">
         <Seg label="Language" value={lang} options={langs.map((l) => ({ v: l, label: LANG_LABEL[l] }))} onChange={setLang} />
+        <Seg label="Clips" value={clipSet} options={sets.map((s) => ({ v: s, label: SET_LABEL[s] }))} onChange={setSet} />
         <Seg label="Children" value={slice} options={slices.map((s) => ({ v: s, label: s === "class1-3" ? "classes 1 to 3" : "all held-out" }))} onChange={setSlice} />
         <Seg label="Prompts" value={prompts} options={promptsHave.map((p) => ({ v: p, label: p === "all" ? "all" : p }))} onChange={setPrompts} />
         <Seg label="Items" value={item} options={itemsHave.map((i) => ({ v: i, label: ITEM_LABEL[i] }))} onChange={setItem} />
@@ -144,9 +161,12 @@ export function KidBench({ data }: { data: WfData }) {
         <figure className="wf-chart">
           <figcaption className="wf-chart-title">
             Snap rate on misreads
-            <span className="wf-chart-sub">Lower is better for a learner: the share of misreads written as the word on the card.</span>
+            <span className="wf-chart-sub">
+              Lower is better for a learner: the share of misreads written as the word on the card.
+              {snapMax < 1 ? ` Bars run from 0 to ${pct(snapMax)}.` : ""}
+            </span>
           </figcaption>
-          {sorted.length ? <BarList label="Snap rate by system" bars={barsOf((r) => r.snapRate)} /> : <Empty>No system has run on this cut yet.</Empty>}
+          {sorted.length ? <BarList label="Snap rate by system" bars={barsOf((r) => r.snapRate)} max={snapMax} /> : <Empty>No system has run on this cut yet.</Empty>}
           <Caption>{captionTail}</Caption>
         </figure>
       </div>
@@ -156,7 +176,9 @@ export function KidBench({ data }: { data: WfData }) {
           <figcaption className="wf-chart-title">
             By item type
             <span className="wf-chart-sub">
-              {heatMetric === "exact" ? "Exact match on correct readings; darker is higher." : "Snap rate on misreads; darker hides more mistakes."}
+              {heatMetric === "exact"
+                ? "Exact match on correct readings; darker is higher."
+                : `Snap rate on misreads; darker hides more mistakes (the darkest is ${pct(heatSnapMax)}).`}
             </span>
           </figcaption>
           <div className="wf-filters wf-filters-inline">
@@ -172,6 +194,7 @@ export function KidBench({ data }: { data: WfData }) {
           </div>
           <Heat
             corner="System"
+            max={heatMetric === "snap" ? heatSnapMax : 1}
             rows={heatSystems.map((id) => {
               const s = systemOf(bench, id);
               return { key: id, label: s?.label ?? id, tone: tone(s), tag: s?.indicative ? "indicative" : undefined };
@@ -233,9 +256,11 @@ function FlowPending({ data }: { data: WfData }) {
   if (hasFlowSample(data.bench)) return null;
   return (
     <p className="wf-note wf-flow-pending">
-      <span className="wf-bar-key" aria-hidden data-tone="flow" data-tag="on" /> Wispr Flow: sample pending. Test clips
-      played through the Mac&apos;s speakers into Flow, logged on the <a href="/wispr-flow/bench">capture page</a>; until
-      then no Flow numbers are shown.
+      <span className="wf-bar-key" aria-hidden data-tone="flow" data-tag="on" />
+      <span>
+        Wispr Flow: sample pending. Test clips played through the Mac&apos;s speakers into Flow, logged on the{" "}
+        <a href="/wispr-flow/bench">capture page</a>; until then no Flow numbers are shown.
+      </span>
     </p>
   );
 }

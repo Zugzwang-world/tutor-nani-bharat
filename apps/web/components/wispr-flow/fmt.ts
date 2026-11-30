@@ -5,10 +5,17 @@ import type { BenchRow, BenchSystem, ItemGroup, Status, WisprBench } from "@/lib
 const intFmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 const dec1 = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 
-/** 0.623 → "62%"; with digits 1 → "62.3%". Null stays null (the caller shows "measuring"). */
+/** 0.623 → "62%"; with digits 1 → "62.3%". Small shares keep one decimal (0.0208 → "2.1%"), so a 2% snap rate
+ *  never reads as a round number. Null stays null (the caller shows "measuring"). */
 export function pct(v: number | null | undefined, digits = 0): string | null {
   if (v == null || !Number.isFinite(v)) return null;
-  return `${new Intl.NumberFormat("en", { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(v * 100)}%`;
+  const d = v !== 0 && Math.abs(v) < 0.1 ? Math.max(digits, 1) : digits;
+  return `${new Intl.NumberFormat("en", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(v * 100)}%`;
+}
+/** A clean top for a share axis: 0.1, 0.2, 0.25, 0.5 or 1. */
+export function shareMax(values: (number | null | undefined)[]): number {
+  const m = Math.max(0, ...values.filter((v): v is number => v != null && Number.isFinite(v)));
+  return [0.1, 0.2, 0.25, 0.5, 1].find((t) => m <= t) ?? 1;
 }
 /** Percentage points between two shares: 0.04 → "4 points". */
 export function points(v: number | null | undefined): string | null {
@@ -26,7 +33,9 @@ export function dec(v: number | null | undefined): string | null {
 }
 export function ms(v: number | null | undefined): string | null {
   if (v == null || !Number.isFinite(v)) return null;
-  return v >= 1000 ? `${dec1.format(v / 1000)} s` : `${intFmt.format(v)} ms`;
+  if (v >= 1000) return `${dec1.format(v / 1000)} s`;
+  if (v < 1) return v < 0.05 ? "under 0.1 ms" : `${dec1.format(v)} ms`;
+  return `${intFmt.format(v)} ms`;
 }
 export function cer(v: number | null | undefined): string | null {
   if (v == null || !Number.isFinite(v)) return null;
@@ -102,10 +111,70 @@ export function matches(r: BenchRow, k: RowKey): boolean {
     (k.system == null || r.system === k.system)
   );
 }
-/** Item groups to offer, without twins: "W" is dropped when "words" exists, "S" when "sentences" does. */
+/** Item groups to offer, without twins: "W" is dropped when "words" exists, "S" when "sentences" does; in Hindi the
+ *  groups "letters" and "words" are the same clips as "L" and "WD", so the groups go. */
 export function dedupeItems(items: ItemGroup[]): ItemGroup[] {
-  return items.filter((i) => !((i === "W" && items.includes("words")) || (i === "S" && items.includes("sentences"))));
+  return items.filter(
+    (i) =>
+      !(
+        (i === "W" && items.includes("words")) ||
+        (i === "S" && items.includes("sentences")) ||
+        (i === "letters" && items.includes("L")) ||
+        (i === "words" && items.includes("WD"))
+      ),
+  );
 }
+
+/** "OpenAI Whisper small (transformers, greedy, no prompt)" → name "OpenAI Whisper small", detail "transformers, …". */
+export function splitLabel(label: string): { name: string; detail: string | null } {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(label);
+  return m && m[1] ? { name: m[1], detail: m[2] } : { name: label, detail: null };
+}
+export function shortName(bench: WisprBench, id: string | null | undefined): string {
+  if (!id) return "";
+  return splitLabel(systemLabel(bench, id)).name;
+}
+/** Replaces system ids in a sentence from the JSON ("whisper-small-hf transcripts …") with their names. */
+export function nameIds(bench: WisprBench, text: string): string {
+  let out = text;
+  for (const s of [...bench.systems].sort((a, b) => b.id.length - a.id.length)) out = out.split(s.id).join(splitLabel(s.label).name);
+  return out;
+}
+/** The condition under a chart: each distinct base condition once, then any per-system progress notes
+ *  ("…; run in progress or partial: 52 of 1,500 clips" → "OpenAI Whisper base, 52 of 1,500 clips so far"). */
+export function condLine(bench: WisprBench, rows: BenchRow[]): string {
+  const bases = uniq(rows.map((r) => r.condition.split(";")[0].trim().replace(/\.$/, ""))).filter(Boolean);
+  const notes = uniq(
+    rows
+      .filter((r) => r.condition.includes(";"))
+      .map((r) => {
+        const rest = r.condition.slice(r.condition.indexOf(";") + 1).trim().replace(/\.$/, "");
+        const x = rest.replace(/^run in progress or partial:\s*/i, "");
+        const label = splitLabel(systemLabel(bench, r.system));
+        const who = label.detail && label.name.startsWith("ElevenLabs") ? `${label.name} (${label.detail})` : label.name;
+        return x !== rest ? `${who}, ${x} so far` : `${who}: ${rest}`;
+      }),
+  );
+  return `${bases.map(cap).join(". ")}.${notes.length ? ` Still running: ${notes.join("; ")}.` : ""}`;
+}
+
+/** Which clip set a row was measured on. Rows are told apart by how their condition starts, never by equality
+ *  (the condition carries progress notes such as "run in progress or partial: 572 of 1,500 clips"). */
+export type ClipSet = "test" | "subset" | "flow" | "other";
+export function setOf(r: BenchRow): ClipSet {
+  const c = r.condition.trim().toLowerCase();
+  if (c.startsWith("test children")) return "test";
+  if (c.startsWith("scribe subset")) return "subset";
+  if (c.startsWith("wispr flow sample")) return "flow";
+  return "other";
+}
+export const SET_LABEL: Record<ClipSet, string> = {
+  test: "all test children",
+  subset: "Scribe subset (balanced)",
+  flow: "Wispr Flow sample",
+  other: "other clips",
+};
+export const SET_ORDER: ClipSet[] = ["subset", "test", "other"];
 /** "test children (held out)" → "Test children (held out)". */
 export function cap(s: string): string {
   return s ? s[0].toUpperCase() + s.slice(1) : s;

@@ -2,13 +2,13 @@
 // explained with the bench's own text examples; never audio).
 import type { BenchExample } from "@/lib/learner/content-types";
 import type { WfData } from "./data";
-import { ITEM_LABEL, int, pct, systemLabel } from "./fmt";
+import { ITEM_LABEL, int, pct, shortName, systemLabel } from "./fmt";
 import { Empty, Pending, Section, Stat, Verdict } from "./parts";
 
 export function Hero({ data }: { data: WfData }) {
   const { bench } = data;
   const h = bench.headline;
-  const snapSys = systemLabel(bench, h.snapSystem);
+  const snapSys = shortName(bench, h.snapSystem);
   const judgeV = h.judgeAcc ?? null;
   return (
     <header className="wf-hero" id="top">
