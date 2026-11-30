@@ -38,6 +38,8 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 - **Disk:** this project's own leftovers were nearly nothing (no `.next`, no renders, no ASER zips, no Docker images of its own; 33 MB of worktree node_modules removed). Free was 34 GB at 12:32 (the update snapshot had cleared). With the founder's approval: the Docker build cache (3.7 GB on disk), a pnpm store prune, a uv cache prune (4.3 GiB of files), and the npm, Chrome and chrome-devtools-mcp caches: 42 GB free at 12:50. Checking Docker meant starting Docker Desktop, which restarted another project's containers by their restart policies; Docker was quit again both times.
 - **Resume (brief TN-03R, 12:50):** the stop is 18:00 IST or 60% weekly (usage 33% at 12:50). `caffeinate -dimsu -t 20400` and the disk monitor restarted. Lanes resumed in TN-03R's order: L1a (the GPU path), L2, L4, L3, L1b, L6. Cut for today: the Wispr Flow loopback sample (the page says "sample pending"), H5, large-v3-turbo, ReadNet and the judge-style walkthrough.
 
+- **Merged:** candidate 1+2 to main at 7dbdd69 (13:47). Production smoke (13:49): `script --via flow --steps 1 --no-reset` passed; `/wispr-flow` 200. ElevenLabs 47,982 after.
+
 ## GPU queue
 
 ## Gates

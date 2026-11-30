@@ -46,3 +46,15 @@
 | 30 | A parent's own Cmd+V paste in the chat composer also auto-sends after the countdown (it cannot be told from Flow's paste); on phones, insertions with no input event (a chip, maybe Flow's bubble) never auto-send | Leave / a setting | Leave: a tap on the countdown keeps the message; check the Flow bubble on a real Android phone (OPEN 15) | open |
 | 31 | On touch devices every insertion into Nani's box on `/toy` auto-sends after the 400 ms gap, so slow phone typing may send part of a word | Leave / longer gap on touch | Untested on a real phone; check with OPEN 15 | open |
 | 32 | The Flow API adapter (stretch L6) was not built; access needs Wispr's approval | Ask Wispr / leave for Round 3 | Founder asks enterprise@wisprflow.ai if wanted; the adapter design is in brief TN-01, section 9 item 8 | open |
+
+<!-- Rows 33 on: left open by run TN-03 (30 Nov 2026). -->
+
+| # | Question | Options | Recommendation | Status |
+| --- | --- | --- | --- | --- |
+| 33 | In the browser, Kid Guard's mask is the word list only: a crude word one letter off the list shows unmasked in the line box for the 400 ms gap, the stage caption until the server's `heard` arrives, and the page log and `?flowlog` panel; only the server's Haiku check catches it | Mask near-misses client-side too / leave | Leave for Round 2 (the server's `heard`, the chat, the notes and the report are masked); extend the list's mishearings when the founder's voice test finds one | open |
+| 34 | A Nani sentence with a topic word (ghost, die, dead, bhoot) is dropped whole, so "Bhoot hota hai?" could leave her nearly silent | Rephrase instead of dropping / a persona line to steer away | A persona line ("scary things: I change the game gently") in the next persona pass | open |
+| 35 | A child's line with a near-miss of a listed word waits up to 1.5 s for the Haiku check before the brain starts | Shorter cap / run it alongside | Leave; it fires only on near-misses (none in the 15 stage lines) | open |
+| 36 | The ElevenLabs key is shared with another project (indore-saathi), whose runs spent about 13,000 characters an hour on 30 Nov and pushed the balance under the 50,000 reserve that gates the self-test | A separate key per project / a top-up / a lower reserve | Founder: a top-up or a separate key before the video and the real-user sessions | open |
+| 37 | The on-device judge (127.0.0.1:8765) from the public https page may trip Chrome's local-network prompt; it works on `pnpm dev` | Run the stage locally for the on-device demo / accept the prompt once | Use `pnpm dev` for the on-device moment; production falls back to the cloud judge | open |
+| 38 | The Wispr Flow loopback sample (n = 50) was cut on 30 Nov (TN-03R); `/wispr-flow/bench` and the clip list are ready | The founder runs it attended / leave as "sample pending" | Founder step, about 15 minutes at the Mac, if wanted | open |
+| 39 | The Kid ASR adapter's weights stay on the Mac; a Hugging Face token exists, but publishing children's-voice weights is public and hard to undo | Upload under CC BY-NC-SA 4.0 / keep local | Founder's call; the model card gives the one command | open |
