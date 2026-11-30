@@ -129,7 +129,7 @@ export default {
   doIt: DO_IT_LIVE
     ? [
         {
-          label: live ? "Do it for me: the water line" : `Do it for me: ${NEEDS_LIVE}`,
+          label: live ? "the water line" : NEEDS_LIVE,
           run: (frame: HTMLIFrameElement) => (live ? tapChatLine(frame, water) : Promise.reject(new Error(NEEDS_LIVE))),
         },
       ]
