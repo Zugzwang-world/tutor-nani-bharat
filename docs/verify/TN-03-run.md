@@ -42,6 +42,12 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 
 ## GPU queue
 
+Frozen worktree `/Users/hrishikesh/code/tutor-nani-bharat-gpu` at 51cf0b9 (lane/models); a driver runs `gpu_queue.sh` stages one at a time; logs in `$DATA/logs/` (`queue.log`, `driver.log`).
+
+- **Timing (L1a, 12:53 to 13:20):** whisper-small 9.45 s a step at batch 8 (about 144 min an epoch; batch 16 out of memory), whisper-base 6.23 s at batch 16 (about 47 min an epoch, loss 3.24 to 0.76 in 50 steps, 8.8 GB). C1 → whisper-base.
+- **Baselines (13:25 to 14:21, class 1 to 3 test):** transformers whisper-small 4,494 clips in 1,344 s; transformers whisper-base 4,494 in 445 s; whisper.cpp as shipped stopped at 2,550 (battery). Scribe (L2, cloud): 1,065 clips without keyterms (judge 313, dev 180, test 572) and 368 with the keyterm.
+- **Training:** whisper-base LoRA from 14:21, `--stop-at 16:00`.
+
 ## Gates
 
 ### Candidate 1+2 (`cand/12`): the contract, L0 data, L2 Kid Guard and API with the cloud judge, L3 Nani, L4 the screen, L6 docs
