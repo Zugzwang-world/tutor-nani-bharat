@@ -67,11 +67,12 @@ def sysname(bench, sid):
 
 
 def cond_short(c):
+    part = "; partial run" if "run in progress" in c else ""
     if c.startswith("Scribe subset"):
-        return "Scribe subset (balanced)"
+        return "Scribe subset (balanced)" + part
     if c.startswith("Wispr Flow sample"):
-        return "Flow sample (indicative)"
-    return "test children" + ("; partial run" if "partial" in c else "")
+        return "Flow sample (indicative)" + part
+    return "test children" + part
 
 
 class Docs:
