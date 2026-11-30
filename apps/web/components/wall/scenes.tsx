@@ -56,6 +56,40 @@ function spread(n: number, seed: number) {
   }));
 }
 
+type WordCue = Extract<Cue, { type: "word" }>;
+
+const WORD_STARS: Record<WordCue["verdict"], number> = { correct: 3, close: 2, wrong: 1 };
+// "close" is never shown as wrong, and nothing is red: every card asks him to say it with Nani.
+const WORD_LINE: Record<WordCue["verdict"], string> = {
+  correct: "Shabaash! Say it with Nani",
+  close: "Almost! Say it with Nani",
+  wrong: "Say it with Nani",
+};
+
+/**
+ * TN-03 Learner Mode: the word card, beside whatever scene is up (an overlay; it never replaces the view, so a
+ * spelling board, its tiles, a count or a call carry on under it). The target word big, 1 to 3 stars, "say it with Nani".
+ */
+export function WordCard({ cue }: { cue: WordCue }) {
+  const n = WORD_STARS[cue.verdict] ?? 1;
+  const word = cue.target.trim();
+  return (
+    <div className="wall-wordcard" data-verdict={cue.verdict} role="status" aria-label={`${word}: ${n} of 3 stars. ${WORD_LINE[cue.verdict]}`}>
+      <p className="wall-wordcard-stars" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={i < n ? "wall-wordcard-star on" : "wall-wordcard-star"} style={{ animationDelay: `${0.35 + i * 0.18}s` }}>
+            ★
+          </span>
+        ))}
+      </p>
+      <p className="wall-wordcard-word" style={{ "--len": Math.max(3, word.length) } as Vars}>
+        {word}
+      </p>
+      <p className="wall-wordcard-line">{WORD_LINE[cue.verdict]}</p>
+    </div>
+  );
+}
+
 export function IdleScene() {
   return (
     <div className="wall-scene">
