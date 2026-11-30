@@ -324,7 +324,7 @@ def draw_card(card: dict, out: Path, slate: str | None = None) -> None:
         d.text((164, y), line, font=font(44, REGULAR), fill=fg)
         y += 66
     if card.get("foot") and not slate:
-        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=tuple(min(255, c + 90) for c in bg))
+        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=hex_rgb(card.get("muted"), tuple(min(255, c + 90) for c in bg)))
     if slate:
         d.rounded_rectangle((150, 150, 690, 220), radius=12, fill=(217, 59, 0))
         d.text((172, 160), slate, font=font(40, DEMI), fill=(255, 255, 255))
@@ -456,6 +456,10 @@ def cmd_plan(placeholders: bool) -> None:
                 video, zoom = str(src), 1
             elif s.get("fallback") and (Ctx.root / s["fallback"]).is_file():
                 video, zoom = str(Ctx.root / s["fallback"]), 1
+            elif s.get("card"):  # no recording yet: the shot's own card, with the same words (TN-05 section 8, step 5)
+                video = str(work / f"card_{sid}.png")
+                draw_card(s["card"], Path(video))
+                print(f"plan: {sid} has no recording yet ({s['src']}): using its card")
             else:
                 video = str(work / f"slate_{sid}.png")
                 draw_card({"title": f"{sid}: {Path(s['src']).name}", "subtitle": "Not recorded yet. " + s.get("shows", "")},

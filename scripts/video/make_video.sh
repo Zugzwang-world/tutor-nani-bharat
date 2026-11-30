@@ -41,7 +41,7 @@ uv run "$HERE/video_kit.py" plan --root "$ROOT" --work "$WORK" ${ARGS[@]+"${ARGS
 PIECES="$WORK/pieces"
 mkdir -p "$PIECES"
 : > "$WORK/concat.txt"
-ENC=(-c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2)
+ENC=(-c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2)
 PAD="${KIT_VIDEO_PAD:-white}"  # bars around a source that is not 16:9 (0x12060f for a dark design)
 SCALE="scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=$PAD,setsar=1"
 
@@ -79,7 +79,7 @@ FINAL="$WORK/$NAME.mp4"
 # The ass filter takes a path inside a filtergraph: run it from the work folder so the path is just a file name.
 if (cd "$WORK" && ffmpeg -nostdin -v error -y -i joined.mp4 \
      -vf "ass=captions.ass" -af "loudnorm=I=-16:TP=-1.5:LRA=11" \
-     -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 \
+     -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 \
      -movflags +faststart "$FINAL"); then
   echo "make_video: $FINAL with burnt-in captions ($(du -h "$FINAL" | cut -f1)); also $WORK/captions.srt"
 else
