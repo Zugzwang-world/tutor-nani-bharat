@@ -6,7 +6,7 @@
 #   uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 10
 #
 # The judges read the words, not the pictures, so every slide is plain sentences.
-# A slide with `when_image` also shows the story page's chapter screenshot (out/story-shots/chN.png, 1440x900) when that file
+# A slide with `when_image` also shows the story page's chapter screenshot (docs/deck/media/shots/chN.jpg, 1440x900 from scripts/deck/shots.py) when that file
 # exists; without it the slide is text only.
 # {{KEY}} is filled from docs/deck/numbers.json, the one source for the deck, the video and the README
 # (where each number comes from: docs/deck/numbers.md; refresh with `node scripts/wispr/numbers.mjs`).
@@ -46,7 +46,7 @@ slides:
 
   - layout: Title and Content
     title: What we built
-    when_image: {image: out/story-shots/ch2.png, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
+    when_image: {image: docs/deck/media/shots/ch2.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "Nani, an AI grandma. She answers in Hindi first, then the English word: two short sentences and a question."
       - "She plays the game inside whatever the child says. \"Chand\" becomes \"Moon\", M for Moon, on the wall."
@@ -57,7 +57,7 @@ slides:
 
   - layout: Title and Content
     title: Wispr Flow is Nani's ears
-    when_image: {image: out/story-shots/ch3.png, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
+    when_image: {image: docs/deck/media/shots/ch3.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "The child presses one key, speaks, and presses it again. Flow types his words into Nani's line box."
       - "The box sends them by itself. Nani answers in her voice, with her wall cues."
@@ -69,7 +69,7 @@ slides:
 
   - layout: Title and Content
     title: How it works
-    when_image: {image: out/story-shots/ch5.png, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
+    when_image: {image: docs/deck/media/shots/ch5.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "Hear: Wispr Flow, or the paw through ElevenLabs Scribe. Think: Claude Haiku 5.5 with Nani's five files. Speak: an ElevenLabs voice, sentence by sentence, with a wall cue on each."
       - "One request per turn, answered as a stream of sentences, so she starts talking before the thought is finished."
@@ -82,7 +82,7 @@ slides:
   # and the Flow sample reads "not run in this round": the deck says so plainly. Where each key comes from: scripts/wispr/numbers.mjs (LEARNER_KEYS).
   - layout: Title and Content
     title: "Learner Mode: what dictation hides"
-    when_image: {image: out/story-shots/ch4.png, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
+    when_image: {image: docs/deck/media/shots/ch4.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
     bullets:
       - "Dictation answers \"what did he say?\" and fixes it. A child learning English needs another question answered: did he say the word he was trying to say?"
       - "Flow writes \"Moon\" when he said \"mun\". A teacher needs to know he said \"mun\"."
@@ -93,7 +93,7 @@ slides:
 
   - layout: Title and Content
     title: The Kid Learner Model
-    when_image: {image: out/story-shots/ch6.png, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
+    when_image: {image: docs/deck/media/shots/ch6.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
     bullets:
       - "One small base model, {{LEARNER_MODEL_BASE}}, with two heads. Kid ASR is a LoRA fine-tune on children's voices that hears what he meant. The Learner Judge checks the target word against the audio and says correct, close or wrong."
       - "It runs on the stage Mac, about {{LEARNER_ONDEVICE_MS}} a clip, so the child's audio stays on the Mac. A cloud judge on Vercel is the fallback."

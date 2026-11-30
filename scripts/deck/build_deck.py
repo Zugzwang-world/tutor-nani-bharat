@@ -55,6 +55,7 @@ from pathlib import Path
 
 import yaml
 from pptx import Presentation
+from pptx.dml.color import RGBColor
 from pptx.enum.shapes import PP_PLACEHOLDER
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
@@ -226,8 +227,10 @@ def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples:
         pics = [p for p in slide.placeholders if p.placeholder_format.type in PICTURE]
         if "image_pos" in spec:  # x, y, width in inches (height follows the picture's shape), or x, y, width, height
             pos = spec["image_pos"]
-            slide.shapes.add_picture(str(img), Inches(pos[0]), Inches(pos[1]), width=Inches(pos[2]),
-                                     height=Inches(pos[3]) if len(pos) > 3 else None)  # fmt: skip
+            pic = slide.shapes.add_picture(str(img), Inches(pos[0]), Inches(pos[1]), width=Inches(pos[2]),
+                                           height=Inches(pos[3]) if len(pos) > 3 else None)  # fmt: skip
+            pic.line.color.rgb = RGBColor.from_string("D8C9B0")  # a hairline, so a paper-coloured screenshot has an edge
+            pic.line.width = Pt(1)
         elif pics:
             pics[0].insert_picture(str(img))
             used.add(pics[0].placeholder_format.idx)

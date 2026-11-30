@@ -39,7 +39,7 @@ Written by `scripts/wispr/numbers.mjs` from `content/*.json` (the path of each i
 
 ## Rebuilding the deck
 
-`scripts/deck/final.sh DEST [PUBLIC]` refreshes the numbers, builds the template if it is missing, builds the .pptx, renders the PDF (under 10 MB, text kept as text) and checks it: it opens, one page per slide, words on every page, none of the banned words, and the required lines present (the hypotheses sentence, the story URL, the ASER credit, the slides for CHECKLIST 16 to 20). DEST is replaced only when every check passes. Chapter screenshots (`scripts/deck/shots.py` writes `out/story-shots/chN.png`) appear on their slides only when the file exists (`when_image` in `deck.yaml`).
+`scripts/deck/final.sh DEST [PUBLIC]` refreshes the numbers, builds the template if it is missing, builds the .pptx, renders the PDF (under 10 MB, text kept as text) and checks it: it opens, one page per slide, words on every page, none of the banned words, and the required lines present (the hypotheses sentence, the story URL, the ASER credit, the slides for CHECKLIST 16 to 20). DEST is replaced only when every check passes. Chapter screenshots (`scripts/deck/shots.py` writes `out/story-shots/chN.png` from a local build; the ones in use are saved as `docs/deck/media/shots/chN.jpg`) appear on their slides only when the file exists (`when_image` in `deck.yaml`).
 
 ## To add after the TN-01 gates
 
