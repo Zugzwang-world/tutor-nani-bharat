@@ -600,7 +600,8 @@ def guard() -> Guard:
 # ------------------------------------------------------------------ detected speech and hallucination
 
 SPEECH_FLOOR_SEC = 0.2      # text on a clip with less detected speech than this is a hallucination
-MAX_WORDS_PER_SEC = 3.0     # more words than this per second of detected speech (at least 1 s) is one
+MAX_WORDS_PER_SEC = 2.5     # with EXTRA_WORDS: more words than this per second of detected speech (at least 1 s)
+EXTRA_WORDS = 3             # ... and more than the prompt's words plus this many
 
 
 def speech_seconds(wav_path: str):
@@ -659,14 +660,18 @@ def n_words(text: str) -> int:
     return len(re.findall(r"[^\s]+", t)) + cjk
 
 
-def hallucinated(text: str, duration: float, speech) -> bool:
+def hallucinated(text: str, duration: float, speech, target: str = "") -> bool:
+    """Text on a clip with under 0.2 s of detected speech, or text far longer than the speech: more
+    words than the prompt plus 3 AND more than 2.5 words per second of detected speech (at least 1 s).
+    (The prompt-length leg was added after a spot check: a correct 4-word sentence read in 0.9 s of
+    detected speech must not count.)"""
     w = n_words(text)
     if w == 0:
         return False
     sp = duration if speech is None else speech
     if sp < SPEECH_FLOOR_SEC:
         return True
-    return w > MAX_WORDS_PER_SEC * max(sp, 1.0)
+    return w > n_words(target) + EXTRA_WORDS and w > MAX_WORDS_PER_SEC * max(sp, 1.0)
 
 
 # ------------------------------------------------------------------ small statistics

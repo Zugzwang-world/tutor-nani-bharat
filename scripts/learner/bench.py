@@ -21,9 +21,10 @@ Metrics (content-types.ts BenchRow), scored only through L0's normalize.py on th
 sound-event tags removed: exact = match() on correct readings; cer = mean per-clip cer() on correct
 readings; letterAcc = letter identity (letter_of, or match for Hindi letters) on correct readings;
 snapRate = match() on misreads (the mistake is hidden); scriptDevanagari = share of Hindi outputs in
-Devanagari; hallucinationRate = text on a clip with under 0.2 s of detected speech, or more than 3
-words per second of detected speech (at least 1 s); latencyMs on the "all" rows only, from clips
-timed one at a time (or the API round trip, for cloud systems).
+Devanagari; hallucinationRate = text on a clip with under 0.2 s of detected speech, or more words
+than the prompt plus 3 and more than 2.5 words per second of detected speech (at least 1 s);
+latencyMs on the "all" rows only, from clips timed one at a time (the decode time, without the
+process start; or the API round trip, for cloud systems).
 """
 from __future__ import annotations
 
@@ -62,7 +63,7 @@ def score_clip(S, m, text, speech):
     lang, item, target = m["lang"], m["item"], m["que_text"]
     ok = S.match(t, target, item, lang)
     rec = {"text": t, "match": ok, "cer": S.cer(t, target, lang) if m["is_correct"] else None,
-           "halluc": bc.hallucinated(t, m["duration"], speech)}
+           "halluc": bc.hallucinated(t, m["duration"], speech, target)}
     if item in bc.LETTER_ITEMS:
         if lang == "en":
             a, b = S.letter_of(t), S.letter_of(target)
