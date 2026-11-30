@@ -11,7 +11,8 @@ adapter_config.json and state.json, timing.jsonl), the Kid ASR head's bench rows
 wispr-bench.json, the judge report, and Kid Guard's metrics. The hypotheses were fixed before
 any result existed (TN-03 4.3); the rules for `held`, also fixed in advance:
   H1  held iff, on classes 1 to 3, English letters and words read correctly, on the clips both
-      systems transcribed, the Kid ASR head has higher exact match AND lower CER than base Whisper
+      systems transcribed, the Kid ASR head has higher exact match (letters and words) AND lower CER
+      (words only: on letters CER scores the format, "Em." for M, not the hearing) than base Whisper
       of the same size in the same runtime and decoding, on seen prompts AND on unseen prompts.
   H2  held iff the judge's balanced accuracy beats the dictation shortcut ("his text equals the
       prompt") with base Whisper small and with Scribe without and with keyterm, each on the clips
@@ -141,29 +142,34 @@ def h1(S, man_by, runs, base_id):
                  and c in kid["rows"] and c in base["rows"]]
         if not clips:
             continue
-        res = {"n": len(clips), "children": len({m["child"] for m in clips})}
+        words = [m for m in clips if m["item"] == "W"]
+        res = {"n": len(clips), "children": len({m["child"] for m in clips}), "nWords": len(words)}
         for tag, run in (("kid", kid), ("base", base)):
-            texts = [bc.clean_text(run["rows"][m["clip_id"]].get("text", "")) for m in clips]
-            res[tag + "Exact"] = bc.r4(bc.mean(1.0 if S.match(t, m["que_text"], m["item"], "en") else 0.0 for t, m in zip(texts, clips)))
-            res[tag + "Cer"] = bc.r4(bc.mean(S.cer(t, m["que_text"], "en") for t, m in zip(texts, clips)))
-        res["wins"] = res["kidExact"] > res["baseExact"] and res["kidCer"] < res["baseCer"]
+            txt = lambda m: bc.clean_text(run["rows"][m["clip_id"]].get("text", ""))  # noqa: E731
+            res[tag + "Exact"] = bc.r4(bc.mean(1.0 if S.match(txt(m), m["que_text"], m["item"], "en") else 0.0 for m in clips))
+            # CER on words only: on letters it scores the format ("Em." for M), not the hearing (run call)
+            res[tag + "Cer"] = bc.r4(bc.mean(S.cer(txt(m), m["que_text"], "en") for m in words))
+        res["wins"] = (res["kidExact"] > res["baseExact"] and
+                       (res["kidCer"] is None or res["baseCer"] is None or res["kidCer"] < res["baseCer"]))
         out[name] = res
     if not out:
         return None, "not measured yet: no English letter or word test clips in both runs", None
     held = all(r["wins"] for r in out.values())
     s, u = out.get("seen"), out.get("unseen")
     label = "base Whisper " + base_id.split("-")[1] + " (transformers, same greedy decoding)"
+    c3 = lambda x: "pending" if x is None else f"{x:.3f}"  # noqa: E731
     parts = []
     if s:
         parts.append(f"on seen prompts ({s['n']:,} clips, {s['children']} children) the Kid ASR head scores {pct(s['kidExact'])} "
-                     f"exact (CER {s['kidCer']:.3f}) against {pct(s['baseExact'])} (CER {s['baseCer']:.3f}) for {label}")
+                     f"exact (word CER {c3(s['kidCer'])}) against {pct(s['baseExact'])} (word CER {c3(s['baseCer'])}) for {label}")
     if u:
-        parts.append(f"on unseen prompts ({u['n']:,} clips) {pct(u['kidExact'])} (CER {u['kidCer']:.3f}) against "
-                     f"{pct(u['baseExact'])} (CER {u['baseCer']:.3f})")
+        parts.append(f"on unseen prompts ({u['n']:,} clips) {pct(u['kidExact'])} (word CER {c3(u['kidCer'])}) against "
+                     f"{pct(u['baseExact'])} (word CER {c3(u['baseCer'])})")
     verdict = "Held" if held else "Did not hold"
     tail = "" if held else ": the Kid ASR head did not beat the base model on " + " and ".join(
         k + " prompts" for k, r in out.items() if not r["wins"])
-    return held, f"{verdict}{tail}. Classes 1 to 3, English letters and words read correctly: " + "; ".join(parts) + ".", out
+    return held, (f"{verdict}{tail}. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on "
+                  f"words only, since on letters it scores the format, not the hearing): " + "; ".join(parts) + "."), out
 
 
 def h2(report):

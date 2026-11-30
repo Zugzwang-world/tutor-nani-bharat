@@ -220,13 +220,13 @@ class Docs:
     def asr_rows(self):
         kid = (self.c.get("asr") or {}).get("rows") or []
         base_id = "whisper-base-hf" if "base" in (self.c.get("base") or "") else "whisper-small-hf"
-        base = {(r["lang"], r["item"], r["slice"], r["prompts"], r["condition"]): r for r in self.b.get("rows", [])
-                if r["system"] == base_id}
+        base = {(r["lang"], r["item"], r["slice"], r["prompts"]): r for r in self.b.get("rows", [])
+                if r["system"] == base_id and r["condition"].startswith("Test children")}
         out = []
-        for r in kid:
+        for r in kid:  # rows pair on the condition's first words, never on the whole string
             if not r["condition"].startswith("Test children") or r["item"] in ("words", "sentences"):
                 continue
-            b = base.get((r["lang"], r["item"], r["slice"], r["prompts"], r["condition"]))
+            b = base.get((r["lang"], r["item"], r["slice"], r["prompts"]))
             out.append([ITEM_NAMES[r["item"]], r["slice"], r["prompts"], n(r["nClips"]), n(r["nChildren"]),
                         na(r["exact"], r["nCorrect"]), na(b["exact"], b["nCorrect"]) if b else PENDING, na3(r["cer"], r["nCorrect"]), na3(b["cer"], b["nCorrect"]) if b else PENDING,
                         na(r["snapRate"], r["nMisread"]), na(b["snapRate"], b["nMisread"]) if b else PENDING])

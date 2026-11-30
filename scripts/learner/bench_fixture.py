@@ -135,6 +135,8 @@ def main():
                 continue
             if sysid == "vaani-small" and r["lang"] != "hi":
                 continue
+            if sysid == "cpp-small" and r["class"] > 3:  # as the real queue does: class 1-3 test only
+                continue
             if sysid.startswith("scribe") and r["split"] != "test" and rng.random() < 0.7:
                 continue
             text = system_text(sysid, r["que_text"], said[r["clip_id"]], r["is_correct"], r["item"], r["lang"], rng)

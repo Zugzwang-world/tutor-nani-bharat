@@ -14,7 +14,8 @@ Rows. Three conditions, each named by the first words of `condition` so a reader
                                   with every other system on the same clips, like for like;
   "Wispr Flow sample..."          the 50 sample clips, likewise (only once the sample exists).
 Slices: "class1-3" always; "all" only when class 4 and 5 test clips were transcribed. Prompts: seen,
-unseen (held out of all training) and all. Cells with no clips are left out.
+unseen (held out of all training) and all on the test children; all only on the two small subsets.
+Cells with no clips are left out.
 
 Metrics (content-types.ts BenchRow), scored only through L0's normalize.py on the text with
 sound-event tags removed: exact = match() on correct readings; cer = mean per-clip cer() on correct
@@ -44,6 +45,7 @@ REQUIRED = ["whisper-small-hf", "whisper-small-cpp", "whisper-small-cpp-prompted
 # then plain Scribe; then whisper.cpp prompted; then base whisper-small, on the test children.
 HEADLINE_ORDER = [("scribe-keyterm", COND_SCRIBE), ("scribe", COND_SCRIBE), ("whisper-small-cpp-prompted", COND_MAIN),
                   ("whisper-small-hf", COND_MAIN)]
+HEADLINE_MIN_MISREADS = 100
 GROUP_ORDER = ["CL", "SL", "W", "S", "L", "WD", "letters", "words", "sentences", "all"]
 
 
@@ -98,6 +100,8 @@ def rows_for(sid, cond, pop, recs, latency_by_lang, note=""):
     has_45 = any(m["class"] not in bc.MAIN_CLASSES for m in pop)
     slices = [("class1-3", lambda m: m["class"] in bc.MAIN_CLASSES)] + ([("all", lambda m: True)] if has_45 else [])
     prompts = [("seen", lambda m: not m["prompt_heldout"]), ("unseen", lambda m: m["prompt_heldout"]), ("all", lambda m: True)]
+    if not cond.startswith(COND_MAIN):  # the small like-for-like subsets: all prompts only
+        prompts = prompts[2:]
     for lang in ("en", "hi"):
         lp = [m for m in pop if m["lang"] == lang]
         if not lp:
@@ -242,6 +246,8 @@ def main():
             got = [m for m in pop if m["clip_id"] in recs]
             if not got:
                 continue
+            if not any(m["class"] not in bc.MAIN_CLASSES for m in got):
+                pop = [m for m in pop if m["class"] in bc.MAIN_CLASSES]  # a class 1-3 run is complete on its own
             note = ""
             if len(got) < len(pop):
                 note = f"; run in progress or partial: {len(got):,} of {len(pop):,} clips"
@@ -261,9 +267,10 @@ def main():
     guard_m = G.evaluate() if G.available else None
 
     snap, snap_sys = None, None
-    for sid, cond in HEADLINE_ORDER:
+    for sid, cond in HEADLINE_ORDER:  # a candidate still running, or with under 100 misreads, falls through
         hit = [r for r in rows if r["system"] == sid and r["condition"].startswith(cond) and r["lang"] == "en"
-               and r["item"] == "all" and r["slice"] == "class1-3" and r["prompts"] == "all" and r["snapRate"] is not None]
+               and r["item"] == "all" and r["slice"] == "class1-3" and r["prompts"] == "all" and r["snapRate"] is not None
+               and "run in progress" not in r["condition"] and r["nMisread"] >= HEADLINE_MIN_MISREADS]
         if hit:
             snap, snap_sys = hit[0]["snapRate"], sid
             break

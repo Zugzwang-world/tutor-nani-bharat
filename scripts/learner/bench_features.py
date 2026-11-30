@@ -70,7 +70,10 @@ def sound_distance(decode: str, target: str, item: str, lang: str) -> float:
 
 
 def judge_features(decode: str, target: str, item: str, lang: str, duration: float, ll: dict) -> dict:
+    """`decode` is the Kid ASR head's raw text; sound-event tags are removed here, so the trainer and
+    the live service cannot differ on it."""
     S = bc.scorer()
+    decode = bc.clean_text(decode)
     f = {k: float(ll.get(k) or 0.0) for k in LL_KEYS}
     nd = len(S.norm_text(decode, lang).replace(" ", ""))
     nt = len(S.norm_text(target, lang).replace(" ", ""))

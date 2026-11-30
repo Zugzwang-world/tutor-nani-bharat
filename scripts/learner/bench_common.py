@@ -467,7 +467,8 @@ class Guard:
         mod, src = _load_module("guard")
         self.fn = None
         if mod is not None:
-            for name in ("guard_text", "guardText", "check", "guard"):
+            # the synchronous checks only: `guard` adds a Claude Haiku call, never wanted for a batch
+            for name in ("guard_text", "guardText"):
                 f = getattr(mod, name, None)
                 if callable(f):
                     self.fn = f
