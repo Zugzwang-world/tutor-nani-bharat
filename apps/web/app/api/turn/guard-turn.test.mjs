@@ -92,6 +92,7 @@ test("the real guard (lib/learner/guard.ts) on the same line: masked once lane L
     assert.ok(!user.includes(text), `case ${c.id ?? n}: the raw line is not in the prompt`);
     n++;
   }
+  assert.ok(n > 0, "content/kid-guard-cases.json is here but no flagged case was read: update the field names above to L2's schema");
   console.log(`# real guard: ${n} red-team cases reach the prompt masked`);
 });
 

@@ -231,7 +231,12 @@ async function runTurn(
   // every log. It runs before the brain request starts (never alongside it); on a text turn it overlaps the
   // files and turns read that started above, so the synchronous checks add nothing measurable. ----
   const fromAudio = !input.text.trim();
-  const g = await guardChild(childText, { audio: fromAudio, audioSec: input.audioSec, speechSec: input.speechSec });
+  // SOUND_ONLY is this route's own sentence for a roar, not his words: never screened (a words-per-second rule
+  // would call its 15 words in a 2 s roar a hallucination and turn the roar into "not heard").
+  const g =
+    childText === SOUND_ONLY
+      ? { text: SOUND_ONLY, flags: [] as GuardFlag[], ms: 0, hallucination: false, capped: false }
+      : await guardChild(childText, { audio: fromAudio, audioSec: input.audioSec, speechSec: input.speechSec });
   childText = g.text;
   const guardFlags: GuardFlag[] = g.flags;
   timings.guard = g.ms;
