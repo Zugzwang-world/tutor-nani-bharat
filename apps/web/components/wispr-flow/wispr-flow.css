@@ -253,6 +253,13 @@
 .wf-stat-v .wf-measuring {
   font-size: 26px;
 }
+.wf-stat[data-size="text"] .wf-stat-v {
+  font-size: 28px;
+}
+.wf-tag-partial {
+  border-color: var(--wf-other);
+  color: var(--wf-ink-2);
+}
 .wf-stat-l {
   margin-top: 6px;
   font-weight: 800;

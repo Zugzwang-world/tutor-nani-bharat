@@ -4,7 +4,7 @@
 import type { BenchRow, ItemGroup, JudgeMetrics } from "@/lib/learner/content-types";
 import { BarList, Confusion, LineChart, type Bar } from "./charts";
 import { blob, type WfData } from "./data";
-import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
+import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, condLine, setOf, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
 import { Caption, Empty, Held, Section, Stat, TableView } from "./parts";
 
 const MODEL_CARD = blob("docs/learner/MODEL_CARD.md");
@@ -15,16 +15,19 @@ function ResultsTable({ data }: { data: WfData }) {
   const kidRows = kid.asr?.rows ?? [];
   const all: BenchRow[] = [...bench.rows];
   for (const r of kidRows) if (!all.some((x) => x.system === r.system && x.lang === r.lang && x.item === r.item && x.slice === r.slice && x.prompts === r.prompts)) all.push(r);
-  const pool = all.filter((r) => r.lang === "en" && r.slice === "class1-3");
-  const ours = pool.filter((r) => systemOf(bench, r.system)?.kind === "ours" || r.system === "kid-asr");
+  // H1 is judged on the full test set only (the Scribe subset is a balanced sample of it)
+  const pool = all.filter((r) => r.lang === "en" && r.slice === "class1-3" && setOf(r) === "test");
+  const isOurs = (id: string) => systemOf(bench, id)?.kind === "ours" || id === "kid-asr";
+  const ours = pool.filter((r) => isOurs(r.system));
+  const basis = ours.length ? ours : pool; // until the Kid ASR rows land, the baselines set the columns
   const wanted: ItemGroup[] = ["letters", "CL", "SL", "words", "W"];
-  let items = ITEM_ORDER.filter((i) => wanted.includes(i) && ours.some((r) => r.item === i));
+  let items = ITEM_ORDER.filter((i) => wanted.includes(i) && basis.some((r) => r.item === i));
   if (items.includes("letters")) items = items.filter((i) => i !== "CL" && i !== "SL");
   if (items.includes("words")) items = items.filter((i) => i !== "W");
-  const prompts = (["seen", "unseen"] as const).filter((p) => ours.some((r) => r.prompts === p));
+  const prompts = (["seen", "unseen"] as const).filter((p) => basis.some((r) => r.prompts === p));
   const promptCols: BenchRow["prompts"][] = prompts.length ? [...prompts] : ["all"];
   const cols = items.flatMap((i) => promptCols.map((p) => ({ item: i, prompts: p })));
-  if (!ours.length || !cols.length) {
+  if (!basis.length || !cols.length) {
     return (
       <Empty>
         The results table lands when the Kid ASR head has run on the test children: exact match and character error
@@ -37,6 +40,7 @@ function ResultsTable({ data }: { data: WfData }) {
   const systems = uniq(pool.filter((r) => cols.some((c) => c.item === r.item && c.prompts === r.prompts)).map((r) => r.system)).sort(
     (a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99),
   );
+  if (!ours.length) systems.push("kid-asr"); // a "measuring" row until the head has run
   const get = (s: string, c: { item: ItemGroup; prompts: BenchRow["prompts"] }) => pool.find((r) => r.system === s && r.item === c.item && r.prompts === c.prompts);
   const best = cols.map((c) => {
     const vs = systems.map((s) => get(s, c)?.exact).filter((v): v is number => v != null);
@@ -47,7 +51,9 @@ function ResultsTable({ data }: { data: WfData }) {
     <figure className="wf-chart">
       <figcaption className="wf-chart-title">
         The Kid ASR head against every baseline
-        <span className="wf-chart-sub">Exact match on correct readings (CER below it; lower is better). The best in each column is marked.</span>
+        <span className="wf-chart-sub">
+          Exact match on correct readings (CER below it; lower is better).{ours.length ? " The best in each column is marked." : ""}
+        </span>
       </figcaption>
       <div className="wf-tv-scroll">
         <table className="wf-table wf-results">
@@ -65,22 +71,33 @@ function ResultsTable({ data }: { data: WfData }) {
           <tbody>
             {systems.map((s) => {
               const sys = systemOf(bench, s);
+              const t = isOurs(s) ? "ours" : tone(sys);
               return (
-                <tr key={s} data-tone={tone(sys)}>
+                <tr key={s} data-tone={t}>
                   <th scope="row">
-                    <span className="wf-bar-key" aria-hidden data-tone={tone(sys)} data-tag={sys?.indicative ? "on" : undefined} />
-                    {sys?.label ?? s}
+                    <span className="wf-bar-key" aria-hidden data-tone={t} data-tag={sys?.indicative ? "on" : undefined} />
+                    {sys?.label ?? (s === "kid-asr" ? "Kid ASR head (ours)" : s)}
                     {sys?.indicative ? <span className="wf-tag">indicative</span> : null}
+                    {pool.some((r) => r.system === s && /in progress|partial/i.test(r.condition)) ? <span className="wf-tag wf-tag-partial">partial run</span> : null}
                   </th>
                   {cols.map((c, i) => {
                     const r = get(s, c);
+                    if (!r && isOurs(s) && !ours.length)
+                      return (
+                        <td key={i}>
+                          <span className="wf-measuring">measuring</span>
+                        </td>
+                      );
                     if (!r) return <td key={i} className="wf-heat-na">·</td>;
-                    const isBest = r.exact != null && best[i] != null && r.exact === best[i];
+                    // "best" only once our head is in the table: among baselines alone it would crown a partial run
+                    const isBest = ours.length > 0 && r.exact != null && best[i] != null && r.exact === best[i];
                     return (
                       <td key={i} data-best={isBest ? "on" : undefined}>
                         <strong>{pct(r.exact) ?? <span className="wf-measuring">measuring</span>}</strong>
                         {isBest ? <span className="wf-best"> best</span> : null}
-                        <span className="wf-td-sub">CER {cer(r.cer) ?? "measuring"}</span>
+                        <span className="wf-td-sub">
+                          CER {cer(r.cer) ?? "measuring"}, n {int(r.nCorrect)}
+                        </span>
                       </td>
                     );
                   })}
@@ -91,9 +108,8 @@ function ResultsTable({ data }: { data: WfData }) {
         </table>
       </div>
       <Caption>
-        {nLine(used)}. English, children in classes 1 to 3, correct readings only;{" "}
-        {promptCols.map((p) => PROMPTS_LABEL[p]).join(" and ")}. Greedy decoding with no prompt, the language set per item,
-        except where a system says otherwise.
+        {nLine(used)}; n under each cell is the correct readings it was scored on. English, children in classes 1 to 3,
+        correct readings only; {promptCols.map((p) => PROMPTS_LABEL[p]).join(" and ")}. {used.length ? condLine(bench, used) : ""}
       </Caption>
     </figure>
   );
@@ -212,7 +228,7 @@ export function KidModel({ data }: { data: WfData }) {
         </div>
         <div className="wf-stats">
           <Stat tone="ours" value={lat ? ms(lat.median) : null} label="median check on this Mac" sub={lat ? <>90th percentile {ms(lat.p90)}</> : undefined} />
-          <Stat value={kid.weights.huggingFace ? "public" : "on this Mac"} label="where the weights live" sub={<>{kid.weights.where}. Licence {kid.weights.license}.</>} />
+          <Stat size="text" value={kid.weights.huggingFace ? "Public" : "On this Mac"} label="where the weights live" sub={<>{kid.weights.where}. Licence {kid.weights.license}.</>} />
         </div>
       </div>
       <p className="wf-links">

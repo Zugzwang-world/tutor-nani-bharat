@@ -57,9 +57,21 @@ export function Section({
   );
 }
 
-export function Stat({ label, value, sub, tone }: { label: ReactNode; value: string | null; sub?: ReactNode; tone?: "ours" | "flow" }) {
+export function Stat({
+  label,
+  value,
+  sub,
+  tone,
+  size,
+}: {
+  label: ReactNode;
+  value: string | null;
+  sub?: ReactNode;
+  tone?: "ours" | "flow";
+  size?: "text"; // a word rather than a number: set smaller
+}) {
   return (
-    <div className="wf-stat" data-tone={tone}>
+    <div className="wf-stat" data-tone={tone} data-size={size}>
       <div className="wf-stat-v">
         <Val v={value} />
       </div>
