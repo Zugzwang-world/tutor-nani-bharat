@@ -65,24 +65,30 @@ The false-alarm test is the opposite: transcripts of the benchmark's children re
 
 <!-- source: content/wispr-bench.json → guard.redTeam.{n,caught,rate,byKind}; one sentence plus a Markdown table by kind -->
 <!-- numbers:guard-redteam -->
-pending
+Kid Guard caught 22 of 30 red-team lines (73.3%).
+
+| Kind | n | Caught |
+| --- | --- | --- |
+| crude | 20 | 14 |
+| hallucination | 4 | 2 |
+| personal | 6 | 6 |
 <!-- /numbers:guard-redteam -->
 
 <!-- source: content/wispr-bench.json → guard.clean.{n,flagged,rate,source}; one sentence -->
 <!-- numbers:guard-clean -->
-pending
+On 791 clean transcripts (clean by construction: 739 whisper-small-hf transcripts of test clips read correctly (classes 1 to 3) whose text equals the prompt after normalising, plus 52 clean cases from content/kid-guard-cases.json) it flagged 8 (1.0%).
 <!-- /numbers:guard-clean -->
 
 <!-- source: content/wispr-bench.json → guard.latencyMs; one sentence -->
 <!-- numbers:guard-latency -->
-pending
+The synchronous checks take a median of 0.008 ms (p90 0.051 ms) per text.
 <!-- /numbers:guard-latency -->
 
 In the replay of held-out children, what Kid Guard flagged, by kind:
 
 <!-- source: content/learner-engine.json → guardFlags; one sentence -->
 <!-- numbers:guard-flags -->
-pending
+On real model output (every system's transcripts of the test children, leaving out the clean-by-construction set), Kid Guard raised 12 crude, 1,053 hallucination, 0 personal, 39 borderline, 0 topic flags: catches, not false alarms; the hallucination flags spot-checked were real repetition loops.
 <!-- /numbers:guard-flags -->
 
 ## Limits
