@@ -66,14 +66,6 @@ function Info({ active }: InfoProps) {
           {JUDGE}
         </span>
       </p>
-      <p className="sc4-links">
-        <a className="sc4-btn" data-primary="" href="/wispr-flow" target="_blank" rel="noopener noreferrer">
-          Open Learner Mode
-        </a>
-        <a className="sc4-btn" href="/stage?shadow=1" target="_blank" rel="noopener noreferrer">
-          Try it on the stage
-        </a>
-      </p>
     </div>
   );
 }
