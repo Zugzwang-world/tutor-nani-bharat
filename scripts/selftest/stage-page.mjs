@@ -20,17 +20,28 @@
 //   endcall                          click "End call"
 //   snapshot                         the page's text, the box value, the last log events (for debugging)
 //   log                              the whole page log of this load
+//   shot   {name}                    with --shots: a 1440×900 screenshot of the viewport now, as <dir>/<NNN>-<name>.png
+// With `--shots <dir>` (anywhere in the arguments), every line, paw, alt and endcall command also saves a screenshot when it ends
+// and names the file in its reply (`shot`).
 // stdout, one JSON per line: {"ev": "ready"|"awake"|"status"|"probe"|"line"|"paw"|"alt"|"endcall"|"snapshot"|"log"|"reloaded"|"error"|"bye", ...}
 import { createRequire } from "node:module";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { addBypass } from "./bypass.mjs";
 
-const [pwDir, url, logFile, roarWav] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+let shotsDir = null;
+const si = argv.indexOf("--shots");
+if (si >= 0) {
+  shotsDir = argv[si + 1];
+  argv.splice(si, 2);
+  if (shotsDir) mkdirSync(shotsDir, { recursive: true });
+}
+const [pwDir, url, logFile, roarWav] = argv;
 if (!pwDir || !url) {
-  console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav]");
+  console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav] [--shots <dir>]");
   process.exit(2);
 }
 const require = createRequire(path.join(pwDir, "package.json"));
@@ -226,6 +237,22 @@ async function waitTurn(n0, loads0, { sendTimeout = 9000, turnTimeout = 80000 } 
 
 // ---------------------------------------------------------------- commands
 
+let shotN = 0;
+/** With --shots: save the viewport (1440×900) as <dir>/<NNN>-<name>.png and return the file name; otherwise null. */
+async function shot(name) {
+  if (!shotsDir) return null;
+  shotN++;
+  const file = path.join(shotsDir, `${String(shotN).padStart(3, "0")}-${String(name || "shot").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 60)}.png`);
+  try {
+    await page.screenshot({ path: file, timeout: 10000 });
+    return path.basename(file);
+  } catch (e) {
+    log(`[shot] ${String(e.message || e).slice(0, 160)}`);
+    return null;
+  }
+}
+const withShot = async (r, name) => (shotsDir ? { ...r, shot: await shot(name) } : r);
+
 let pasteMode = "paste"; // "paste" until the probe says otherwise
 
 async function probe() {
@@ -402,10 +429,11 @@ rl.on("line", (line) => {
         await page.reload({ waitUntil: "domcontentloaded", timeout: 45000 });
         out({ ev: "reloaded" });
       } else if (cmd === "probe") out({ ev: "probe", ...(await probe()) });
-      else if (cmd === "line") out(await cmdLine(a));
-      else if (cmd === "paw") out(await cmdPaw(a));
-      else if (cmd === "alt") out(await cmdAlt(a));
-      else if (cmd === "endcall") out(await cmdEndCall());
+      else if (cmd === "line") out(await withShot(await cmdLine(a), `line-${a.text || ""}`.slice(0, 40)));
+      else if (cmd === "paw") out(await withShot(await cmdPaw(a), `paw-${a.kind || "turn"}`));
+      else if (cmd === "alt") out(await withShot(await cmdAlt(a), `alt-${a.code || ""}`));
+      else if (cmd === "endcall") out(await withShot(await cmdEndCall(), "endcall"));
+      else if (cmd === "shot") out({ ev: "shot", file: await shot(a.name) });
       else if (cmd === "log") out({ ev: "log", load: loads, events: await readAll() });
       else if (cmd === "snapshot") {
         const st = await boxState();
