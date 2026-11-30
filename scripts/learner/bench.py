@@ -264,7 +264,26 @@ def main():
     if ex_note:
         bc.log(ex_note)
 
-    guard_m = G.evaluate() if G.available else None
+    guard_m = None
+    if G.available:
+        # false alarms on clean test transcripts: what base Whisper small (else the first system that ran)
+        # wrote for every test clip read correctly by a child in classes 1 to 3; any flag but "borderline"
+        # counts against the guard, a real hallucination included (L2's guard.py --eval rule)
+        src = next((s for s in ("whisper-small-hf", "kid-asr", "whisper-small-cpp") if s in scored), next(iter(scored), None))
+        clean = P.work / "guard-clean.jsonl"
+        lines = []
+        for cid, rec in (scored.get(src) or {}).items():
+            m = man_by[cid]
+            if m["is_correct"] and m["class"] in bc.MAIN_CLASSES:
+                row = {"clip_id": cid, "text": rec["text"], "audioSec": m["duration"]}
+                if speech.get(cid) is not None:
+                    row["speechSec"] = speech[cid]
+                lines.append(__import__("json").dumps(row, ensure_ascii=False))
+        clean.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        guard_m = G.evaluate(clean if lines else None, P.work / "guard-eval.json")
+        if guard_m and lines:
+            guard_m["clean"]["source"] = (f"{src} transcripts of {len(lines):,} test clips read correctly "
+                                          "(classes 1 to 3), sound tags removed")
 
     snap, snap_sys = None, None
     for sid, cond in HEADLINE_ORDER:  # a candidate still running, or with under 100 misreads, falls through

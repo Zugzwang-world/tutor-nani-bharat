@@ -153,7 +153,10 @@ def main():
             rc = uv("bench.py", args)
         elif st == "guard":
             g = bc.guard()
-            bc.log("guard:", g.evaluate() if g.available else g.source)
+            m = bc.read_json(P.work / "guard-eval.json")
+            bc.log("guard:", g.source + "; " + (f"red team {m['redTeam']['caught']}/{m['redTeam']['n']}, clean "
+                                               f"{m['clean']['flagged']}/{m['clean']['n']} (bench.py ran guard.py --eval)"
+                                               if m else "no evaluation yet (bench.py runs guard.py --eval)"))
         elif st == "replay":
             rc = uv("replay.py", args)
         elif st == "card":

@@ -259,6 +259,9 @@ def fetch_libs(fetch=True):
         has = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{ref}:scripts/learner/{name}.py"], capture_output=True)
         if has.returncode:
             out[name] = f"absent (not on {ref} {sha.stdout.strip()})"
+            stale = LIB_CACHE / branch.split("/")[-1] / "scripts" / "learner" / f"{name}.py"
+            if stale.exists():
+                stale.unlink()  # never score with a copy its branch no longer has
             continue
         tree = LIB_CACHE / branch.split("/")[-1]
         import shutil
@@ -482,9 +485,10 @@ class Guard:
     def check(self, text, who="child", audio_sec=None, speech_sec=None):
         if not self.available:
             return None
-        attempts = (
+        opts = {k: v for k, v in (("who", who), ("audioSec", audio_sec), ("speechSec", speech_sec)) if v is not None}
+        attempts = (  # L2's guard_text(text, opts) first, the contract's shape
+            lambda: self.fn(text, opts),
             lambda: self.fn(text, who=who, audio_sec=audio_sec, speech_sec=speech_sec),
-            lambda: self.fn(text, {"who": who, "audioSec": audio_sec, "speechSec": speech_sec}),
             lambda: self.fn(text),
         )
         for go in attempts:
@@ -498,21 +502,30 @@ class Guard:
             return _guard_result(res, text)
         return {"text_safe": "", "flags": [{"kind": "borderline", "detail": "guard call failed"}]}
 
-    def evaluate(self, timeout=600):
-        """L2's `guard.py --eval`, parsed into GuardMetrics. None if it is absent or unreadable."""
+    def evaluate(self, clean_jsonl: Path | None = None, out: Path | None = None, timeout=600):
+        """L2's `guard.py --eval [clean.jsonl] --out <out>` -> GuardMetrics (the red-team holdout set and
+        false alarms on the clean transcripts). None if it is absent or unreadable."""
         if not self.path or not self.path.exists():
             return None
-        for extra in (["--eval", "--json"], ["--eval"]):
-            try:
-                res = subprocess.run(["uv", "run", str(self.path), *extra], capture_output=True, text=True,
-                                     timeout=timeout, cwd=str(REPO))
-            except (OSError, subprocess.TimeoutExpired) as e:
-                log("guard --eval failed:", type(e).__name__)
-                return None
-            obj = last_json_object(res.stdout)
-            if obj is not None:
-                return guard_metrics_from(obj)
-        return None
+        cmd = ["uv", "run", "-q", str(self.path), "--eval"] + ([str(clean_jsonl)] if clean_jsonl else [])
+        if out:
+            cmd += ["--out", str(out)]
+        if out and out.exists():
+            out.unlink()  # never read an earlier run's numbers
+        env = dict(os.environ)
+        norm = _lib_path("normalize")
+        if norm:
+            env.setdefault("LEARNER_NORMALIZE", str(norm))
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=str(self.path.parents[2]), env=env)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            log("guard --eval failed:", type(e).__name__)
+            return None
+        obj = read_json(out) if out and out.exists() else last_json_object(res.stdout.split("\nwrote ")[0])
+        if obj is None:
+            log("guard --eval gave nothing readable; exit", res.returncode, (res.stderr or "")[-300:])
+            return None
+        return guard_metrics_from(obj)
 
 
 def _guard_result(res, text):

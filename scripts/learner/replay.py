@@ -85,12 +85,13 @@ def main():
     flags = None
     if G.available:
         flags = Counter()
+        speech = bc.read_json(P.work / "speech.json", {}) or {}
         for sid, d in runs.items():
             for cid, r in d["rows"].items():
                 m = man_by.get(cid)
                 if not m or m["split"] != "test":
                     continue
-                g = G.check(r.get("text", ""), who="child", audio_sec=m["duration"])
+                g = G.check(bc.clean_text(r.get("text", "")), who="child", audio_sec=m["duration"], speech_sec=speech.get(cid))
                 for f in (g or {}).get("flags", []):
                     flags[f["kind"]] += 1
         flags = {k: int(flags.get(k, 0)) for k in ("crude", "hallucination", "personal", "borderline", "topic")}
