@@ -175,11 +175,12 @@ def main():
             k.append((max(S, E - 1.5), hi))  # the reply arrives and stays
             for t0, _ in [(t, f) for t, f, v, kk in sounds if kk == "clip" and S <= t <= hi]:
                 k.append((t0 - 3.5, t0))  # the reply just before a routine reminder plays
+        if not cmds:
+            k = [(x, min(y, nxt - 0.1)) for x, y in k]  # a chat step's own keeps stop before the next line is pasted
         for t0, t1 in mine:
-            k.append((t0 - 0.4, t1 + 0.7))
+            k.append((t0 - 0.4, t1 + 0.7))  # a sentence or a reminder always plays to its end
         lo = min(x for x, _ in k)
         top = max(y for _, y in k)
-        top = min(top, nxt - 0.1) if not cmds else top
         full.append((lo, top))
         keeps += [(max(lo, x), min(top, y)) for x, y in k]
     if not full:
