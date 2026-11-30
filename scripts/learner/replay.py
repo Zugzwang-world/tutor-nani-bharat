@@ -121,7 +121,7 @@ def main():
             s in runs for s in bc.DICTATION if s != "kid-asr")) else None,
         "dictionarySuggestions": sum(len(p["dictionary"]) for p in profiles) if have else None,
         "guardFlags": flags,
-        "masteryCurve": [{"checks": k, "masteredShare": bc.r4(sum(v) / len(v))} for k, v in sorted(curve.items())
+        "masteryCurve": [{"checks": k, "masteredShare": bc.r4(sum(v) / len(v)), "children": len(v)} for k, v in sorted(curve.items())
                          if len(v) >= 30] or None,
         "children_examples": examples or None,
     }

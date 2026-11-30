@@ -282,8 +282,8 @@ class Docs:
                 f"mastered and {n(e['inProgress'])} in progress; the judge caught {n(e['mistakesCaught'])} mistakes, "
                 f"{n(e['hiddenByDictation'])} of which a dictation system had hidden; {n(e['dictionarySuggestions'])} "
                 f"Dictionary suggestions.")
-        return head + "\n\n" + table(["Checks so far", "Share mastered"],
-                                     [[x["checks"], pct(x["masteredShare"])] for x in e.get("masteryCurve") or []])
+        return head + "\n\n" + table(["Checks so far", "Share mastered", "n children"],
+                                     [[x["checks"], pct(x["masteredShare"]), n(x.get("children"))] for x in e.get("masteryCurve") or []])
 
     def flow_sample(self):
         rows = [r for r in self.b.get("rows", []) if r["system"] == "wispr-flow" and r["prompts"] == "all"]

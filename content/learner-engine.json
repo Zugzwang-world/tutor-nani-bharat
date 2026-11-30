@@ -11,43 +11,51 @@
   "dictionarySuggestions": 623,
   "guardFlags": {
     "crude": 14,
-    "hallucination": 1286,
+    "hallucination": 1296,
     "personal": 0,
-    "borderline": 49,
+    "borderline": 52,
     "topic": 0
   },
   "masteryCurve": [
     {
       "checks": 1,
-      "masteredShare": 0.604
+      "masteredShare": 0.604,
+      "children": 303
     },
     {
       "checks": 2,
-      "masteredShare": 0.6109
+      "masteredShare": 0.6109,
+      "children": 302
     },
     {
       "checks": 3,
-      "masteredShare": 0.6202
+      "masteredShare": 0.6202,
+      "children": 301
     },
     {
       "checks": 5,
-      "masteredShare": 0.6391
+      "masteredShare": 0.6391,
+      "children": 297
     },
     {
       "checks": 8,
-      "masteredShare": 0.6761
+      "masteredShare": 0.6761,
+      "children": 286
     },
     {
       "checks": 10,
-      "masteredShare": 0.6907
+      "masteredShare": 0.6907,
+      "children": 279
     },
     {
       "checks": 15,
-      "masteredShare": 0.7296
+      "masteredShare": 0.7296,
+      "children": 194
     },
     {
       "checks": 20,
-      "masteredShare": 0.7127
+      "masteredShare": 0.7127,
+      "children": 67
     }
   ],
   "children_examples": [

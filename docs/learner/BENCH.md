@@ -345,16 +345,16 @@ Every held-out test child, replayed through Learner Mode in order: the words mas
 <!-- numbers:engine -->
 In a replay of held-out children from a public dataset, 303 children made 4,494 checks: 2,995 words mastered and 1,499 in progress; the judge caught 1,058 mistakes, 18 of which a dictation system had hidden; 623 Dictionary suggestions.
 
-| Checks so far | Share mastered |
-| --- | --- |
-| 1 | 60.4% |
-| 2 | 61.1% |
-| 3 | 62.0% |
-| 5 | 63.9% |
-| 8 | 67.6% |
-| 10 | 69.1% |
-| 15 | 73.0% |
-| 20 | 71.3% |
+| Checks so far | Share mastered | n children |
+| --- | --- | --- |
+| 1 | 60.4% | 303 |
+| 2 | 61.1% | 302 |
+| 3 | 62.0% | 301 |
+| 5 | 63.9% | 297 |
+| 8 | 67.6% | 286 |
+| 10 | 69.1% | 279 |
+| 15 | 73.0% | 194 |
+| 20 | 71.3% | 67 |
 <!-- /numbers:engine -->
 
 ## The Wispr Flow sample (pending: a founder step)

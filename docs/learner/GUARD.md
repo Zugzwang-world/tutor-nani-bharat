@@ -88,7 +88,7 @@ In the replay of held-out children, what Kid Guard flagged, by kind:
 
 <!-- source: content/learner-engine.json → guardFlags; one sentence -->
 <!-- numbers:guard-flags -->
-On real model output (every system's transcripts of the test children, leaving out the clean-by-construction set), Kid Guard raised 14 crude, 1,286 hallucination, 0 personal, 49 borderline, 0 topic flags: catches, not false alarms; the hallucination flags spot-checked were real repetition loops.
+On real model output (every system's transcripts of the test children, leaving out the clean-by-construction set), Kid Guard raised 14 crude, 1,296 hallucination, 0 personal, 52 borderline, 0 topic flags: catches, not false alarms; the hallucination flags spot-checked were real repetition loops.
 <!-- /numbers:guard-flags -->
 
 ## Limits

@@ -208,7 +208,7 @@ def check_engine(e, p="learner-engine"):
     if e["guardFlags"] is not None and set(e["guardFlags"]) - {"crude", "hallucination", "personal", "borderline", "topic"}:
         err(p, "guardFlags keys")
     for i, x in enumerate(e["masteryCurve"] or []):
-        if keys(x, f"{p}.masteryCurve[{i}]", ["checks", "masteredShare"]):
+        if keys(x, f"{p}.masteryCurve[{i}]", ["checks", "masteredShare"], ["children"]):
             num(x["masteredShare"], f"{p}.masteryCurve[{i}].masteredShare", lo=0, hi=1)
     for i, x in enumerate(e["children_examples"] or []):
         if keys(x, f"{p}.children_examples[{i}]", ["child", "mastered", "inProgress", "caught"]):
