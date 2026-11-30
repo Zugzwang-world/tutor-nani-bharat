@@ -140,7 +140,14 @@ class Docs:
     def _rows(self, lang):
         groups = ["CL", "SL", "letters", "W", "S", "all"] if lang == "en" else ["L", "WD", "all"]
         out = []
-        for r in self.b.get("rows", []):
+        rows = self.b.get("rows", [])
+        first = {}
+        for i, r in enumerate(rows):
+            first.setdefault((r["system"], r["condition"].split(",")[0]), i)
+        order = {"all": 0, "seen": 1, "unseen": 2}
+        rows = sorted(rows, key=lambda r: (first[(r["system"], r["condition"].split(",")[0])], r["slice"] != "class1-3",
+                                           groups.index(r["item"]) if r["item"] in groups else 99, order[r["prompts"]]))
+        for r in rows:
             if r["lang"] != lang or r["item"] not in groups:
                 continue
             if r["prompts"] != "all" and r["item"] != "all":

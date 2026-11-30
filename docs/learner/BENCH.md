@@ -122,45 +122,45 @@ Letters, words and sentences, classes 1 to 3, new children, seen and unseen prom
 <!-- numbers:rows-en -->
 | System | Items | Slice | Prompts | n clips | n children | correct / misread | Exact | CER | Letter acc | Snap rate | Hallucination | Latency | Condition |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| whisper-small-hf | all items | class1-3 | seen | 2,493 | 289 | 1,899 / 594 | 25.8% | 3.346 | - | 1.5% | 2.6% | - | test children |
-| whisper-small-hf | all items | class1-3 | unseen | 584 | 244 | 458 / 126 | 43.2% | 3.569 | - | 4.8% | 2.6% | - | test children |
 | whisper-small-hf | capital letters | class1-3 | all | 1,403 | 287 | 1,124 / 279 | 29.0% | 4.077 | 29.0% | 1.8% | 2.3% | - | test children |
 | whisper-small-hf | small letters | class1-3 | all | 960 | 195 | 831 / 129 | 30.4% | 3.114 | 30.4% | 3.1% | 1.2% | - | test children |
+| whisper-small-hf | letters | class1-3 | all | 2,363 | 288 | 1,955 / 408 | 29.6% | 3.667 | 29.6% | 2.2% | 1.9% | - | test children |
 | whisper-small-hf | English words | class1-3 | all | 578 | 121 | 321 / 257 | 20.6% | 2.502 | - | 1.6% | 4.8% | - | test children |
 | whisper-small-hf | English sentences | class1-3 | all | 136 | 39 | 81 / 55 | 53.1% | 0.191 | - | 3.6% | 6.6% | - | test children |
-| whisper-small-hf | letters | class1-3 | all | 2,363 | 288 | 1,955 / 408 | 29.6% | 3.667 | 29.6% | 2.2% | 1.9% | - | test children |
 | whisper-small-hf | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 29.2% | 3.389 | - | 2.1% | 2.6% | - | test children |
+| whisper-small-hf | all items | class1-3 | seen | 2,493 | 289 | 1,899 / 594 | 25.8% | 3.346 | - | 1.5% | 2.6% | - | test children |
+| whisper-small-hf | all items | class1-3 | unseen | 584 | 244 | 458 / 126 | 43.2% | 3.569 | - | 4.8% | 2.6% | - | test children |
 | whisper-small-hf | capital letters | class1-3 | all | 220 | 147 | 110 / 110 | 24.6% | 6.209 | 24.6% | 1.8% | 5.5% | - | Scribe subset (balanced) |
 | whisper-small-hf | small letters | class1-3 | all | 218 | 130 | 109 / 109 | 30.3% | 3.743 | 30.3% | 2.8% | 2.8% | - | Scribe subset (balanced) |
+| whisper-small-hf | letters | class1-3 | all | 438 | 219 | 219 / 219 | 27.4% | 4.982 | 27.4% | 2.3% | 4.1% | - | Scribe subset (balanced) |
 | whisper-small-hf | English words | class1-3 | all | 514 | 121 | 257 / 257 | 19.5% | 2.436 | - | 1.6% | 4.9% | - | Scribe subset (balanced) |
 | whisper-small-hf | English sentences | class1-3 | all | 110 | 39 | 55 / 55 | 54.5% | 0.229 | - | 3.6% | 8.2% | - | Scribe subset (balanced) |
-| whisper-small-hf | letters | class1-3 | all | 438 | 219 | 219 / 219 | 27.4% | 4.982 | 27.4% | 2.3% | 4.1% | - | Scribe subset (balanced) |
 | whisper-small-hf | all items | class1-3 | all | 1,062 | 255 | 531 / 531 | 26.4% | 3.257 | - | 2.1% | 4.9% | - | Scribe subset (balanced) |
-| whisper-base-hf | all items | class1-3 | seen | 2,041 | 282 | 1,706 / 335 | 16.9% | 4.540 | - | 1.2% | 3.5% | - | test children; partial run |
-| whisper-base-hf | all items | class1-3 | unseen | 479 | 230 | 411 / 68 | 39.9% | 3.502 | - | 1.5% | 2.3% | - | test children; partial run |
 | whisper-base-hf | capital letters | class1-3 | all | 1,216 | 283 | 1,044 / 172 | 19.9% | 4.699 | 19.9% | 1.2% | 3.0% | - | test children; partial run |
 | whisper-base-hf | small letters | class1-3 | all | 882 | 194 | 793 / 89 | 23.2% | 4.576 | 23.2% | 3.4% | 1.9% | - | test children; partial run |
+| whisper-base-hf | letters | class1-3 | all | 2,098 | 284 | 1,837 / 261 | 21.3% | 4.646 | 21.3% | 1.9% | 2.6% | - | test children; partial run |
 | whisper-base-hf | English words | class1-3 | all | 371 | 111 | 243 / 128 | 17.7% | 2.647 | - | 0.0% | 6.7% | - | test children; partial run |
 | whisper-base-hf | English sentences | class1-3 | all | 51 | 23 | 37 / 14 | 48.6% | 0.179 | - | 0.0% | 7.8% | - | test children; partial run |
-| whisper-base-hf | letters | class1-3 | all | 2,098 | 284 | 1,837 / 261 | 21.3% | 4.646 | 21.3% | 1.9% | 2.6% | - | test children; partial run |
 | whisper-base-hf | all items | class1-3 | all | 2,520 | 286 | 2,117 / 403 | 21.4% | 4.339 | - | 1.2% | 3.3% | - | test children; partial run |
+| whisper-base-hf | all items | class1-3 | seen | 2,041 | 282 | 1,706 / 335 | 16.9% | 4.540 | - | 1.2% | 3.5% | - | test children; partial run |
+| whisper-base-hf | all items | class1-3 | unseen | 479 | 230 | 411 / 68 | 39.9% | 3.502 | - | 1.5% | 2.3% | - | test children; partial run |
 | whisper-base-hf | capital letters | class1-3 | all | 176 | 127 | 103 / 73 | 23.3% | 5.874 | 23.3% | 0.0% | 8.0% | - | Scribe subset (balanced); partial run |
 | whisper-base-hf | small letters | class1-3 | all | 176 | 118 | 102 / 74 | 26.5% | 3.480 | 26.5% | 2.7% | 2.3% | - | Scribe subset (balanced); partial run |
+| whisper-base-hf | letters | class1-3 | all | 352 | 193 | 205 / 147 | 24.9% | 4.683 | 24.9% | 1.4% | 5.1% | - | Scribe subset (balanced); partial run |
 | whisper-base-hf | English words | class1-3 | all | 320 | 109 | 192 / 128 | 17.7% | 2.497 | - | 0.0% | 7.2% | - | Scribe subset (balanced); partial run |
 | whisper-base-hf | English sentences | class1-3 | all | 37 | 18 | 23 / 14 | 47.8% | 0.213 | - | 0.0% | 10.8% | - | Scribe subset (balanced); partial run |
-| whisper-base-hf | letters | class1-3 | all | 352 | 193 | 205 / 147 | 24.9% | 4.683 | 24.9% | 1.4% | 5.1% | - | Scribe subset (balanced); partial run |
 | whisper-base-hf | all items | class1-3 | all | 709 | 230 | 420 / 289 | 22.9% | 3.439 | - | 0.7% | 6.3% | - | Scribe subset (balanced); partial run |
 | scribe | capital letters | class1-3 | all | 55 | 39 | 29 / 26 | 20.7% | 2.897 | 20.7% | 0.0% | 1.8% | - | Scribe subset (balanced); partial run |
 | scribe | small letters | class1-3 | all | 51 | 32 | 24 / 27 | 29.2% | 4.792 | 29.2% | 7.4% | 3.9% | - | Scribe subset (balanced); partial run |
+| scribe | letters | class1-3 | all | 106 | 57 | 53 / 53 | 24.5% | 3.755 | 24.5% | 3.8% | 2.8% | - | Scribe subset (balanced); partial run |
 | scribe | English words | class1-3 | all | 297 | 70 | 159 / 138 | 27.0% | 1.985 | - | 1.5% | 1.4% | - | Scribe subset (balanced); partial run |
 | scribe | English sentences | class1-3 | all | 63 | 24 | 33 / 30 | 54.5% | 0.294 | - | 13.3% | 7.9% | - | Scribe subset (balanced); partial run |
-| scribe | letters | class1-3 | all | 106 | 57 | 53 / 53 | 24.5% | 3.755 | 24.5% | 3.8% | 2.8% | - | Scribe subset (balanced); partial run |
 | scribe | all items | class1-3 | all | 466 | 107 | 245 / 221 | 30.2% | 2.140 | - | 3.6% | 2.6% | 921 ms (p90 1434) | Scribe subset (balanced); partial run |
 | scribe-keyterm | capital letters | class1-3 | all | 54 | 38 | 28 / 26 | 32.1% | 2.857 | 32.1% | 0.0% | 3.7% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | small letters | class1-3 | all | 51 | 32 | 24 / 27 | 41.7% | 3.375 | 41.7% | 11.1% | 2.0% | - | Scribe subset (balanced); partial run |
+| scribe-keyterm | letters | class1-3 | all | 105 | 56 | 52 / 53 | 36.5% | 3.096 | 36.5% | 5.7% | 2.9% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | English words | class1-3 | all | 128 | 31 | 53 / 75 | 62.3% | 0.924 | - | 6.7% | 0.8% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | English sentences | class1-3 | all | 29 | 11 | 16 / 13 | 87.5% | 0.125 | - | 38.5% | 0.0% | - | Scribe subset (balanced); partial run |
-| scribe-keyterm | letters | class1-3 | all | 105 | 56 | 52 / 53 | 36.5% | 3.096 | 36.5% | 5.7% | 2.9% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | all items | class1-3 | all | 262 | 67 | 121 / 141 | 54.5% | 1.752 | - | 9.2% | 1.5% | 931 ms (p90 1419) | Scribe subset (balanced); partial run |
 <!-- /numbers:rows-en -->
 
@@ -172,11 +172,11 @@ Letters and words. Whether each system writes Devanagari or Roman letters is its
 <!-- numbers:rows-hi -->
 | System | Items | Slice | Prompts | n clips | n children | correct / misread | Exact | CER | Letter acc | Snap rate | Devanagari | Hallucination | Latency | Condition |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| whisper-small-hf | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 5.0% | 8.011 | - | 0.3% | 100.0% | 20.8% | - | test children |
-| whisper-small-hf | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 7.5% | 10.378 | - | 0.9% | 100.0% | 21.9% | - | test children |
 | whisper-small-hf | Hindi letters | class1-3 | all | 812 | 168 | 610 / 202 | 0.3% | 11.605 | 0.3% | 0.0% | 100.0% | 17.4% | - | test children |
 | whisper-small-hf | Hindi words | class1-3 | all | 605 | 130 | 308 / 297 | 15.9% | 2.522 | - | 0.7% | 100.0% | 25.9% | - | test children |
 | whisper-small-hf | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 5.6% | 8.558 | - | 0.4% | 100.0% | 21.0% | - | test children |
+| whisper-small-hf | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 5.0% | 8.011 | - | 0.3% | 100.0% | 20.8% | - | test children |
+| whisper-small-hf | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 7.5% | 10.378 | - | 0.9% | 100.0% | 21.9% | - | test children |
 | whisper-small-hf | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 0.0% | 12.064 | 0.0% | 0.0% | 100.0% | 29.4% | - | Scribe subset (balanced) |
 | whisper-small-hf | Hindi words | class1-3 | all | 220 | 108 | 110 / 110 | 15.4% | 2.380 | - | 0.0% | 100.0% | 23.2% | - | Scribe subset (balanced) |
 | whisper-small-hf | all items | class1-3 | all | 438 | 184 | 219 / 219 | 7.8% | 7.200 | - | 0.0% | 100.0% | 26.3% | - | Scribe subset (balanced) |
