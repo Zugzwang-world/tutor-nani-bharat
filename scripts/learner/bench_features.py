@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import struct
 from pathlib import Path
 
 import bench_common as bc
@@ -115,12 +116,17 @@ def judge_score(J: dict, f: dict) -> float:
         return _sigmoid(z)
     T = J["trees"]
     raw = T["init"]
+    x32 = [_f32(v) for v in x]  # sklearn's trees compare float32 inputs with float64 thresholds
     for t in T["trees"]:
         n = 0
         while t["left"][n] != -1:
-            n = t["left"][n] if x[t["feature"][n]] <= t["threshold"][n] else t["right"][n]
+            n = t["left"][n] if x32[t["feature"][n]] <= t["threshold"][n] else t["right"][n]
         raw += T["learningRate"] * t["value"][n]
     return _sigmoid(raw)
+
+
+def _f32(v: float) -> float:
+    return struct.unpack("f", struct.pack("f", v))[0]
 
 
 def judge_verdict(J: dict, score: float) -> str:
