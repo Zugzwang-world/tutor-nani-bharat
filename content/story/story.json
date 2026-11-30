@@ -1,0 +1,73 @@
+{
+  "name": "Tutor Nani Bharat",
+  "line": "An AI grandma who teaches children English through Hindi, by voice and play.",
+  "thread": "One letter, start to end: M. Moon on the wall, mun in his mouth, mangoes from Papa.",
+  "url": "https://tutor-nani-bharat.vercel.app/story",
+  "hook": [
+    { "seconds": 7, "title": "Today, the teacher is a phone.", "draw": "A phone redrawn as a feed of grey video tiles that only scrolls. English words drift past. Nothing listens back.", "label": "Redrawn in our own words" },
+    { "seconds": 7, "title": "And parents get settings, not a say.", "draw": "A settings screen redrawn: Level, Minutes a day, Topics. A cursor flips a switch. Nothing changes for the child.", "label": "Redrawn in our own words" },
+    { "seconds": 6, "bold": ["A grandma who teaches the way grandmas do.", "For every child in Bharat."] }
+  ],
+  "captions": {
+    "2": "Meet Nani. She teaches by play, Hindi first.",
+    "3": "He speaks. Wispr Flow types it. Nani answers.",
+    "4": "He said mun. Flow wrote Moon. Learner Mode hears the difference.",
+    "5": "Mumma and Papa guide her in a group chat.",
+    "6": "A small model, trained on children's voices, runs on the Mac."
+  },
+  "chapters": [
+    { "n": 1, "rail": "Land", "headline": "Tutor Nani Bharat", "sentence": "An AI grandma who teaches children English through Hindi, by voice and play." },
+    { "n": 2, "rail": "Meet Nani", "headline": "Meet Nani, a grandma who plays", "sentence": "She answers in Hindi first, then English, and the wall shows what she is talking about." },
+    { "n": 3, "rail": "He speaks", "headline": "He speaks. Wispr Flow is her ears.", "sentence": "One key: Flow types Aarav's words into Nani's box, and she answers out loud." },
+    { "n": 4, "rail": "What Flow hides", "headline": "He said mun. Flow wrote Moon.", "sentence": "Dictation fixes a child's mistake. Learner Mode listens to the sound and tells Nani what he really said." },
+    { "n": 5, "rail": "Parents guide", "headline": "Parents guide her in a group chat", "sentence": "Mumma and Papa say it once. The right agent updates Nani, and she follows on her next turn." },
+    { "n": 6, "rail": "Nani learns", "headline": "Nani learns to hear children", "sentence": "A small model trained on children's voices runs on the Mac, and we say plainly what held." }
+  ],
+  "slider": [
+    { "title": "Learning by play", "line": "Nani plays the game inside whatever he says." },
+    { "title": "Home language first", "line": "Hindi carries him to English, one word at a time." },
+    { "title": "The wall shows it", "line": "A moon, letter tiles, counting in two languages." },
+    { "title": "A grandma's voice", "line": "Two short sentences and a question. Always kind." }
+  ],
+  "lines3": ["Hello Nani!", "Nani, raat ko Papa aayenge!", "Chand!", "M!"],
+  "trail3": [
+    { "title": "One key", "line": "He presses the Flow key and speaks." },
+    { "title": "Flow types", "line": "His words land in Nani's box and send themselves." },
+    { "title": "Kid Guard", "line": "Every child line is screened before the brain." },
+    { "title": "Nani thinks", "line": "Claude Haiku 5.5, guided by her five files." },
+    { "title": "Nani speaks", "line": "Hindi first, then English." },
+    { "title": "The wall shows it", "line": "The moon, then the _OON board." }
+  ],
+  "trail4": [
+    { "title": "He says mun", "line": "The way a six-year-old says it." },
+    { "title": "Flow writes Moon", "line": "Dictation is built to fix what you said." },
+    { "title": "Learner Mode checks the sound", "line": "His audio, not Flow's text." },
+    { "title": "The wall: Moon, close", "line": "Two stars. Never the word wrong." },
+    { "title": "Nani says it once", "line": "Mooon! Mere saath bolo: Moon!" },
+    { "title": "He says Moon", "line": "Three stars, and praise by name." }
+  ],
+  "flows5": [
+    { "agent": "Routine", "emoji": "⏰", "file": "heartbeat.md", "say": "Remind him to drink water now, and then every 2 hours", "then": "The job appears with its countdown, and Nani reminds him." },
+    { "agent": "House rules", "emoji": "🏠", "file": "parent.md", "say": "When you count, count in Hindi and English both", "then": "Ek, one! Do, two! Teen, three!" },
+    { "agent": "Lessons", "emoji": "📚", "file": "planner.md", "say": "I'm bringing mangoes for him tonight", "then": "Today's plan changes to M for Mango, and Nani keeps the surprise." },
+    { "agent": "Memory", "emoji": "📔", "file": "brain.md", "say": "Coming home soon. What should I talk to him about?", "then": "Today's real moments, three bedtime questions and the progress report." }
+  ],
+  "honest": {
+    "voice": "Nani's voice is a library stand-in.",
+    "report": "Earlier weeks in the report are sample history. Today is live.",
+    "users": "No real children have used it yet. The kit is ready, and the sessions come before the final demo.",
+    "flow": "No Wispr Flow on this device? Type his line, or tap the paw.",
+    "shared": "One shared live demo. You may see someone else's turns.",
+    "judge": "On this link the cloud judge answers. The on-device model runs on the stage Mac."
+  },
+  "links": [
+    { "text": "The stage", "href": "/stage" },
+    { "text": "Parents' chat", "href": "/" },
+    { "text": "Nani", "href": "/toy" },
+    { "text": "The wall", "href": "/home-base" },
+    { "text": "Learner Mode for Wispr Flow", "href": "/wispr-flow" },
+    { "text": "Presenter", "href": "/presenter" },
+    { "text": "Tech pitch", "href": "/pitch.html" },
+    { "text": "GitHub", "href": "https://github.com/Zugzwang-world/tutor-nani-bharat" }
+  ]
+}
