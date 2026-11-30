@@ -42,4 +42,15 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 
 ## Gates
 
+### Candidate 1+2 (`cand/12`): the contract, L0 data, L2 Kid Guard and API with the cloud judge, L3 Nani, L4 the screen, L6 docs
+
+Integrated in `.claude/worktrees/cand12` from origin/main 13:12 to 13:38; no merge conflicts. G1 ran on 1ebce0e; L2's last two guard fixes and `serve.py` (034cfcc) came after it, and G3, G4, G5 and G6 ran on 034cfcc.
+
+- **G1** (`script --via flow --runs 1` on the preview, 13:33 to 13:38, at 1ebce0e): **15 of 15** plus step 16. Paste to first sentence heard median 2,058 ms, p90 2,480 ms (n=11; baseline 2,016 / 2,775); send to first sentence arrived median 1,663 ms. ElevenLabs 50,275 before, 48,963 after (the other project's drain included).
+- **G2** (`docker-check.sh 1ebce0e 3011`): all 13 checks passed in 123 s (six pages, no page errors, the no-keys note, a typed line and a Flow paste answer "key not set"); cleaned up. Plus the no-keys `next start` of the candidate build: `/wispr-flow` and `/wispr-flow/bench` 200 with "measuring", `/api/learner` 503 "key not set", `/api/learner/profile` 200.
+- **G3:** `pnpm build` passed at 1ebce0e and 034cfcc; the key scan of each push is clean.
+- **G4** (034cfcc preview, 20 held-out class 1–3 English word and sentence clips, Flow text = the prompt): 20 of 20 verdicts, engine cloud, median 1,037 ms; agreement with the labels 13 of 20: all 10 misreads judged close or wrong, 3 of 10 correct readings judged correct (the cloud judge is cautious by design: it never says "correct" without the word in the transcript); 17 snaps flagged. A smoke check, not a metric: the judge's numbers are on the test children in content/learner-judge.json.
+- **G5:** no listed crude word (196 words of 4+ letters) in 253 built files or the diff, no audio files, and "deviceID" appears only as the field's name in a doc row and a comment.
+- **G6** (034cfcc preview): two crude red-team lines and a phone-number line through `/api/turn`: `heard` equals the expected masked text, and Nani's replies carry none of the masked words or the number.
+
 ## Timings
