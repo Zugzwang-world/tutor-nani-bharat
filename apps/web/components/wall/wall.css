@@ -602,20 +602,31 @@
   animation: wall-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both, wall-roar 0.5s 0.6s ease-in-out 3 alternate;
 }
 
-/* ---------- TN-03 word card: beside the scene (right, mid-stage), clear of the speaking badge and the timings ---------- */
+/* ---------- TN-03 word card, TN-05 camera fix: a low strip above the sticker strip (word left, stars and the line right), so the
+   whole word shows on one line and the spelling board and its tiles stay clear above it ---------- */
 .wall-wordcard {
   position: absolute;
   z-index: 4;
-  right: 3cqmin;
-  top: calc((100cqh - 15cqmin) / 2);
-  width: min(30cqmin, 26cqw);
-  padding: 2.6cqmin 2.2cqmin 2.4cqmin;
-  border-radius: 3.2cqmin;
+  left: 50%;
+  bottom: calc(15cqmin + 1.6cqmin);
+  width: max-content;
+  max-width: 94cqw;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "word stars"
+    "word line";
+  align-items: center;
+  justify-items: start;
+  column-gap: 3cqmin;
+  row-gap: 0.3cqmin;
+  padding: 1.6cqmin 3cqmin;
+  border-radius: 3cqmin;
   border: 0.45cqmin solid #f29a0e;
-  background: rgba(29, 26, 46, 0.92);
+  background: rgba(29, 26, 46, 0.94);
   box-shadow: 0 1.4cqmin 4cqmin rgba(0, 0, 0, 0.45);
-  text-align: center;
-  transform: translateY(-50%);
+  text-align: left;
+  transform: translateX(-50%);
   animation: wall-wordcard-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
@@ -632,10 +643,11 @@
 }
 
 .wall-wordcard-stars {
+  grid-area: stars;
   display: flex;
-  justify-content: center;
-  gap: 1cqmin;
-  font-size: 6cqmin;
+  justify-content: flex-start;
+  gap: 0.8cqmin;
+  font-size: 5cqmin;
   line-height: 1;
 }
 
@@ -650,26 +662,29 @@
 }
 
 .wall-wordcard-word {
-  margin-top: 1.6cqmin !important;
-  font-size: min(9cqmin, calc(24cqmin / var(--len) * 1.6));
+  grid-area: word;
+  margin: 0 !important;
+  font-size: min(9cqmin, calc(88cqw / var(--len)));
   font-weight: 900;
   line-height: 1.05;
+  white-space: nowrap;
   color: #fff8ee;
-  overflow-wrap: anywhere;
   text-shadow: 0 0.5cqmin 0 rgba(0, 0, 0, 0.45);
 }
 
 .wall-wordcard-line {
-  margin-top: 1.4cqmin !important;
-  font-size: 2.9cqmin;
+  grid-area: line;
+  margin: 0 !important;
+  font-size: 2.6cqmin;
   font-weight: 800;
   line-height: 1.2;
+  white-space: nowrap;
   color: #f6c47a;
 }
 
 @keyframes wall-wordcard-in {
-  from { opacity: 0; transform: translate(6cqmin, -50%) scale(0.85); }
-  to { opacity: 1; transform: translate(0, -50%) scale(1); }
+  from { opacity: 0; transform: translate(-50%, 4cqmin) scale(0.85); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
 /* ---------- chrome: speaking, timings, strip ---------- */
