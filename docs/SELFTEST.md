@@ -484,3 +484,94 @@ Input path per line (run · line · how it went in · `send.source` · box had t
 | 14 | ✓ |
 | 15 | ✓ |
 | 16 | ✓ |
+
+## Script mode, `--via flow` · 2026-11-30 19:07 IST · https://tutor-nani-bharat.vercel.app
+
+- Stage script steps 1 to 16 (steps 1 to 15 gate, step 16 is reported), 1 full run(s), all through the /stage page: Aarav's lines are pasted into Nani's line box like Wispr Flow's, roars go through the paw (Chrome's fake microphone plays the roar), replies, cues and timings come from `window.__nani.log`; parents' lines stay on /api/chat. Wall time per run: 315 s.
+- Input path per line (11 turns incl. retries): paste 10, paw 1. `paste` is a real clipboard paste (Meta+V); `insertText(fallback)` is `keyboard.insertText` after a paste that put nothing in the box; `paw` is a roar through the paw.
+- Source the page sent (`send.source`): flow 10, paw 1; different from the input path: 0. Line box had the cursor when the paste came: 10/10 lines. Echo drops: 0. Key-not-set notices: 0.
+- **Paste to first sentence heard** (`play(i=0).at − insert.at`, the page's own clock): median 2119 ms, p90 2848 ms, n=10 (paste to send: median 403 ms).
+- Send to first sentence arrived (`firstSayMs`, `say(i=0).at − send.at`): median 1724 ms, p90 2499 ms (n=11); send to first sentence heard (`firstVoiceMs`, `play(i=0).at − send.at`): median 1729 ms, p90 2509 ms (n=11). The API mode's `firstSayMs` on 28 Nov: 2400 to 2460 ms.
+- Turns that would start the wait music (no first sentence heard after 2.5 s, stalls included): 2/11.
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: none measured s.
+
+Input path per line (run · line · how it went in · `send.source` · box had the cursor · paste to first sentence heard):
+
+- run 1 · Hello Nani! · paste · flow · cursor held · 2100 ms
+- run 1 · Nani, raat ko Papa aayenge! · paste · flow · cursor held · 2132 ms
+- run 1 · Chand! · paste · flow · cursor held · 2154 ms
+- run 1 · M! · paste · flow · cursor held · 2106 ms
+- run 1 · Lion kaise roar karta hai? · paste · flow · cursor held · 2049 ms
+- run 1 · Roarrrr! · paw · paw · n/a · n/a
+- run 1 · Nani, ginti karein! · paste · flow · cursor held · 2911 ms
+- run 1 · Nani, ab kya khelenge? · paste · flow · cursor held · 2473 ms
+- run 1 · Mumma ko roar sunana hai! · paste · flow · cursor held · 2848 ms
+- run 1 · Haan! · paste · flow · cursor held · 1730 ms
+- run 1 · Bye Nani! · paste · flow · cursor held · 1742 ms
+
+| Step | What | Passed | Need 1/1 |
+|---|---|---|---|
+| 1 | Hello Nani! → greeting with Aarav and the letter M | 1/1 | ok |
+| 2 | raat ko Papa aayenge → a question about the sky or night | 1/1 | ok |
+| 3 | Chand! → Moon card and the MOON spelling board | 1/1 | ok |
+| 4 | M! → tile M right or a cheer | 1/1 | ok |
+| 5 | Lion kaise roar karta hai? + a roar → lion, then a cheer | 1/1 | ok |
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 0/1 | FAIL |
+| 7 | Pee liya abhi! → Routine note within 10 s | 0/1 | FAIL |
+| 8 | +2 h → exactly one more reminder | 1/1 | ok |
+| 9 | Mumma bubble: count both → House rules only, parent.md | 1/1 | ok |
+| 10 | ginti karein → count both cue, ek and one, House rules note | 1/1 | ok |
+| 11 | Papa bubble: mangoes → Lessons and Memory, two files | 1/1 | ok |
+| 12 | ab kya khelenge? → mango, surprise kept | 1/1 | ok |
+| 13 | Mumma ko roar sunana hai! + Haan! → call cue and the call flow | 1/1 | ok |
+| 14 | Papa bubble: talk about → Memory, 3 questions, 📈 card | 1/1 | ok |
+| 15 | progress report: today, week, month | 1/1 | ok |
+| 16 | Bye Nani! → bye cue, the session closes, a 📔 Memory session note (reported, not gating) | 1/1 | reported, not gating |
+
+| Step | Run 1 |
+|---|---|
+| 1 | ✓ |
+| 2 | ✓ |
+| 3 | ✓ |
+| 4 | ✓ |
+| 5 | ✓ |
+| 6 | ✗ step ran |
+| 7 | ✗ step ran |
+| 8 | ✓ |
+| 9 | ✓ |
+| 10 | ✓ |
+| 11 | ✓ |
+| 12 | ✓ |
+| 13 | ✓ |
+| 14 | ✓ |
+| 15 | ✓ |
+| 16 | ✓ |
+
+Failures:
+
+- run 1 step 6 · step ran · error: RemoteDisconnected: Remote end closed connection without response
+- run 1 step 7 · step ran · error: RemoteDisconnected: Remote end closed connection without response
+
+## Script mode, `--via flow` · 2026-11-30 19:09 IST · https://tutor-nani-bharat.vercel.app
+
+- Stage script steps 6 to 7 (steps 1 to 15 gate, step 16 is reported), 1 full run(s), all through the /stage page: Aarav's lines are pasted into Nani's line box like Wispr Flow's, roars go through the paw (Chrome's fake microphone plays the roar), replies, cues and timings come from `window.__nani.log`; parents' lines stay on /api/chat. Wall time per run: 33 s.
+- Input path per line (1 turns incl. retries): paste 1. `paste` is a real clipboard paste (Meta+V); `insertText(fallback)` is `keyboard.insertText` after a paste that put nothing in the box; `paw` is a roar through the paw.
+- Source the page sent (`send.source`): flow 1; different from the input path: 0. Line box had the cursor when the paste came: 1/1 lines. Echo drops: 0. Key-not-set notices: 0.
+- **Paste to first sentence heard** (`play(i=0).at − insert.at`, the page's own clock): median 1968 ms, p90 1968 ms, n=1 (paste to send: median 404 ms).
+- Send to first sentence arrived (`firstSayMs`, `say(i=0).at − send.at`): median 1558 ms, p90 1558 ms (n=1); send to first sentence heard (`firstVoiceMs`, `play(i=0).at − send.at`): median 1564 ms, p90 1564 ms (n=1). The API mode's `firstSayMs` on 28 Nov: 2400 to 2460 ms.
+- Turns that would start the wait music (no first sentence heard after 2.5 s, stalls included): 0/1.
+- Kimi stalls (attempts that stalled and were repeated once): 0. Reminder delay after Routine's reply: [0.53] s.
+
+Input path per line (run · line · how it went in · `send.source` · box had the cursor · paste to first sentence heard):
+
+- run 1 · Pee liya abhi! · paste · flow · cursor held · 1968 ms
+
+| Step | What | Passed | Need 1/1 |
+|---|---|---|---|
+| 6 | Mumma bubble: water → Routine only, heartbeat.md, reminder within 3 s | 1/1 | ok |
+| 7 | Pee liya abhi! → Routine note within 10 s | 1/1 | ok |
+
+| Step | Run 1 |
+|---|---|
+| 6 | ✓ |
+| 7 | ✓ |
