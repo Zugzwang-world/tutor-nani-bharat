@@ -29,10 +29,19 @@ export function trained(f: LearnerJudgeFile = judgeFile): boolean {
   );
 }
 
-export function verdictOf(score: number, t: { wrong: number; correct: number }): LearnerVerdict {
+export function verdictOf(score: number, t: { wrong: number; correct: number }, evidence = true): LearnerVerdict {
   if (score < t.wrong) return "wrong";
-  if (score >= t.correct) return "correct";
+  if (score >= t.correct && evidence) return "correct";
   return "close";
+}
+
+/** Never "correct" without textual evidence (cloud_judge.py, EVIDENCE): the prompt or the letter matched, the word was
+ * found, or the CER is at most `cerMax`. Without an `evidence` field in the file, every row counts as evidence. */
+export function evidenceOf(row: (number | null)[], f: LearnerJudgeFile = judgeFile): boolean {
+  const ev = (f as LearnerJudgeFile & { evidence?: { cerMax: number } }).evidence;
+  if (!ev) return true;
+  const get = (n: (typeof FEATURES)[number]) => row[FEATURES.indexOf(n)] ?? 0;
+  return !!(get("exact") || get("letter_match") || get("found_word") >= 1 || get("cer") <= ev.cerMax);
 }
 
 const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
@@ -60,8 +69,11 @@ function ruleScore(row: (number | null)[]): number {
 export function judge(x: FeatureInput, f: LearnerJudgeFile = judgeFile): JudgeResult {
   const row = featureRow(x);
   if (trained(f)) {
-    const score = scoreRow(row, f);
-    return { verdict: verdictOf(score, f.thresholds!), score, model: "trained" };
+    const raw = scoreRow(row, f);
+    const ev = evidenceOf(row, f);
+    // without evidence the score shown stays under the "correct" line, so score and verdict agree
+    const score = ev ? raw : Math.min(raw, f.thresholds!.correct - 0.001);
+    return { verdict: verdictOf(raw, f.thresholds!, ev), score, model: "trained" };
   }
   const score = ruleScore(row);
   return { verdict: verdictOf(score, RULE_THRESHOLDS), score, model: "rule" };

@@ -47,12 +47,16 @@ test("features: one row per FEATURES name; an exact reading looks exact", () => 
   assert.equal(F.soundKey("moon"), F.soundKey("मून"));
 });
 
-test("judge: correct, close and wrong; close is never wrong for a near sound", () => {
-  const j = (verbatim, target, item = "W") => J.judge({ verbatim, target, item, lang: "en", durationSec: 1.2 });
+test("judge: the trained file never says correct without textual evidence; the stand-in rule's three verdicts", () => {
+  const j = (verbatim, target, f, item = "W") => J.judge({ verbatim, target, item, lang: "en", durationSec: 1.2 }, f);
   assert.equal(j("Moon", "Moon").verdict, "correct");
-  assert.equal(j("mun", "Moon").verdict, "close");
-  assert.equal(j("dog", "Moon").verdict, "wrong");
-  assert.ok(["trained", "rule"].includes(j("Moon", "Moon").model));
+  assert.notEqual(j("mun", "Moon").verdict, "correct");
+  assert.notEqual(j("dog", "Moon").verdict, "correct");
+  assert.equal(j("M.", "M", undefined, "CL").verdict, "correct");
+  const placeholder = { ...J.judgeFile, status: "placeholder", weights: null, scaler: null, thresholds: null };
+  assert.equal(j("Moon", "Moon", placeholder).model, "rule");
+  assert.equal(j("mun", "Moon", placeholder).verdict, "close");
+  assert.equal(j("dog", "Moon", placeholder).verdict, "wrong");
 });
 
 test("targets: today's bridge words in Flow's text, either script; else the one word", () => {
