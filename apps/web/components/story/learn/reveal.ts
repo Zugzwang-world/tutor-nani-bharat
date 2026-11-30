@@ -1,6 +1,6 @@
 "use client";
 // Chapter 6: each plate plays its reveal once, when it first comes into view (and at once under reduced motion).
-// Adapted from the Indore Saathi story's learn/reveal.ts.
+// Adapted from an earlier story site's reveal hook.
 import { useEffect, useRef, useState } from "react";
 
 export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
