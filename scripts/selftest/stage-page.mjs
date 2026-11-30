@@ -24,8 +24,8 @@
 //   mark   {name}                    with --record: note the wall time of a named moment (selftest.py marks each step's start and end)
 // With `--shots <dir>` (anywhere in the arguments), every line, paw, alt and endcall command also saves a screenshot when it ends
 // and names the file in its reply (`shot`).
-// With `--record <dir>` (for the demo video, TN-05 section 8): the page is laid out at 1600x900 at 1.2x, so Chromium's own
-// screencast sends 1920x1080 frames, written as <dir>/frames/NNNNNN.jpg with their epoch timestamps in <dir>/frames.ndjson.
+// With `--record <dir>` (for the demo video, TN-05 section 8): the page is laid out at 1920x1080 at 1x, and Chromium's own
+// screencast (started after the first load) sends 1920x1080 frames, written as <dir>/frames/NNNNNN.jpg with their epoch timestamps in <dir>/frames.ndjson.
 // Every `mark` and every command's start and end go to <dir>/marks.ndjson, and <dir>/steps.json holds each step's start and
 // end. Nani's own sound: each /api/turn response is read from a tee of the page's fetch, and each `say` event's audio is saved
 // as <dir>/audio/NNN-iK.mp3 with <dir>/says.ndjson; the page log's events (send, say, play, done, ...) go to
@@ -57,7 +57,6 @@ if (ri >= 0) {
     mkdirSync(path.join(recDir, "audio"), { recursive: true });
   }
 }
-const REC_DPR = 1.2; // 1600x900 CSS pixels at 1.2x: 1920x1080 frames
 const [pwDir, url, logFile, roarWav] = argv;
 if (!pwDir || !url) {
   console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav] [--shots <dir>] [--record <dir>]");
@@ -77,11 +76,10 @@ const PASTE_KEY = process.platform === "darwin" ? "Meta+V" : "Control+V";
 
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
 if (roarWav) args.push(`--use-file-for-fake-audio-capture=${roarWav}`);
-if (recDir) args.push(`--force-device-scale-factor=${REC_DPR}`);
+if (recDir) args.push("--window-size=1920,1080");
 const browser = await chromium.launch({ headless: true, args });
 const context = await browser.newContext({
-  viewport: recDir ? { width: 1600, height: 900 } : { width: 1440, height: 900 },
-  ...(recDir ? { deviceScaleFactor: REC_DPR } : {}),
+  viewport: recDir ? { width: 1920, height: 1080 } : { width: 1440, height: 900 },
   permissions: ["microphone", "clipboard-read", "clipboard-write"],
 });
 await addBypass(context, url);
@@ -237,7 +235,7 @@ await context.addInitScript(() => {
 
 const page = await context.newPage();
 let stopCast = null;
-if (recDir) {
+async function startCast() {
   // Chromium's screencast: a JPEG per painted frame, with its timestamp (epoch seconds). Static moments send no frames.
   const cdp = await context.newCDPSession(page);
   const fdir = path.join(recDir, "frames");
@@ -568,6 +566,7 @@ async function status() {
 })();
 
 await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+if (recDir) await startCast().catch((e) => log(`[record] screencast: ${String(e.message || e).slice(0, 160)}`));
 out({ ev: "ready", pasteKey: PASTE_KEY });
 
 let chain = Promise.resolve();
