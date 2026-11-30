@@ -164,7 +164,12 @@ def main() -> None:
     ap.add_argument("--reserve", type=int, default=RESERVE)
     ap.add_argument("--dry-run", action="store_true", help="no API calls: echo que_text back (tests parsing, resume and the ledger)")
     ap.add_argument("--no-settle", action="store_true", help="skip the 3-minute wait after 200 calls")
+    ap.add_argument("--balance", action="store_true", help="print the ElevenLabs balance and exit")
     a = ap.parse_args()
+    if a.balance:
+        b = balance(read_key(a.env))
+        print(f"[scribe] {now()} balance: {b['left']} characters left (used {b['used']} of {b['limit']})")
+        return
 
     data = Path(a.data)
     rows = list(csv.DictReader((data / "manifest" / "clips.csv").open()))
