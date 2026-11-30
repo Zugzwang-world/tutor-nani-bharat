@@ -24,12 +24,19 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 | Lane | Agent | Branch | Dispatched | Back | Result |
 | --- | --- | --- | --- | --- | --- |
 | Contract | Coordinator | `lane/contract3` 9224b42 | 02:26 | 02:30 | types, the `word` cue, the `learner` log event, guard and client stubs, the content schemas and placeholders, the profile reset, CONTRACTS |
-| L0 Data | builder-fast | `lane/data` | 02:25 | | |
+| L0 Data | builder-fast | `lane/data` c2cb485 | 02:25 | 02:47 | 1,515 children, 22,466 clips (class 1–3), 192 of 192 normalisation cases |
 | L1a Models (GPU queue) | builder | `lane/models` | 02:26 | | |
 | L2 Cloud, API, Kid Guard | builder | `lane/learner-api` | 02:31 | | |
 | L3 Nani | builder | `lane/nani-learner` | 02:32 | | |
 | L4 The screen | builder | `lane/wispr-flow-page` | 02:31 | | |
 | L6 Docs | builder-fast | `lane/learner-docs` | 02:31 | | |
+
+## The restart (02:47 to 12:28) and the resume (TN-03R)
+
+- The Mac restarted at about 02:47 and every background lane stopped; the session came back at 12:28. No GPU job had started (L1a had not yet timed training). Disk was 5.6 GB at 02:45 (a macOS update snapshot took most of it; this run's data was about 6 GB), and 7 GB after deleting the `extra` clips.
+- **Stock at 12:28:** every lane worktree's uncommitted work was committed as "WIP before restart" and pushed: `lane/learner-api` e017823, `lane/nani-learner` 5498c09, `lane/models` e80c713 (first commit), `lane/wispr-flow-page` b859762 (first commit), `lane/bench` 0b23160 (first commit), `lane/learner-docs` c270aa5; `lane/data` c2cb485 and `lane/contract3` 9224b42 were already pushed. Nothing was lost.
+- **Disk:** this project's own leftovers were nearly nothing (no `.next`, no renders, no ASER zips, no Docker images of its own; 33 MB of worktree node_modules removed). Free was 34 GB at 12:32 (the update snapshot had cleared). With the founder's approval: the Docker build cache (3.7 GB on disk), a pnpm store prune, a uv cache prune (4.3 GiB of files), and the npm, Chrome and chrome-devtools-mcp caches: 42 GB free at 12:50. Checking Docker meant starting Docker Desktop, which restarted another project's containers by their restart policies; Docker was quit again both times.
+- **Resume (brief TN-03R, 12:50):** the stop is 18:00 IST or 60% weekly (usage 33% at 12:50). `caffeinate -dimsu -t 20400` and the disk monitor restarted. Lanes resumed in TN-03R's order: L1a (the GPU path), L2, L4, L3, L1b, L6. Cut for today: the Wispr Flow loopback sample (the page says "sample pending"), H5, large-v3-turbo, ReadNet and the judge-style walkthrough.
 
 ## GPU queue
 
