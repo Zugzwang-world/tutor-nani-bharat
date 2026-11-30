@@ -10,10 +10,10 @@
   "hiddenByDictation": 5,
   "dictionarySuggestions": 623,
   "guardFlags": {
-    "crude": 12,
-    "hallucination": 1116,
+    "crude": 13,
+    "hallucination": 1227,
     "personal": 0,
-    "borderline": 39,
+    "borderline": 42,
     "topic": 0
   },
   "masteryCurve": [

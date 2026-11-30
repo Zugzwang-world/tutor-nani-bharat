@@ -1261,7 +1261,7 @@
       "id": "H3",
       "claim": "Every system's snap rate, and how many hidden misreads the judge recovers.",
       "held": false,
-      "result": "Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125."
+      "result": "Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 588 misreads (partial run: 2,570 of 4,494 clips, not comparable yet); whisper-small-cpp-prompted 0.0% of 3 misreads (Scribe subset) (partial run: 18 of 1,500 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125."
     },
     {
       "id": "H4",

@@ -75,6 +75,8 @@ Each is run on the same held-out children, with the same normalisation.
 | OpenAI Whisper small (transformers, greedy, no prompt) | open | transformers on MPS, this Mac | no |  |
 | OpenAI Whisper base (transformers, greedy, no prompt) | open | transformers on MPS, this Mac | no |  |
 | OpenAI Whisper small (whisper.cpp, as shipped) | open | whisper.cpp with Metal, this Mac | no |  |
+| OpenAI Whisper small (whisper.cpp, the item's text as prompt) | open | whisper.cpp with Metal, this Mac | no | What a naive app does: biasing raises accuracy and the snap rate together. |
+| Vaani Hindi Whisper small (ARTPARK-IISc) | open | transformers on MPS, this Mac | no |  |
 | ElevenLabs Scribe v3 (no keyterms) | cloud | ElevenLabs API | no |  |
 | ElevenLabs Scribe v3 (the item's text as keyterm) | cloud | ElevenLabs API | no | The dictation shape: the expected word is given as context. |
 | Kid ASR head (ours: Whisper base + LoRA) | ours | transformers on MPS, this Mac | no |  |
@@ -113,7 +115,7 @@ Every number below is filled from the JSON. A value that is not measured says "p
 
 <!-- source: content/wispr-bench.json → headline; one sentence -->
 <!-- numbers:headline -->
-9.2% of English misreads by children in classes 1 to 3 were hidden by ElevenLabs Scribe v3 (the item's text as keyterm) (141 misreads, Scribe subset (balanced); partial run), next to ElevenLabs Scribe v3 (no keyterms) 3.6% (221 misreads, Scribe subset (balanced); partial run); the Learner Judge's accuracy on English sentences is 86.8% (balanced 86.6%) against the paper's 86% and the 95% field bar; 303 held-out children and 4,494 clips tested.
+9.2% of English misreads by children in classes 1 to 3 were hidden by ElevenLabs Scribe v3 (the item's text as keyterm) (141 misreads, Scribe subset (balanced); partial run), next to ElevenLabs Scribe v3 (no keyterms) 3.6% (221 misreads, Scribe subset (balanced); partial run) and OpenAI Whisper small (whisper.cpp, the item's text as prompt) 0.0% (3 misreads, Scribe subset (balanced); partial run); the Learner Judge's accuracy on English sentences is 86.8% (balanced 86.6%) against the paper's 86% and the 95% field bar; 303 held-out children and 4,494 clips tested.
 <!-- /numbers:headline -->
 
 ### English, by system
@@ -129,7 +131,7 @@ Letters, words and sentences, classes 1 to 3, new children, seen and unseen prom
 | whisper-small-hf | letters | class1-3 | all | 2,363 | 288 | 1,955 / 408 | 29.6% | 3.667 | 29.6% | 2.2% | 1.9% | - | test children |
 | whisper-small-hf | English words | class1-3 | all | 578 | 121 | 321 / 257 | 20.6% | 2.502 | - | 1.6% | 4.8% | - | test children |
 | whisper-small-hf | English sentences | class1-3 | all | 136 | 39 | 81 / 55 | 53.1% | 0.191 | - | 3.6% | 6.6% | - | test children |
-| whisper-small-hf | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 29.2% | 3.389 | - | 2.1% | 2.6% | - | test children |
+| whisper-small-hf | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 29.2% | 3.389 | - | 2.1% | 2.6% | 284 ms (p90 360) | test children |
 | whisper-small-hf | all items | class1-3 | seen | 2,493 | 289 | 1,899 / 594 | 25.8% | 3.346 | - | 1.5% | 2.6% | - | test children |
 | whisper-small-hf | all items | class1-3 | unseen | 584 | 244 | 458 / 126 | 43.2% | 3.569 | - | 4.8% | 2.6% | - | test children |
 | whisper-small-hf | capital letters | class1-3 | all | 220 | 147 | 110 / 110 | 24.6% | 6.209 | 24.6% | 1.8% | 5.5% | - | Scribe subset (balanced) |
@@ -152,20 +154,23 @@ Letters, words and sentences, classes 1 to 3, new children, seen and unseen prom
 | whisper-base-hf | English words | class1-3 | all | 514 | 121 | 257 / 257 | 14.8% | 3.074 | - | 0.0% | 6.2% | - | Scribe subset (balanced) |
 | whisper-base-hf | English sentences | class1-3 | all | 110 | 39 | 55 / 55 | 34.5% | 0.276 | - | 1.8% | 6.4% | - | Scribe subset (balanced) |
 | whisper-base-hf | all items | class1-3 | all | 1,062 | 255 | 531 / 531 | 20.3% | 3.577 | - | 0.6% | 6.0% | - | Scribe subset (balanced) |
-| whisper-small-cpp | capital letters | class1-3 | all | 1,150 | 235 | 918 / 232 | 28.0% | 3.381 | 28.0% | 1.7% | 1.7% | - | test children; partial run |
-| whisper-small-cpp | small letters | class1-3 | all | 798 | 162 | 690 / 108 | 30.9% | 2.980 | 30.9% | 1.8% | 1.0% | - | test children; partial run |
-| whisper-small-cpp | letters | class1-3 | all | 1,948 | 236 | 1,608 / 340 | 29.2% | 3.209 | 29.2% | 1.8% | 1.4% | - | test children; partial run |
+| whisper-small-cpp | capital letters | class1-3 | all | 1,154 | 239 | 921 / 233 | 27.9% | 3.384 | 27.9% | 1.7% | 1.7% | - | test children; partial run |
+| whisper-small-cpp | small letters | class1-3 | all | 801 | 165 | 692 / 109 | 30.8% | 2.978 | 30.8% | 1.8% | 1.0% | - | test children; partial run |
+| whisper-small-cpp | letters | class1-3 | all | 1,955 | 242 | 1,613 / 342 | 29.1% | 3.210 | 29.1% | 1.8% | 1.4% | - | test children; partial run |
 | whisper-small-cpp | English words | class1-3 | all | 478 | 101 | 279 / 199 | 21.1% | 1.871 | - | 0.5% | 2.1% | - | test children; partial run |
 | whisper-small-cpp | English sentences | class1-3 | all | 124 | 36 | 77 / 47 | 54.5% | 0.208 | - | 2.1% | 3.2% | - | test children; partial run |
-| whisper-small-cpp | all items | class1-3 | all | 2,550 | 238 | 1,964 / 586 | 29.1% | 2.901 | - | 1.4% | 1.6% | - | test children; partial run |
-| whisper-small-cpp | all items | class1-3 | seen | 2,067 | 238 | 1,583 / 484 | 26.3% | 2.933 | - | 1.0% | 1.6% | - | test children; partial run |
-| whisper-small-cpp | all items | class1-3 | unseen | 483 | 200 | 381 / 102 | 40.4% | 2.767 | - | 2.9% | 1.5% | - | test children; partial run |
-| whisper-small-cpp | capital letters | class1-3 | all | 187 | 120 | 87 / 100 | 24.1% | 3.207 | 24.1% | 1.0% | 1.6% | - | Scribe subset (balanced); partial run |
-| whisper-small-cpp | small letters | class1-3 | all | 184 | 108 | 94 / 90 | 27.7% | 3.340 | 27.7% | 2.2% | 1.1% | - | Scribe subset (balanced); partial run |
-| whisper-small-cpp | letters | class1-3 | all | 371 | 182 | 181 / 190 | 26.0% | 3.276 | 26.0% | 1.6% | 1.4% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | all items | class1-3 | all | 2,557 | 244 | 1,969 / 588 | 29.0% | 2.903 | - | 1.4% | 1.6% | 309 ms (p90 511) | test children; partial run |
+| whisper-small-cpp | all items | class1-3 | seen | 2,073 | 243 | 1,587 / 486 | 26.3% | 2.935 | - | 1.0% | 1.6% | - | test children; partial run |
+| whisper-small-cpp | all items | class1-3 | unseen | 484 | 201 | 382 / 102 | 40.3% | 2.771 | - | 2.9% | 1.5% | - | test children; partial run |
+| whisper-small-cpp | capital letters | class1-3 | all | 188 | 121 | 88 / 100 | 23.9% | 3.193 | 23.9% | 1.0% | 1.6% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | small letters | class1-3 | all | 185 | 109 | 94 / 91 | 27.7% | 3.340 | 27.7% | 2.2% | 1.1% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | letters | class1-3 | all | 373 | 184 | 182 / 191 | 25.8% | 3.269 | 25.8% | 1.6% | 1.3% | - | Scribe subset (balanced); partial run |
 | whisper-small-cpp | English words | class1-3 | all | 422 | 101 | 223 / 199 | 19.7% | 1.883 | - | 0.5% | 1.9% | - | Scribe subset (balanced); partial run |
 | whisper-small-cpp | English sentences | class1-3 | all | 100 | 36 | 53 / 47 | 54.7% | 0.257 | - | 2.1% | 4.0% | - | Scribe subset (balanced); partial run |
-| whisper-small-cpp | all items | class1-3 | all | 893 | 214 | 457 / 436 | 26.3% | 2.246 | - | 1.1% | 1.9% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | all items | class1-3 | all | 895 | 216 | 458 / 437 | 26.2% | 2.246 | - | 1.1% | 1.9% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp-prompted | capital letters | class1-3 | all | 18 | 18 | 15 / 3 | 53.3% | 6.000 | 53.3% | 0.0% | 11.1% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp-prompted | letters | class1-3 | all | 18 | 18 | 15 / 3 | 53.3% | 6.000 | 53.3% | 0.0% | 11.1% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp-prompted | all items | class1-3 | all | 18 | 18 | 15 / 3 | 53.3% | 6.000 | - | 0.0% | 11.1% | - | Scribe subset (balanced); partial run |
 | scribe | capital letters | class1-3 | all | 55 | 39 | 29 / 26 | 20.7% | 2.897 | 20.7% | 0.0% | 1.8% | - | Scribe subset (balanced); partial run |
 | scribe | small letters | class1-3 | all | 51 | 32 | 24 / 27 | 29.2% | 4.792 | 29.2% | 7.4% | 3.9% | - | Scribe subset (balanced); partial run |
 | scribe | letters | class1-3 | all | 106 | 57 | 53 / 53 | 24.5% | 3.755 | 24.5% | 3.8% | 2.8% | - | Scribe subset (balanced); partial run |
@@ -204,7 +209,7 @@ Letters and words. Whether each system writes Devanagari or Roman letters is its
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | whisper-small-hf | Hindi letters | class1-3 | all | 812 | 168 | 610 / 202 | 0.3% | 11.605 | 0.3% | 0.0% | 100.0% | 17.4% | - | test children |
 | whisper-small-hf | Hindi words | class1-3 | all | 605 | 130 | 308 / 297 | 15.9% | 2.522 | - | 0.7% | 100.0% | 25.9% | - | test children |
-| whisper-small-hf | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 5.6% | 8.558 | - | 0.4% | 100.0% | 21.0% | - | test children |
+| whisper-small-hf | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 5.6% | 8.558 | - | 0.4% | 100.0% | 21.0% | 418 ms (p90 837) | test children |
 | whisper-small-hf | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 5.0% | 8.011 | - | 0.3% | 100.0% | 20.8% | - | test children |
 | whisper-small-hf | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 7.5% | 10.378 | - | 0.9% | 100.0% | 21.9% | - | test children |
 | whisper-small-hf | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 0.0% | 12.064 | 0.0% | 0.0% | 100.0% | 29.4% | - | Scribe subset (balanced) |
@@ -218,6 +223,22 @@ Letters and words. Whether each system writes Devanagari or Roman letters is its
 | whisper-base-hf | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 8.3% | 28.257 | 8.3% | 0.9% | 70.0% | 29.4% | - | Scribe subset (balanced) |
 | whisper-base-hf | Hindi words | class1-3 | all | 220 | 108 | 110 / 110 | 13.6% | 5.808 | - | 0.9% | 63.1% | 32.3% | - | Scribe subset (balanced) |
 | whisper-base-hf | all items | class1-3 | all | 438 | 184 | 219 / 219 | 11.0% | 16.981 | - | 0.9% | 66.6% | 30.8% | - | Scribe subset (balanced) |
+| whisper-small-cpp | Hindi letters | class1-3 | all | 5 | 5 | 4 / 1 | 0.0% | 7.500 | 0.0% | 0.0% | 100.0% | 0.0% | - | test children; partial run |
+| whisper-small-cpp | Hindi words | class1-3 | all | 8 | 8 | 5 / 3 | 20.0% | 0.983 | - | 0.0% | 100.0% | 12.5% | - | test children; partial run |
+| whisper-small-cpp | all items | class1-3 | all | 13 | 13 | 9 / 4 | 11.1% | 3.880 | - | 0.0% | 100.0% | 7.7% | 1189 ms (p90 4814) | test children; partial run |
+| whisper-small-cpp | all items | class1-3 | seen | 9 | 9 | 7 / 2 | 14.3% | 4.762 | - | 0.0% | 100.0% | 11.1% | - | test children; partial run |
+| whisper-small-cpp | all items | class1-3 | unseen | 4 | 4 | 2 / 2 | 0.0% | 0.792 | - | 0.0% | 100.0% | 0.0% | - | test children; partial run |
+| whisper-small-cpp | Hindi letters | class1-3 | all | 1 | 1 | 0 / 1 | - | - | - | 0.0% | 100.0% | 0.0% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | Hindi words | class1-3 | all | 3 | 3 | 2 / 1 | 0.0% | 0.792 | - | 0.0% | 100.0% | 0.0% | - | Scribe subset (balanced); partial run |
+| whisper-small-cpp | all items | class1-3 | all | 4 | 4 | 2 / 2 | 0.0% | 0.792 | - | 0.0% | 100.0% | 0.0% | - | Scribe subset (balanced); partial run |
+| vaani-small | Hindi letters | class1-3 | all | 812 | 168 | 610 / 202 | 0.7% | 6.456 | 0.7% | 0.0% | 100.0% | 6.4% | - | test children |
+| vaani-small | Hindi words | class1-3 | all | 605 | 130 | 308 / 297 | 47.7% | 0.983 | - | 1.4% | 100.0% | 12.4% | - | test children |
+| vaani-small | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 16.4% | 4.620 | - | 0.8% | 100.0% | 9.0% | - | test children |
+| vaani-small | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 15.6% | 4.506 | - | 0.5% | 100.0% | 8.7% | - | test children |
+| vaani-small | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 19.3% | 4.998 | - | 1.9% | 100.0% | 9.7% | - | test children |
+| vaani-small | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 0.9% | 5.954 | 0.9% | 0.0% | 100.0% | 9.6% | - | Scribe subset (balanced) |
+| vaani-small | Hindi words | class1-3 | all | 220 | 108 | 110 / 110 | 45.5% | 0.828 | - | 0.0% | 100.0% | 12.7% | - | Scribe subset (balanced) |
+| vaani-small | all items | class1-3 | all | 438 | 184 | 219 / 219 | 23.3% | 3.379 | - | 0.0% | 100.0% | 11.2% | - | Scribe subset (balanced) |
 | scribe | Hindi letters | class1-3 | all | 47 | 28 | 26 / 21 | 0.0% | 5.077 | 0.0% | 0.0% | 69.6% | 0.0% | - | Scribe subset (balanced); partial run |
 | scribe | Hindi words | class1-3 | all | 59 | 26 | 32 / 27 | 40.6% | 1.112 | - | 0.0% | 70.0% | 0.0% | - | Scribe subset (balanced); partial run |
 | scribe | all items | class1-3 | all | 106 | 44 | 58 / 48 | 22.4% | 2.889 | - | 0.0% | 69.8% | 0.0% | 982 ms (p90 1504) | Scribe subset (balanced); partial run |
@@ -246,7 +267,10 @@ On clips the examiner marked misread, English words and sentences first. The Kid
 | OpenAI Whisper small (transformers, greedy, no prompt) | Hindi | 499 | 220 | 0.4% | test children |
 | OpenAI Whisper base (transformers, greedy, no prompt) | English | 720 | 290 | 0.8% | test children |
 | OpenAI Whisper base (transformers, greedy, no prompt) | Hindi | 499 | 220 | 0.8% | test children |
-| OpenAI Whisper small (whisper.cpp, as shipped) | English | 586 | 238 | 1.4% | test children; partial run |
+| OpenAI Whisper small (whisper.cpp, as shipped) | English | 588 | 244 | 1.4% | test children; partial run |
+| OpenAI Whisper small (whisper.cpp, as shipped) | Hindi | 4 | 13 | 0.0% | test children; partial run |
+| OpenAI Whisper small (whisper.cpp, the item's text as prompt) | English | 3 | 18 | 0.0% | Scribe subset (balanced); partial run |
+| Vaani Hindi Whisper small (ARTPARK-IISc) | Hindi | 499 | 220 | 0.8% | test children |
 | ElevenLabs Scribe v3 (no keyterms) | English | 221 | 107 | 3.6% | Scribe subset (balanced); partial run |
 | ElevenLabs Scribe v3 (no keyterms) | Hindi | 48 | 44 | 0.0% | Scribe subset (balanced); partial run |
 | ElevenLabs Scribe v3 (the item's text as keyterm) | English | 141 | 67 | 9.2% | Scribe subset (balanced); partial run |
@@ -301,7 +325,7 @@ H1 to H5, written before training (the claims are in [MODEL_CARD.md](MODEL_CARD.
 | --- | --- | --- |
 | H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding. The head itself is Whisper base + LoRA, the size the timing chose (TN-03 C1); it is also compared with untuned Whisper base. | yes | Held. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on words only, since on letters it scores the format, not the hearing): on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 25.2% (word CER 2.248) for the untuned OpenAI Whisper small (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 41.5% (word CER 3.291). Against the head's own untuned base size: on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 15.9% (word CER 2.963) for the untuned OpenAI Whisper base (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 36.7% (word CER 3.393). |
 | H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | yes | Held. On test children in classes 1 to 3 (4,494 clips, 303 children) the judge's balanced accuracy is 86.7%, with 8.5% false alarms and 86.8% of misreads caught; balanced accuracy 86.7% against 60.6% for the shortcut with base Whisper small (4,494 clips, 303 children); 81.6% against 62.9% for the shortcut with Scribe (572 clips, 110 children); 81.3% against 70.0% for the shortcut with Scribe with keyterm (368 clips, 70 children); on English sentences its accuracy is 86.8% (136 clips) against the paper's 86% (a different test set), 8.2 points below the 95% field bar. |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | no | Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | no | Did not hold. Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 588 misreads (partial run: 2,570 of 4,494 clips, not comparable yet); whisper-small-cpp-prompted 0.0% of 3 misreads (Scribe subset) (partial run: 18 of 1,500 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. Of the 15 misreads (English and Hindi) scribe-keyterm hid, the judge recovers 0 (0.0%); others: whisper-small-hf 5 of 17; whisper-small-cpp 2 of 8; scribe 0 of 8; kid-asr 22 of 125. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->
