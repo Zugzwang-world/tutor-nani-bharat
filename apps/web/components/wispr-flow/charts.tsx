@@ -299,7 +299,7 @@ export function Heat({
   corner,
   max = 1,
 }: {
-  rows: { key: string; label: string; tone: Tone; tag?: string }[];
+  rows: { key: string; label: string; sub?: string | null; tone: Tone; tag?: string }[];
   cols: { key: string; label: string }[];
   cell: (row: string, col: string) => { v: number | null; display: string | null; tip?: string } | null;
   corner: string;
@@ -307,10 +307,13 @@ export function Heat({
 }) {
   return (
     <div className="wf-tv-scroll">
+      <p className="wf-swipe" aria-hidden>
+        Swipe for numbers →
+      </p>
       <table className="wf-heat">
         <thead>
           <tr>
-            <th scope="col" className="wf-heat-corner">
+            <th scope="col" className="wf-heat-corner wf-sticky">
               {corner}
             </th>
             {cols.map((c) => (
@@ -323,10 +326,11 @@ export function Heat({
         <tbody>
           {rows.map((r) => (
             <tr key={r.key}>
-              <th scope="row">
+              <th scope="row" className="wf-sticky">
                 <span className="wf-bar-key" aria-hidden data-tone={r.tone} data-tag={r.tag ? "on" : undefined} />
                 {r.label}
                 {r.tag ? <span className="wf-tag">{r.tag}</span> : null}
+                {r.sub ? <span className="wf-th-sub">{r.sub}</span> : null}
               </th>
               {cols.map((c) => {
                 const x = cell(r.key, c.key);

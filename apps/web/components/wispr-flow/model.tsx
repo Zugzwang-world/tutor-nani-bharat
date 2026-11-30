@@ -4,7 +4,7 @@
 import type { BenchRow, ItemGroup, JudgeMetrics } from "@/lib/learner/content-types";
 import { BarList, Confusion, LineChart, type Bar } from "./charts";
 import { blob, type WfData } from "./data";
-import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, condLine, setOf, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
+import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cap, condLine, nameIds, parity, publicText, setOf, splitLabel, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
 import { Caption, Empty, Held, Section, Stat, TableView } from "./parts";
 
 const MODEL_CARD = blob("docs/learner/MODEL_CARD.md");
@@ -56,10 +56,15 @@ function ResultsTable({ data }: { data: WfData }) {
         </span>
       </figcaption>
       <div className="wf-tv-scroll">
+        <p className="wf-swipe" aria-hidden>
+          Swipe for numbers →
+        </p>
         <table className="wf-table wf-results">
           <thead>
             <tr>
-              <th scope="col">System</th>
+              <th scope="col" className="wf-sticky">
+                System
+              </th>
               {cols.map((c) => (
                 <th key={c.item + c.prompts} scope="col">
                   {ITEM_LABEL[c.item]}
@@ -74,10 +79,11 @@ function ResultsTable({ data }: { data: WfData }) {
               const t = isOurs(s) ? "ours" : tone(sys);
               return (
                 <tr key={s} data-tone={t}>
-                  <th scope="row">
+                  <th scope="row" className="wf-sticky">
                     <span className="wf-bar-key" aria-hidden data-tone={t} data-tag={sys?.indicative ? "on" : undefined} />
-                    {sys?.label ?? (s === "kid-asr" ? "Kid ASR head (ours)" : s)}
+                    {splitLabel(sys?.label ?? (s === "kid-asr" ? "Kid ASR head (ours)" : s)).name}
                     {sys?.indicative ? <span className="wf-tag">indicative</span> : null}
+                    {splitLabel(sys?.label ?? "").detail ? <span className="wf-th-sub">{splitLabel(sys?.label ?? "").detail}</span> : null}
                     {pool.some((r) => r.system === s && /in progress|partial/i.test(r.condition)) ? <span className="wf-tag wf-tag-partial">partial run</span> : null}
                   </th>
                   {cols.map((c, i) => {
@@ -124,7 +130,7 @@ function Training({ data }: { data: WfData }) {
     ["LoRA", l ? `rank ${l.r}, alpha ${l.alpha}, dropout ${l.dropout}, on ${l.targets.join(", ")}` : null],
     ["Trainable parameters", l ? int(l.trainableParams) : null],
     ["Training clips", t ? `${int(t.clips)} from ${int(t.children)} children` : null],
-    ["Steps", t ? `${int(t.steps)} (${dec(t.epochs)} epochs, ${dec(t.secondsPerStep)} s a step, ${int(t.minutes)} minutes on this Mac)` : null],
+    ["Steps", t ? `${int(t.steps)} (${dec(t.epochs)} ${dec(t.epochs) === "1" ? "epoch" : "epochs"},${dec(t.secondsPerStep)} s a step, ${int(t.minutes)} minutes on this Mac)` : null],
     ["Checkpoint kept", t ? `step ${int(t.bestStep)}, chosen on dev CER` : null],
   ];
   return (
@@ -211,7 +217,12 @@ export function KidModel({ data }: { data: WfData }) {
             <span className="wf-hyp-id">{h.id}</span>
             <div className="wf-hyp-body">
               <p className="wf-hyp-claim">{h.claim}</p>
-              <p className="wf-hyp-result">{h.result === "not measured yet" ? <span className="wf-measuring">not measured yet</span> : h.result}</p>
+              <p className="wf-hyp-result">
+                {h.result === "not measured yet" ? <span className="wf-measuring">not measured yet</span> : publicText(nameIds(data.bench, h.result))}
+              </p>
+              {h.id === "H3" && h.held != null ? (
+                <p className="wf-hyp-note">The misreads dictation hides are the hardest ones for the judge too: they sound closest to the word.</p>
+              ) : null}
             </div>
             <Held held={h.held} />
           </li>
@@ -228,7 +239,7 @@ export function KidModel({ data }: { data: WfData }) {
         </div>
         <div className="wf-stats">
           <Stat tone="ours" value={lat ? ms(lat.median) : null} label="median check on this Mac" sub={lat ? <>90th percentile {ms(lat.p90)}</> : undefined} />
-          <Stat size="text" value={kid.weights.huggingFace ? "Public" : "On this Mac"} label="where the weights live" sub={<>{kid.weights.where}. Licence {kid.weights.license}.</>} />
+          <Stat size="text" value={kid.weights.huggingFace ? "Public" : "On this Mac"} label="where the weights live" sub={<>{/[~/\\]/.test(kid.weights.where) ? "On the stage Mac, outside the repo" : kid.weights.where}. Licence {kid.weights.license}.</>} />
         </div>
       </div>
       <p className="wf-links">
@@ -311,8 +322,12 @@ export function Judge({ data }: { data: WfData }) {
         <BarList label="The judge against the paper's marks" bars={sentenceBars} markers={marks} />
         <Caption>
           {dev?.byItem?.S ? `${int(dev.byItem.S.n)} English sentence clips from ${int(dev.nChildren)} held-out children, the on-device judge. ` : ""}
-          The paper&apos;s test set differs from ours, so the comparison is indicative.
+          {sAcc != null ? `${cap(parity(sAcc - h.paperBaseline))} the paper's ${pct(h.paperBaseline)}; ` : ""}
+          the paper&apos;s test set differs from ours, so the comparison is indicative.
           {gap != null ? ` ${gap > 0 ? `${points(gap)} short of` : `${points(-gap)} past`} the ${pct(h.fieldBar)} field bar.` : ""}
+          {cloud?.balancedAccuracy != null
+            ? ` The live site runs the cloud judge instead: balanced accuracy ${pct(cloud.balancedAccuracy, 1)} on ${int(cloud.nClips)} clips from ${int(cloud.nChildren)} children.`
+            : ""}
         </Caption>
       </figure>
 
