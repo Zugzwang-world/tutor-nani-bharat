@@ -1,8 +1,11 @@
 // "Do it for me" for the live chapters (3 and 5). The iframe is this app's own page, so the story acts on its document:
 // the same selectors the self-test uses (scripts/selftest/stage-page.mjs: BOX, "Tap to wake Nani").
 // DO_IT_LIVE is the one switch: false ships the lines as "Try saying" chips only.
+// Off for TN-05: the mechanics passed in the real frame with every write blocked (POST /api/turn and /api/chat went out
+// with the right line), but the one live send waited on the recorded production run and could not happen before the
+// merge cut-off. Set it to true once one live send has gone through.
 
-export const DO_IT_LIVE = true;
+export const DO_IT_LIVE = false;
 export const NEEDS_LIVE = "needs the live link";
 
 const BOX = `[aria-label="Aarav's line"]`;
