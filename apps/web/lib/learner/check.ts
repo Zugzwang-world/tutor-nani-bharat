@@ -3,6 +3,7 @@
 import { sectionLines } from "../files-pure";
 import type { LearnerCheck } from "../types";
 import { BRIDGE, soundKey, stripTags, type Item } from "./features";
+import { guardText } from "./guard";
 import { letterOf, lev, match, normText, romanKey, scriptOf, toRoman } from "./normalize";
 
 export interface BridgePair {
@@ -47,6 +48,12 @@ export function defaultTargets(flowText: string, pairs: BridgePair[]): string[] 
   const raw = normText(stripTags(flowText), "en").split(" ").filter(Boolean);
   if (raw.length === 1) return [stripTags(flowText).replace(/[.!?,]+$/g, "").trim()];
   return [];
+}
+
+/** Targets that Kid Guard passes: a crude or personal target (Flow's one word, or a supplied one) is dropped, never
+ * echoed into the check, the hint, the Dictionary or the stored profile. */
+export function safeTargets(targets: string[]): string[] {
+  return targets.filter((t) => !guardText(t, { who: "child" }).flags.some((f) => f.kind === "crude" || f.kind === "personal"));
 }
 
 /** What he said for this target: the nearest word heard (words), the letter (letters), the whole line (sentences). */

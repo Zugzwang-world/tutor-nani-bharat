@@ -14,9 +14,9 @@
 
 The model: whisper (base or small, --model) plus the Kid ASR LoRA adapter ($DATA/models/kid/<model>/best), loaded and
 decoded exactly as lane L1a's asr_hf.py does (common.load_asr, greedy_batch, ll_features: one module, so the service and
-the bench cannot drift). The judge: $DATA/models/kid/judge.json (lane L1b; logistic regression over named features, the
-LearnerJudgeFile layout) when it exists and its features are understood; until then a plain rule on the log-likelihoods,
-and `judge` says so. Kid Guard (guard.py) screens Flow's text and the decode. The default targets are today's bridge
+the bench cannot drift). The judge: $DATA/models/kid/judge.json, scored through lane L1b's bench_features.py (judge_features, judge_score,
+judge_verdict: the copy judge.py trains with) when both exist; until then a stand-in rule (the word heard, or a near
+sound, or a target nearly as likely as the decode), and `judge` says so. Kid Guard (guard.py) screens Flow's text and the decode. The default targets are today's bridge
 words from the seed planner (content/seed.json) found in Flow's text. Children's audio stays on this Mac and in memory.
 Every response carries Access-Control-Allow-Origin: * and Access-Control-Allow-Private-Network: true.
 """
@@ -218,16 +218,38 @@ def hint_for(target: str, heard: str, verdict: str) -> str:
 
 # ---------------------------------------------------------------- the judge
 
-def load_judge():
-    p = DATA / "models" / "kid" / "judge.json"
+def load_bench():
+    """Lane L1b's bench_features.py: the one copy of the on-device judge's features and scoring (judge.py trains with
+    it). Beside this file, or in the folder LEARNER_BENCH names."""
+    for folder in (HERE, Path(os.environ.get("LEARNER_BENCH", "/nonexistent"))):
+        if (folder / "bench_features.py").is_file():
+            try:
+                sys.path.insert(0, str(folder))
+                import bench_features  # noqa: E402
+                return bench_features
+            except Exception as e:  # a broken import must not stop the service
+                sys.stderr.write(f"[serve] bench_features.py did not load: {type(e).__name__}: {e}\n")
+                return None
+    return None
+
+
+BF = None
+
+
+def load_judge(path: str | None = None):
+    global BF
+    p = Path(path) if path else DATA / "models" / "kid" / "judge.json"
     if not p.exists():
         return None, "rule (judge.json not written yet: the log-likelihood rule stands in)"
+    BF = load_bench()
+    if BF is None:
+        return None, "rule (judge.json found, but bench_features.py is not beside serve.py)"
     try:
-        j = json.loads(p.read_text())
-        if j.get("weights") and j.get("scaler") and j.get("thresholds") and j.get("features"):
-            return j, f"kid-model judge ({p.name})"
+        j = BF.load_judge(p)
+        if j.get("features") and j.get("thresholds") and (j.get("weights") or j.get("trees")):
+            return j, f"kid-model judge ({p.name}, {j.get('classifier', 'logreg')})"
     except Exception as e:
-        return None, f"rule (judge.json unreadable: {e})"
+        return None, f"rule (judge.json unreadable: {type(e).__name__})"
     return None, "rule (judge.json has no weights yet)"
 
 
@@ -243,24 +265,24 @@ def feature_dict(decode: str, target: str, item: str, lang: str, dur: float, ll:
     return d
 
 
-def judge_one(J, fd: dict) -> tuple[str, float, str]:
+def judge_one(J, fd: dict, kid: tuple | None = None) -> tuple[str, float, str]:
+    """The trained on-device judge through bench_features (its features, score and verdict, as judge.py trained it),
+    else the stand-in rule. `kid` = (decode, target, item, lang, duration, ll) for bench_features.judge_features."""
+    if J is not None and BF is not None and kid is not None:
+        f = BF.judge_features(*kid)
+        sc = BF.judge_score(J, f)
+        return BF.judge_verdict(J, sc), round(sc, 3), "trained"
     evidence = bool(fd["exact"] or fd["found_word"] or fd["cer"] <= CER_EVIDENCE)
-    if J is not None and all(n in fd for n in J["features"]):
-        z = J["weights"]["bias"]
-        for n, c, mu, sd in zip(J["features"], J["weights"]["coef"], J["scaler"]["mean"], J["scaler"]["std"]):
-            z += c * ((fd[n] - mu) / (sd or 1))
-        s, t, how = 1 / (1 + math.exp(-z)), J["thresholds"], "trained"
+    # the stand-in (judge.ts ruleScore, plus the likelihood): the word heard -> correct; a near sound, or a target
+    # nearly as likely as the model's own decode -> close; else wrong
+    if fd["exact"] or fd["found_word"]:
+        s = 0.9
     else:
-        # the stand-in (judge.ts ruleScore, plus the likelihood): the word heard -> correct; a near sound, or a
-        # target nearly as likely as the model's own decode -> close; else wrong
-        if fd["exact"] or fd["found_word"]:
-            s = 0.9
-        else:
-            s = 0.7 * (1 - min(1.0, (fd["cer"] + fd["phon_dist"]) / 2))
-            if fd.get("ll_diff_mean", -9) > -0.3:
-                s = max(s, 0.5)
-        t, how = RULE_T, "rule"
-    v = "wrong" if s < t["wrong"] else "correct" if s >= t["correct"] and evidence else "close"
+        s = 0.7 * (1 - min(1.0, (fd["cer"] + fd["phon_dist"]) / 2))
+        if fd.get("ll_diff_mean", -9) > -0.3:
+            s = max(s, 0.5)
+    t, how = RULE_T, "rule"
+    v ="wrong" if s < t["wrong"] else "correct" if s >= t["correct"] and evidence else "close"
     if v != "correct" and s >= t["correct"]:
         s = t["correct"] - 0.001
     return v, round(s, 3), how
@@ -322,6 +344,8 @@ def check(model: Model, J, judge_note: str, form: dict) -> tuple[int, dict]:
             targets = [str(form["targets"]).strip()[:80]]
     if targets is None:
         targets = default_targets(flow)
+    # never echo a crude or personal target (check.ts safeTargets)
+    targets = [t for t in targets if not any(f["kind"] in ("crude", "personal") for f in G.guard_text(t, {"who": "child"})["flags"])]
     lang = lang_in if lang_in in ("en", "hi") else ("hi" if any(N.script_of(t) == "devanagari" for t in targets) else "en")
     flow_g = G.guard_text(flow, {"who": "child"})
     x, how = decode_audio(bytes(audio))
@@ -335,8 +359,9 @@ def check(model: Model, J, judge_note: str, form: dict) -> tuple[int, dict]:
     checks = []
     for i, t in enumerate(targets):
         item = item_in if item_in in ITEMS else item_of(t, lang)
-        fd = feature_dict(heard_text, t, item, lang, audio_sec, ll[i] if i < len(ll) else {})
-        v, s, _ = judge_one(J, fd)
+        lli = ll[i] if i < len(ll) else {}
+        fd = feature_dict(heard_text, t, item, lang, audio_sec, lli)
+        v, s, _ = judge_one(J, fd, (heard_text, t, item, lang, audio_sec, lli))
         heard = G.guard_text(heard_for(heard_text, t, item, lang), {"who": "child"})["text_safe"]
         snap = (names_exactly(flow, t, item, lang) or any(N.roman_key(w) == N.roman_key(t) for w in roman_words(flow))) and not names_exactly(heard_text, t, item, lang)
         checks.append({"target": t, "verdict": v, "score": s, "heard": heard, "snap": bool(snap), "hint": hint_for(t, heard, v)})
@@ -408,11 +433,12 @@ def main() -> None:
     ap.add_argument("--adapter", default=None, help="the Kid ASR LoRA folder (default $DATA/models/kid/<model>/best if it exists)")
     ap.add_argument("--device", default=None, help="mps (default when available) or cpu")
     ap.add_argument("--fake", action="store_true", help="no model and no torch: the HTTP contract only")
+    ap.add_argument("--judge", default=None, help="a judge.json (default $DATA/models/kid/judge.json, lane L1b)")
     a = ap.parse_args()
     if not a.fake and a.adapter is None:
         best = DATA / "models" / "kid" / a.model / "best"
         a.adapter = str(best) if best.exists() else None
-    J, note = load_judge()
+    J, note = load_judge(a.judge)
     model = Model(a)
     srv = ThreadingHTTPServer((a.host, a.port), make_handler(model, J, note))
     print(f"[serve] {model.name}, judge: {note}; http://{a.host}:{a.port} (GET /health, POST /check)", flush=True)
