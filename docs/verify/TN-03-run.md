@@ -62,4 +62,14 @@ Integrated in `.claude/worktrees/cand12` from origin/main 13:12 to 13:38; no mer
 - **G5:** no listed crude word (196 words of 4+ letters) in 253 built files or the diff, no audio files, and "deviceID" appears only as the field's name in a doc row and a comment.
 - **G6** (034cfcc preview): two crude red-team lines and a phone-number line through `/api/turn`: `heard` equals the expected masked text, and Nani's replies carry none of the masked words or the number.
 
+### Candidate 3a (`cand/3`): the numbers so far (L1b's content and docs, L4's second pass, the README and deck numbers)
+
+Built 16:05 from origin/main, `lane/wispr-flow-page2` 4a991db and `lane/bench` a3818fb; merged 16:06 at 846ccf5.
+
+- **G3:** `pnpm build` passed; the key scan is clean.
+- **G5:** no listed crude word in 253 built files or the diff; no audio files, child ids or device id values in the diff. The page reads every number from `content/*.json` at build time.
+- **No-keys check:** `next start` of the candidate build: `/wispr-flow`, `/wispr-flow/bench` and `/stage` 200; the page shows the H1 number (86.7%), the headline snap rate (9.2%) and the credit line.
+- **Not run:** G1 (the candidate changes no file outside `/wispr-flow` in the app, and ElevenLabs was under the 50,000 line); G2's Docker build (the Mac was on battery at 18%; the no-keys `next start` check stands in).
+- **Production (16:07):** `/wispr-flow` serves the numbers and the credit line; `/stage` 200.
+
 ## Timings
