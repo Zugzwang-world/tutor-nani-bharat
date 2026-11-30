@@ -6,7 +6,7 @@
 //   node scripts/selftest/story-smoke.mjs http://localhost:3000 --shots out/story-smoke
 //   node scripts/selftest/story-smoke.mjs URL --pw <dir with node_modules/playwright> --no-old
 //
-// Lines: /story and /story?chapter=1 to 6 at 1440x900 and 390x844. Each passes when the page logs no console or page
+// Lines: /story and /story?chapter=1 to 6 at 1440x900, 390x844 and 360x800. Each passes when the page logs no console or page
 // error, shows six chapter headings, has no sideways scroll, shows none of the banned words, and ?chapter=N lands on
 // chapter N. Then the old pages (/, /stage, /toy, /home-base, /wispr-flow) at 1440x900 must load with no page error.
 // Prints PASS or FAIL per line; exits 1 when any line fails, 2 when it cannot start.
@@ -26,7 +26,7 @@ const opt = (k, d) => {
 };
 const BASE = (argv.find((a) => /^https?:\/\//.test(a)) || "http://localhost:3101").replace(/\/+$/, "");
 const SHOTS = opt("shots", "");
-const SIZES = opt("sizes", "1440x900,390x844").split(",");
+const SIZES = opt("sizes", "1440x900,390x844,360x800").split(",");
 const OLD = flag("no-old") ? [] : ["/", "/stage", "/toy", "/home-base", "/wispr-flow"];
 const BANNED = [/\bpending\b/i, /still measuring/i, /indore/i, /saathi/i, /rajwada/i, /lorem/i, /\bTODO\b/];
 
@@ -63,12 +63,25 @@ async function open(size) {
   const page = await ctx.newPage();
   const errs = [];
   page.on("pageerror", (e) => errs.push(`page: ${e.message}`));
+  // Failed loads count only for the story page's own frame: the live panels are the old pages, checked below, and a
+  // write this check refused itself is not the page's error.
+  const mainFrame = (req) => {
+    try {
+      return req.frame() === page.mainFrame();
+    } catch {
+      return false;
+    }
+  };
+  page.on("response", (r) => {
+    if (r.status() >= 400 && mainFrame(r.request())) errs.push(`load: ${r.status()} ${r.url().replace(BASE, "")}`);
+  });
+  page.on("requestfailed", (req) => {
+    if (!refused.has(req.url()) && mainFrame(req)) errs.push(`load failed: ${req.url().replace(BASE, "")}`);
+  });
   page.on("console", (m) => {
-    if (m.type() !== "error") return;
+    if (m.type() !== "error" || m.text().startsWith("Failed to load resource")) return;
     const f = m.location()?.url || "";
     if (f && !f.startsWith(BASE)) return;
-    // A write this check refused itself (a live panel's POST) is not the page's error.
-    if (refused.has(f) && /ERR_FAILED/.test(m.text())) return;
     errs.push(`console: ${m.text()}${f ? ` (${f.replace(BASE, "")})` : ""}`);
   });
   return { ctx, page, errs };
@@ -85,7 +98,7 @@ for (const size of SIZES) {
       await page.waitForSelector("#ch-6-h", { timeout: 20000 });
       await sleep(1800);
       const r = await page.evaluate((n) => {
-        const heads = document.querySelectorAll('[id^="ch-"][id$="-h"]').length;
+        const heads = [1, 2, 3, 4, 5, 6].filter((k) => document.getElementById(`ch-${k}-h`)?.textContent?.trim()).length;
         const sw = document.documentElement.scrollWidth;
         const vw = window.innerWidth;
         const el = n ? document.getElementById(`ch-${n}`) : null;
