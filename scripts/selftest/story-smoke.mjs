@@ -51,9 +51,13 @@ const line = (ok, name, why = "") => {
 async function open(size) {
   const [w, h] = size.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 768, hasTouch: w < 768 });
+  const refused = new Set();
   await ctx.route("**/api/**", (route) => {
     const req = route.request();
-    if (req.method() !== "GET" || new URL(req.url()).pathname.startsWith("/api/reset")) return route.abort();
+    if (req.method() !== "GET" || new URL(req.url()).pathname.startsWith("/api/reset")) {
+      refused.add(req.url());
+      return route.abort();
+    }
     return route.continue();
   });
   const page = await ctx.newPage();
@@ -61,11 +65,11 @@ async function open(size) {
   page.on("pageerror", (e) => errs.push(`page: ${e.message}`));
   page.on("console", (m) => {
     if (m.type() !== "error") return;
-    // Only the story page's own frame counts here; the live panels are the old pages, checked below.
     const f = m.location()?.url || "";
     if (f && !f.startsWith(BASE)) return;
-    if (page.mainFrame() !== m.page()?.mainFrame()) return;
-    errs.push(`console: ${m.text()}`);
+    // A write this check refused itself (a live panel's POST) is not the page's error.
+    if (refused.has(f) && /ERR_FAILED/.test(m.text())) return;
+    errs.push(`console: ${m.text()}${f ? ` (${f.replace(BASE, "")})` : ""}`);
   });
   return { ctx, page, errs };
 }
