@@ -98,7 +98,7 @@ A dictation tool answers "what did he say?" and fixes it. A child learning Engli
 **The five pieces.**
 
 1. **Kid Bench:** a benchmark on real Indian children reading English letters, first words and sentences, and Hindi letters and words, across OpenAI Whisper, the Vaani Hindi Whisper, ElevenLabs Scribe and an indicative Wispr Flow sample ([BENCH.md](docs/learner/BENCH.md)).
-2. **The Kid Learner Model:** OpenAI Whisper small (<!--n:LEARNER_MODEL_BASE-->openai/whisper-small<!--/n-->) with two heads: Kid ASR, a LoRA fine-tune that hears what a child meant, and the Learner Judge, which checks the target word against the audio and says correct, close or wrong. It runs on device, on the stage Mac ([MODEL_CARD.md](docs/learner/MODEL_CARD.md)).
+2. **The Kid Learner Model:** OpenAI Whisper small (<!--n:LEARNER_MODEL_BASE-->openai/whisper-base<!--/n-->) with two heads: Kid ASR, a LoRA fine-tune that hears what a child meant, and the Learner Judge, which checks the target word against the audio and says correct, close or wrong. It runs on device, on the stage Mac ([MODEL_CARD.md](docs/learner/MODEL_CARD.md)).
 3. **Kid Guard:** crude words, invented text and personal details screened before anyone sees them, and on Nani's own replies ([GUARD.md](docs/learner/GUARD.md)).
 4. **The Learner Mode API and the data engine:** `POST /api/learner` in the cloud and the same contract on the Mac at `127.0.0.1:8765`; word profiles per child that improve with use, and a replay of held-out children to show it at scale.
 5. **Nani and `/wispr-flow`:** Nani corrects a word gently, once, with the audio as evidence ("Mooon, mere saath bolo"), and the screen shows all of the above.
@@ -107,16 +107,16 @@ A dictation tool answers "what did he say?" and fixes it. A child learning Engli
 
 | What | Result |
 |---|---|
-| Bench size | <!--n:LEARNER_TEST_CHILDREN-->pending<!--/n--> held-out children, <!--n:LEARNER_TEST_CLIPS-->pending<!--/n--> clips |
-| Snap rate, a dictation system on misread clips (<!--n:LEARNER_SNAP_SYSTEM-->pending<!--/n-->) | <!--n:LEARNER_SNAP_RATE-->pending<!--/n--> |
+| Bench size | <!--n:LEARNER_TEST_CHILDREN-->303<!--/n--> held-out children, <!--n:LEARNER_TEST_CLIPS-->4,494<!--/n--> clips |
+| Snap rate, a dictation system on misread clips (<!--n:LEARNER_SNAP_SYSTEM-->ElevenLabs Scribe v3 (the item's text as keyterm)<!--/n-->) | <!--n:LEARNER_SNAP_RATE-->9.2%<!--/n--> |
 | The Wispr Flow sample (indicative, played through a speaker) | <!--n:LEARNER_FLOW_SAMPLE-->sample pending (a founder step)<!--/n--> |
 | The Learner Judge, English sentences, test children | accuracy <!--n:LEARNER_JUDGE_ACC-->pending<!--/n-->, balanced accuracy <!--n:LEARNER_JUDGE_BAL_ACC-->pending<!--/n--> |
 | ... against the dataset paper's <!--n:LEARNER_PAPER_BASELINE-->86%<!--/n--> (a different test) | <!--n:LEARNER_JUDGE_VS_PAPER-->pending<!--/n-->; <!--n:LEARNER_JUDGE_GAP_TO_BAR-->pending<!--/n--> from the <!--n:LEARNER_FIELD_BAR-->95%<!--/n--> the paper says field use needs |
-| The judge's false alarms, and misreads it caught | <!--n:LEARNER_FALSE_ALARM-->pending<!--/n--> of correct readings judged wrong; <!--n:LEARNER_MISREADS_CAUGHT-->pending<!--/n--> of misreads caught |
-| Kid Guard, on our own red-team set and on clean transcripts | catches <!--n:LEARNER_GUARD_CATCH-->pending<!--/n-->; false alarms <!--n:LEARNER_GUARD_FALSE_ALARM-->pending<!--/n--> |
+| The judge's false alarms, and misreads it caught | <!--n:LEARNER_FALSE_ALARM-->5.6%<!--/n--> of correct readings judged wrong; <!--n:LEARNER_MISREADS_CAUGHT-->92.9%<!--/n--> of misreads caught |
+| Kid Guard, on our own red-team set and on clean transcripts | catches <!--n:LEARNER_GUARD_CATCH-->73.3%<!--/n-->; false alarms <!--n:LEARNER_GUARD_FALSE_ALARM-->1%<!--/n--> |
 | On device, per clip | <!--n:LEARNER_ONDEVICE_MS-->pending<!--/n--> |
 | A replay of held-out children from a public dataset | <!--n:LEARNER_ENGINE_CHILDREN-->pending<!--/n--> children, <!--n:LEARNER_ENGINE_WORDS-->pending<!--/n--> words checked, <!--n:LEARNER_ENGINE_CAUGHT-->pending<!--/n--> mistakes caught, <!--n:LEARNER_ENGINE_HIDDEN-->pending<!--/n--> of them hidden by dictation |
-| Hypotheses (written before training) | H1 the Kid ASR head beats base Whisper small: <!--n:LEARNER_H1-->pending<!--/n-->. H2 the judge beats "his text equals the prompt": <!--n:LEARNER_H2-->pending<!--/n-->. H3 snap rates reported: <!--n:LEARNER_H3-->pending<!--/n-->. H4 Kid Guard on the red-team set: <!--n:LEARNER_H4-->pending<!--/n-->. H5 (stretch) per-child gains: <!--n:LEARNER_H5-->pending<!--/n--> |
+| Hypotheses (written before training) | H1 the Kid ASR head beats base Whisper small: <!--n:LEARNER_H1-->held<!--/n-->. H2 the judge beats "his text equals the prompt": <!--n:LEARNER_H2-->pending<!--/n-->. H3 snap rates reported: <!--n:LEARNER_H3-->pending<!--/n-->. H4 Kid Guard on the red-team set: <!--n:LEARNER_H4-->did not hold<!--/n-->. H5 (stretch) per-child gains: <!--n:LEARNER_H5-->pending<!--/n--> |
 
 The paper's 86% is a different test from ours (it tells whether a child is at sentence level, from a commercial service's transcript, on a split the paper does not state), so the comparison is for reference and is not like for like. All of this is on one dataset, with the examiner's mark as the only truth on a misread clip; the limits are in [BENCH.md](docs/learner/BENCH.md) and the model card.
 
