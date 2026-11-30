@@ -35,8 +35,9 @@ export async function haikuCrude(sentence: string, words: string[]): Promise<boo
     );
     const text = m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
     const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as { crude?: unknown };
-    if (!Array.isArray(j.crude)) return null;
-    return words.map((_, i) => j.crude && (j.crude as unknown[])[i] === true);
+    const list = j.crude;
+    if (!Array.isArray(list)) return null;
+    return words.map((_, i): boolean => list[i] === true);
   } catch {
     return null;
   }
