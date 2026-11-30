@@ -5,7 +5,7 @@
 """Shared helpers for the learner speech models (lane L1a, run TN-03).
 
 Everything heavy (weights, caches, run outputs) lives under $LEARNER_DATA
-(default /Users/hrishikesh/code/tutor-nani-bharat-data), never in the repo.
+(default ~/code/tutor-nani-bharat-data), never in the repo.
 
     uv run scripts/learner/common.py fetch small base vaani ggml-small
     uv run scripts/learner/common.py check          # manifest counts per split
@@ -23,7 +23,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-DATA = Path(os.environ.get("LEARNER_DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data"))
+DATA = Path(os.environ.get("LEARNER_DATA", str(Path.home() / "code" / "tutor-nani-bharat-data")))
 os.environ.setdefault("HF_HOME", str(DATA / "hf"))
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")

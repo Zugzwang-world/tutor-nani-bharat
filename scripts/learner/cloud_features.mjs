@@ -31,7 +31,7 @@ const arg = (k, d) => {
   const i = process.argv.indexOf(k);
   return i > 0 ? process.argv[i + 1] : d;
 };
-const DATA = arg("--data", process.env.DATA ?? "/Users/hrishikesh/code/tutor-nani-bharat-data");
+const DATA = arg("--data", process.env.DATA ?? `${process.env.HOME}/code/tutor-nani-bharat-data`);
 const OUT = arg("--out", `${DATA}/runs/cloud-features.jsonl`);
 
 function csvRows(text) {

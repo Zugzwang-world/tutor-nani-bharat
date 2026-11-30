@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-DATA = Path(os.environ.get("LEARNER_DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data"))
+DATA = Path(os.environ.get("LEARNER_DATA", str(Path.home() / "code" / "tutor-nani-bharat-data")))
 OUT = DATA / "fake"
 
 EN = [("CL", "A"), ("CL", "B"), ("CL", "M"), ("CL", "H"), ("SL", "a"), ("SL", "p"), ("SL", "z"),

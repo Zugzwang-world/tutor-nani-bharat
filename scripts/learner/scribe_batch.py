@@ -44,8 +44,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DATA_DEFAULT = os.environ.get("DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data")
-ENV_DEFAULT = "/Users/hrishikesh/code/tutor-nani-bharat/apps/web/.env.local"
+DATA_DEFAULT = os.environ.get("DATA", os.path.expanduser("~/code/tutor-nani-bharat-data"))
+ENV_DEFAULT = os.path.expanduser("~/code/tutor-nani-bharat/apps/web/.env.local")
 API = "https://api.elevenlabs.io"
 MODEL = "scribe_v3"  # apps/web/lib/eleven.ts STT_MODEL
 RESERVE = 52_500  # Nani's 50,000 reserve (TN-01) plus 2,500 for the gates (Coordinator, 30 Nov 13:00)

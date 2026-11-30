@@ -10,12 +10,12 @@
 #   bash scripts/learner/gpu_queue.sh more       # (d) the dev baselines, then every system on class 4-5 test
 #   bash scripts/learner/gpu_queue.sh timing     # C1: 50 training steps
 #
-# Env: LEARNER_DATA (default /Users/hrishikesh/code/tutor-nani-bharat-data), STOP_AT (16:00),
+# Env: LEARNER_DATA (default ~/code/tutor-nani-bharat-data), STOP_AT (16:00),
 # KID_MODEL (base: C1 timing, small did not fit one epoch), KID_BATCH (16), LEARNER_DISK_FLOOR (10 GB; a job below it is skipped).
 # Run files: $DATA/runs/<system>-<split>.jsonl; class 4-5 test rows append to the same -test files.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DATA="${LEARNER_DATA:-/Users/hrishikesh/code/tutor-nani-bharat-data}"
+DATA="${LEARNER_DATA:-$HOME/code/tutor-nani-bharat-data}"
 LOGS="$DATA/logs"
 QLOG="$LOGS/queue.log"
 FLOOR="${LEARNER_DISK_FLOOR:-10}"

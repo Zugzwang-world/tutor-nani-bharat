@@ -40,7 +40,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DATA = Path(os.environ.get("LEARNER_DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data"))
+DATA = Path(os.environ.get("LEARNER_DATA", str(Path.home() / "code" / "tutor-nani-bharat-data")))
 
 
 def _load(name: str, env: str):
