@@ -1,59 +1,75 @@
 1
-00:00:00,250 --> 00:00:04,626
-Meet Nani, an AI grandma who teaches children English through Hindi.
+00:00:00,250 --> 00:00:08,938
+For a five-year-old in India today, the teacher is often a phone.
 
 2
-00:00:04,626 --> 00:00:06,750
-Wispr Flow is how she hears them.
+00:00:08,938 --> 00:00:13,750
+And parents get settings, not a say.
 
 3
-00:00:07,250 --> 00:00:07,718
-One key.
+00:00:14,250 --> 00:00:18,750
+Meet Nani: an AI grandma who teaches children English through Hindi, by voice and play.
 
 4
-00:00:07,718 --> 00:00:11,750
-Wispr Flow types his words into Nani's box, and they send themselves.
+00:00:19,250 --> 00:00:26,750
+She answers in Hindi first, then English, and a wall shows what she is talking about.
 
 5
-00:00:24,250 --> 00:00:27,750
-Nani turns his words into a game, Hindi first, with the wall beside her.
+00:00:27,250 --> 00:00:27,614
+One key.
 
 6
-00:00:46,250 --> 00:00:49,750
-Flow types words, not sounds. So a roar goes through the paw.
+00:00:27,614 --> 00:00:30,750
+Wispr Flow types his words into Nani's box, and they send themselves.
 
 7
-00:01:02,250 --> 00:01:06,750
-Mumma is at work. She speaks into the group chat on her phone.
+00:00:31,250 --> 00:01:08,750
+Aarav's lines are replayed by our self-test, pasted the way Wispr Flow pastes them.
 
 8
-00:01:29,250 --> 00:01:35,953
-Papa is at the market. He tells the chat he is bringing mangoes.
+00:01:09,250 --> 00:01:12,015
+But dictation fixes what a child says.
 
 9
-00:01:35,953 --> 00:01:44,750
-Lessons changes today's plan, and Nani moves to M for Mango, and keeps the surprise.
+00:01:12,015 --> 00:01:14,416
+He said mun, and Flow wrote Moon.
 
 10
-00:01:45,250 --> 00:01:48,750
-A session is spoken, from hello to goodbye.
+00:01:14,416 --> 00:01:20,674
+So we built Learner Mode: it listens to the sound, and Nani corrects him once, kindly.
 
 11
-00:02:05,250 --> 00:02:12,312
-The progress report shows today, this week, this month and all time.
+00:01:20,674 --> 00:01:28,750
+On held-out children, our judge scores 86.8% on English sentences, against the paper's 86% on a different test.
 
 12
-00:02:12,312 --> 00:02:18,750
-The earlier weeks are sample history. Today is filled in live.
+00:01:29,250 --> 00:01:37,021
+Mumma asks for a water reminder.
 
 13
-00:02:19,250 --> 00:02:21,164
-And I built all of this the same way.
+00:01:37,021 --> 00:01:54,750
+Papa says he is bringing mangoes, and today's lesson becomes M for Mango.
 
 14
-00:02:21,164 --> 00:02:23,750
-I speak my work to Claude Code through Wispr Flow.
+00:01:55,250 --> 00:02:01,265
+The progress report shows today, this week, this month and all time.
 
 15
-00:02:38,250 --> 00:02:42,750
+00:02:01,265 --> 00:02:06,750
+The earlier weeks are sample history. Today is filled in live.
+
+16
+00:02:07,250 --> 00:02:13,347
+Underneath, a small model trained on children's reading voices runs on the Mac.
+
+17
+00:02:13,347 --> 00:02:18,750
+Some of our hypotheses held and some did not, and the site says which.
+
+18
+00:02:19,250 --> 00:02:23,750
+All of it was built the same way: spoken to Claude Code through Wispr Flow.
+
+19
+00:02:24,250 --> 00:02:29,750
 Try Nani on the link, with Flow or without it.
