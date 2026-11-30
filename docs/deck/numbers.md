@@ -33,6 +33,14 @@ Why a script fills the README and the Flow settings sheet: the deck and video ha
 | `VIDEO_MAX_MINUTES` | 3 | The organisers' limit for the video | RESEARCH.md, event rules | Rule |
 | `DECK_MAX_MB` | 10 | The organisers' limit for the deck PDF | RESEARCH.md, event rules | Rule |
 
+## The Learner Mode keys (`LEARNER_*`)
+
+Written by `scripts/wispr/numbers.mjs` from `content/*.json` (the path of each is in its `LEARNER_KEYS` table). TN-05 wording: a value the bench did not measure reads `not run`; the Wispr Flow sample, which was not run, reads `not run in this round`; a hypothesis with no verdict reads `was not run`, and one the bench marks "Held, narrowly" reads `held narrowly`. `LEARNER_HYPOTHESES` is the five verdicts in one sentence ("H1 held, H2 held narrowly, H3 and H4 did not hold, H5 was not run"), computed, never typed. `LEARNER_JUDGE_VS_PAPER` reads "on par with it (a different test set)" when the judge is within one point of the paper's 86%, as the bench's own H2 text says.
+
+## Rebuilding the deck
+
+`scripts/deck/final.sh DEST [PUBLIC]` refreshes the numbers, builds the template if it is missing, builds the .pptx, renders the PDF (under 10 MB, text kept as text) and checks it: it opens, one page per slide, words on every page, none of the banned words, and the required lines present (the hypotheses sentence, the story URL, the ASER credit, the slides for CHECKLIST 16 to 20). DEST is replaced only when every check passes. Chapter screenshots (`scripts/deck/shots.py` writes `out/story-shots/chN.png` from a local build; the ones in use are saved as `docs/deck/media/shots/chN.jpg`) appear on their slides only when the file exists (`when_image` in `deck.yaml`).
+
 ## To add after the TN-01 gates
 
 The paste-to-first-sentence time (median, p90, n) from the `script --via flow` runs goes into `docs/SELFTEST.md`. When it is there, add a key for it here (for example `FLOW_PASTE_TO_SAY_MEDIAN_S`), refresh `MEDIAN_FIRST_SENTENCE_S`, `STAGE_STEPS_PASSED` and `VOICE_TURNS_MEASURED` from the final self-test, and run the command above. Then use the key in the deck as `{{KEY}}` and in the README between markers.

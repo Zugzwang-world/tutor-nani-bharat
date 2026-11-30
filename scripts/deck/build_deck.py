@@ -23,6 +23,11 @@ deck.yaml (see docs/deck/deck.yaml):
         title: "The problem"
         bullets: ["First point", "Second point with {{HEADLINE_NUMBER}} in it"]
         image: docs/media/shot.png    # into the layout's picture placeholder, else beside the text
+        image_pos: [8.2, 1.9, 4.2]    # optional: x, y, width (and height) in inches, to place the picture exactly
+        body_box: [0.8, 1.85, 7.0, 5.0]  # optional: x, y, width, height in inches, to narrow the text
+        size: 16                         # optional: bullet font size in points, for a slide with more words
+        when_image: {image: out/shots/ch2.png, image_pos: [7.6, 2.0, 5.1], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
+                                         # optional: these keys apply only if the picture file exists (the chapter screenshots)
         notes: "What to say"
 
 Some templates (a Google Slides export is often like this) keep their design on EXAMPLE SLIDES rather than in layouts: a header
@@ -50,9 +55,10 @@ from pathlib import Path
 
 import yaml
 from pptx import Presentation
+from pptx.dml.color import RGBColor
 from pptx.enum.shapes import PP_PLACEHOLDER
 from pptx.oxml.ns import qn
-from pptx.util import Emu
+from pptx.util import Emu, Inches, Pt
 
 TITLE = {PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE}
 BODY = {PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT}
@@ -104,7 +110,7 @@ class Filler:
         return KEY.sub(sub, str(text))
 
 
-def set_bullets(ph, items: list[str], fill: Filler) -> None:
+def set_bullets(ph, items: list[str], fill: Filler, size: float | None = None) -> None:
     tf = ph.text_frame
     tf.clear()
     for i, raw in enumerate(items):
@@ -113,6 +119,9 @@ def set_bullets(ph, items: list[str], fill: Filler) -> None:
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.text = fill(text)
         p.level = level
+        if size:  # a slide that needs smaller text than the template's body size
+            for r in p.runs:
+                r.font.size = Pt(size)
 
 
 def remove(shape) -> None:
@@ -166,6 +175,9 @@ def clone_decor(src, dst) -> None:
 
 
 def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples: list) -> None:
+    extra = spec.get("when_image")  # a picture that may not exist yet: used, with its layout changes, only if the file is there
+    if extra and (root / extra["image"]).is_file():
+        spec = {**{k: v for k, v in spec.items() if k != "when_image"}, **extra}
     base = None
     if "base" in spec:
         n = int(spec["base"])
@@ -197,18 +209,29 @@ def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples:
     if "bullets" in spec:
         if not bodies:
             die(f"layout {spec['layout']!r} has no body placeholder for bullets")
-        set_bullets(bodies[0], spec["bullets"], fill)
+        set_bullets(bodies[0], spec["bullets"], fill, spec.get("size"))
         used.add(bodies[0].placeholder_format.idx)
     if "text" in spec and not used.intersection(p.placeholder_format.idx for p in bodies):
         if bodies:
             bodies[0].text_frame.text = fill(spec["text"])
             used.add(bodies[0].placeholder_format.idx)
+    if "body_box" in spec:  # x, y, width, height in inches: narrow the text to leave room for a picture
+        if not bodies:
+            die(f"layout {spec['layout']!r} has no body placeholder for body_box")
+        x, y, w, h = spec["body_box"]
+        bodies[0].left, bodies[0].top, bodies[0].width, bodies[0].height = Inches(x), Inches(y), Inches(w), Inches(h)
     if "image" in spec:
         img = root / spec["image"]
         if not img.is_file():
             die(f"image {img} not found")
         pics = [p for p in slide.placeholders if p.placeholder_format.type in PICTURE]
-        if pics:
+        if "image_pos" in spec:  # x, y, width in inches (height follows the picture's shape), or x, y, width, height
+            pos = spec["image_pos"]
+            pic = slide.shapes.add_picture(str(img), Inches(pos[0]), Inches(pos[1]), width=Inches(pos[2]),
+                                           height=Inches(pos[3]) if len(pos) > 3 else None)  # fmt: skip
+            pic.line.color.rgb = RGBColor.from_string("D8C9B0")  # a hairline, so a paper-coloured screenshot has an edge
+            pic.line.width = Pt(1)
+        elif pics:
             pics[0].insert_picture(str(img))
             used.add(pics[0].placeholder_format.idx)
         else:  # no picture placeholder: the right half of the slide, below the title area, kept inside the slide

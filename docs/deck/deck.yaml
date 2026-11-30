@@ -1,19 +1,38 @@
 # The deck for Build for Bharat, Round 2, built on the organizers' template with scripts/deck/build_deck.py.
 #
+#   scripts/deck/final.sh                  the whole build: template, numbers, pptx, PDF, checks, and out/deck/deck.pdf
 #   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --list-layouts
 #   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx
 #   uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 10
 #
 # The judges read the words, not the pictures, so every slide is plain sentences.
+# A slide with `when_image` also shows the story page's chapter screenshot (docs/deck/media/shots/chN.jpg, 1440x900 from scripts/deck/shots.py) when that file
+# exists; without it the slide is text only.
 # {{KEY}} is filled from docs/deck/numbers.json, the one source for the deck, the video and the README
 # (where each number comes from: docs/deck/numbers.md; refresh with `node scripts/wispr/numbers.mjs`).
-# The layout names are the common ones; if the organizers' template names them differently, fix the names
-# after `--list-layouts` (docs/deck/template.pptx was not in the repo when this was written).
+# The organisers gave no template, so docs/deck/template.pptx is our own plain 16:9 one (scripts/deck/make_template.py):
+# warm paper, marigold titles. The layout names below are python-pptx's defaults, checked with `--list-layouts`.
 slides:
   - layout: Title Slide
     title: Tutor Nani Bharat
-    subtitle: Nani, an AI grandma who teaches children aged 5 to 8 English through Hindi, by voice. Wispr Flow is her ears. Build for Bharat, Round 2 · Inclusive education
+    subtitle: "Nani, an AI grandma who teaches children aged 5 to 8 English through Hindi, by voice. Wispr Flow is her ears.\nBuild for Bharat, Round 2 · Inclusive education\nThe story, in one link: https://tutor-nani-bharat.vercel.app/story"
     notes: Open with the child, not the product. Aarav is six, it is evening, Papa is on his way, and he is talking to his Nani.
+
+  - layout: Title and Content
+    title: One story, one link
+    size: 16
+    body_box: [0.8, 1.85, 8.0, 5.0]
+    image: docs/deck/media/qr.png
+    image_pos: [9.3, 2.4, 3.3]
+    bullets:
+      - "https://tutor-nani-bharat.vercel.app/story is the whole prototype and the pitch, in six chapters. Scan the code or type the link."
+      - "1 · Land. An AI grandma who teaches children English through Hindi, by voice and play."
+      - "2 · Meet Nani. She answers in Hindi first, then English, and the wall shows what she is talking about."
+      - "3 · He speaks. One key: Flow types Aarav's words into Nani's box, and she answers out loud."
+      - "4 · What Flow hides. Dictation fixes a child's mistake. Learner Mode listens to the sound and tells Nani what he really said."
+      - "5 · Parents guide. Mumma and Papa say it once. The right agent updates Nani, and she follows on her next turn."
+      - "6 · Nani learns. A small model trained on children's voices runs on the Mac, and we say plainly what held."
+    notes: The deck, the video and the site tell one story. The live panels on the story page are the real app, shared by everyone who opens it, so a visitor may see someone else's turns. On the live link the cloud judge answers; the on-device model runs on the stage Mac.
 
   - layout: Title and Content
     title: The problem
@@ -27,6 +46,7 @@ slides:
 
   - layout: Title and Content
     title: What we built
+    when_image: {image: docs/deck/media/shots/ch2.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "Nani, an AI grandma. She answers in Hindi first, then the English word: two short sentences and a question."
       - "She plays the game inside whatever the child says. \"Chand\" becomes \"Moon\", M for Moon, on the wall."
@@ -37,6 +57,7 @@ slides:
 
   - layout: Title and Content
     title: Wispr Flow is Nani's ears
+    when_image: {image: docs/deck/media/shots/ch3.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "The child presses one key, speaks, and presses it again. Flow types his words into Nani's line box."
       - "The box sends them by itself. Nani answers in her voice, with her wall cues."
@@ -48,6 +69,7 @@ slides:
 
   - layout: Title and Content
     title: How it works
+    when_image: {image: docs/deck/media/shots/ch5.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
     bullets:
       - "Hear: Wispr Flow, or the paw through ElevenLabs Scribe. Think: Claude Haiku 5.5 with Nani's five files. Speak: an ElevenLabs voice, sentence by sentence, with a wall cue on each."
       - "One request per turn, answered as a stream of sentences, so she starts talking before the thought is finished."
@@ -56,10 +78,11 @@ slides:
     notes: "To do after the last gate: refresh the numbers from docs/SELFTEST.md (docs/deck/numbers.md says how) and replace the 28 Nov bullet with the final gate's result, then add the time from Flow's paste to Nani's first sentence as a new key. Do not quote a number that is not in numbers.json."
 
   # ---- Learner Mode for Wispr Flow (TN-03). Every number is a {{LEARNER_*}} key from docs/deck/numbers.json, written by
-  # `node scripts/wispr/numbers.mjs` from content/*.json. A key that reads "pending" means the bench has not measured it:
-  # do not ship the deck while any of these slides shows the word pending. Where each key comes from: scripts/wispr/numbers.mjs (LEARNER_KEYS).
+  # `node scripts/wispr/numbers.mjs` from content/*.json. A key that reads "not run" means the bench did not measure it,
+  # and the Flow sample reads "not run in this round": the deck says so plainly. Where each key comes from: scripts/wispr/numbers.mjs (LEARNER_KEYS).
   - layout: Title and Content
     title: "Learner Mode: what dictation hides"
+    when_image: {image: docs/deck/media/shots/ch4.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
     bullets:
       - "Dictation answers \"what did he say?\" and fixes it. A child learning English needs another question answered: did he say the word he was trying to say?"
       - "Flow writes \"Moon\" when he said \"mun\". A teacher needs to know he said \"mun\"."
@@ -70,13 +93,14 @@ slides:
 
   - layout: Title and Content
     title: The Kid Learner Model
+    when_image: {image: docs/deck/media/shots/ch6.jpg, image_pos: [7.6, 2.1, 5.2], body_box: [0.8, 1.85, 6.6, 5.0], size: 14}
     bullets:
-      - "OpenAI Whisper small ({{LEARNER_MODEL_BASE}}) with two heads. Kid ASR is a LoRA fine-tune on children's voices that hears what he meant. The Learner Judge checks the target word against the audio and says correct, close or wrong."
+      - "One small base model, {{LEARNER_MODEL_BASE}}, with two heads. Kid ASR is a LoRA fine-tune on children's voices that hears what he meant. The Learner Judge checks the target word against the audio and says correct, close or wrong."
       - "It runs on the stage Mac, about {{LEARNER_ONDEVICE_MS}} a clip, so the child's audio stays on the Mac. A cloud judge on Vercel is the fallback."
       - "It never tells a child he is wrong unless it is sure: between the thresholds Nani says \"phir se bolo\". On held-out children, {{LEARNER_FALSE_ALARM}} of correct readings were judged wrong, and {{LEARNER_MISREADS_CAUGHT}} of misreads were caught."
       - "Trained on correct readings of children in classes 1 to 3 (which stand for ages 5 to 8; no exact ages are claimed). The weights stay on the Mac under the dataset's non-commercial licence."
       - "{{LEARNER_CREDIT}}"
-    notes: "Two heads on one base. The judge trains on children the hearing head never saw. Say it is a research prototype. If the base reads whisper-base, training time forced it (DECISIONS)."
+    notes: "Two heads on one base. The judge trains on children the hearing head never saw. Say it is a research prototype. The base is Whisper base, not small: training time forced it (DECISIONS); the Kid Bench compares the head with untuned Whisper small and base."
 
   - layout: Title and Content
     title: Kid Bench
@@ -84,9 +108,9 @@ slides:
       - "Real Indian children reading aloud, from the public ASER dataset: {{LEARNER_TEST_CHILDREN}} held-out children and {{LEARNER_TEST_CLIPS}} clips on the test side. English letters, words and sentences; Hindi letters and words."
       - "Split by child, never by clip, with two test conditions: new children on prompts seen in training, and on prompts held out."
       - "Systems: OpenAI Whisper small and base, the Vaani Hindi Whisper, ElevenLabs Scribe with and without the target word, our Kid ASR head, and a Wispr Flow sample, 50 clips played through a speaker: {{LEARNER_FLOW_SAMPLE}}."
-      - "Hypotheses, written before training. H1, the Kid ASR head beats base Whisper small: {{LEARNER_H1}}. H2, the judge beats \"his text equals the prompt\": {{LEARNER_H2}}. H3, snap rates reported: {{LEARNER_H3}}. H4, Kid Guard: {{LEARNER_H4}}. H5, per-child gains (stretch): {{LEARNER_H5}}."
+      - "Hypotheses, written before training: {{LEARNER_HYPOTHESES}}. H1 is the Kid ASR head beating base Whisper small. H2 is the judge beating \"his text equals the prompt\". H3 is every system's snap rate, with the judge recovering the hidden misreads. H4 is Kid Guard on the red-team set. H5 is per-child gains, a stretch."
       - "{{LEARNER_CREDIT}}"
-    notes: "Say plainly which hypotheses did not hold. The Flow sample is a founder step and reads \"sample pending\" until it is run; once run it is indicative: 50 clips through a speaker, in one setting, on one day. Do not ship the slide with it pending unless you say so on the slide. The 14-clip spot check is never evidence."
+    notes: "Say plainly which hypotheses did not hold. H2 held narrowly: the judge's false alarms came out above the cap set in advance. The Wispr Flow sample was not run in this round, and the slide says so; if it is ever run it is indicative: 50 clips through a speaker, in one setting, on one day. The 14-clip spot check is never evidence."
 
   - layout: Title and Content
     title: The judge against the dataset paper
@@ -130,11 +154,11 @@ slides:
   - layout: Title and Content
     title: Testing it with real users
     bullets:
-      - "The founder's voice test: Aarav's stage lines and two parents' lines, spoken through Flow, with a log of what Flow typed against what was said."
-      - "Two or three children aged 5 to 8, each with a parent, finish the M lesson by speaking through Flow, unaided. A parent steers Nani by dictating into the chat."
-      - "We note where they got stuck, and what Flow typed against what they said."
-      - "Said plainly: Flow has not yet been tested on children's voices. If it cannot carry a child, the paw carries the child and Flow stays with the parents."
-    notes: "Update this slide with the real results before submitting, in one line each (finished unaided: yes or no, how many). The kit is in docs/users/. Do not claim results that do not exist."
+      - No real children have used Nani yet. We say so plainly.
+      - "The kit is ready in docs/users/: the consent form, the child's and the parent's task sheets, and the notes template."
+      - "Next, before the final demo: two or three children aged 5 to 8, each with a parent, finish the M lesson by speaking, unaided."
+      - We will note where they got stuck, and what Flow typed against what they said.
+    notes: "Update this slide with the real results when the sessions have run, one line each (finished unaided: yes or no, how many). The kit is in docs/users/. Do not claim results that do not exist. Flow has not been tested on children's voices; if it cannot carry a child, the paw carries the child and Flow stays with the parents."
 
   - layout: Title and Content
     title: Who it is for and how many
@@ -200,12 +224,21 @@ slides:
     notes: Show the shot of the founder dictating to Claude Code, if the video has it.
 
   - layout: Title and Content
-    title: Round 3 and honest notes
+    title: Honest notes
     bullets:
-      - "Round 3 ideas, not built or tested: a Flow API adapter on the server (needs Wispr's approval), Flow notes read through Flow's MCP server, and Notetaker bringing a parents' conversation into the chat."
-      - "Learner Mode is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: the weights stay on the stage Mac, the Wispr Flow sample is pending until it is run (and indicative when it is), and Flow's own terms do not allow an account for a child of 5 to 8."
+      - "No real children have used Nani yet. The kit is ready, and the sessions come before the final demo."
       - "Nani's voice is a library stand-in, not a clone of the family's grandma."
       - "The earlier weeks in the progress report are sample history; today is live."
-      - "This build has no hardware: the child's side runs in the browser."
-      - "Live: tutor-nani-bharat.vercel.app. Code: github.com/Zugzwang-world/tutor-nani-bharat"
+      - "Learner Mode is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: the weights stay on the stage Mac. Hypotheses: {{LEARNER_HYPOTHESES}}. The Wispr Flow sample was not run in this round."
+      - "On the live link the cloud judge answers; the on-device model runs on the stage Mac."
+      - "Flow's own terms do not allow an account for a child of 5 to 8. This build has no hardware: the child's side runs in the browser."
+    notes: Say these before anyone asks. The story page keeps the same notes in view.
+
+  - layout: Title and Content
+    title: A grandma for every child in Bharat
+    bullets:
+      - "The story, in one link: https://tutor-nani-bharat.vercel.app/story"
+      - "Code: github.com/Zugzwang-world/tutor-nani-bharat (public, MIT licensed, starts with Docker Compose and no keys)."
+      - "Round 3 ideas, not built or tested: a Flow API adapter on the server (needs Wispr's approval), Flow notes read through Flow's MCP server, and Notetaker bringing a parents' conversation into the chat."
+      - "Try Nani on the link, with Flow or without it. One shared live demo: you may see someone else's turns."
     notes: Close on the idea of a grandma for every child. Flow's Pro month runs to about 29 Dec, so re-check it before a longer Round 3.
