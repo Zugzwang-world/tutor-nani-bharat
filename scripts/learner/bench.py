@@ -44,7 +44,8 @@ REQUIRED = ["whisper-small-hf", "whisper-small-cpp", "whisper-small-cpp-prompted
 # The hero's snap rate, chosen before any number existed (TN-03 run call): the dictation shape
 # (Scribe with the item's text as keyterm) on English, classes 1 to 3, on the Scribe subset;
 # then plain Scribe; then whisper.cpp prompted; then base whisper-small, on the test children.
-HEADLINE_ORDER = [("scribe-keyterm", COND_SCRIBE), ("scribe", COND_SCRIBE), ("whisper-small-cpp-prompted", COND_MAIN),
+HEADLINE_ORDER = [("scribe-keyterm", COND_SCRIBE), ("scribe", COND_SCRIBE), ("whisper-small-cpp-prompted", COND_SCRIBE),
+                  ("whisper-small-cpp-prompted", COND_MAIN),
                   ("whisper-small-hf", COND_MAIN)]
 HEADLINE_MIN_MISREADS = 100
 GROUP_ORDER = ["CL", "SL", "W", "S", "L", "WD", "letters", "words", "sentences", "all"]
@@ -233,8 +234,10 @@ def main():
                    for lg in ("en", "hi")}
         langs = set(sysdef.get("langs", ["en", "hi"]))
         pops = []
-        if sysdef.get("subset") == "scribe_subset":
-            pops.append((COND_SCRIBE, scribe_pop))
+        # a run made only on the Scribe subset (e.g. whisper.cpp prompted, 30 Nov) is reported there alone, like for like
+        only_subset = all(man_by[c]["scribe_subset"] for c in recs)
+        if sysdef.get("subset") == "scribe_subset" or only_subset:
+            pops.append((COND_SCRIBE, [m for m in scribe_pop if m["lang"] in langs]))
         elif sysdef.get("subset") == "flow_sample":
             pops.append((COND_FLOW, flow_pop))
         else:
