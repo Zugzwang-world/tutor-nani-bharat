@@ -21,11 +21,19 @@
 //   snapshot                         the page's text, the box value, the last log events (for debugging)
 //   log                              the whole page log of this load
 //   shot   {name}                    with --shots: a 1440×900 screenshot of the viewport now, as <dir>/<NNN>-<name>.png
+//   mark   {name}                    with --record: note the wall time of a named moment (selftest.py marks each step's start and end)
 // With `--shots <dir>` (anywhere in the arguments), every line, paw, alt and endcall command also saves a screenshot when it ends
 // and names the file in its reply (`shot`).
+// With `--record <dir>` (for the demo video, TN-05 section 8): the page is laid out at 1600x900 at 1.2x, so Chromium's own
+// screencast sends 1920x1080 frames, written as <dir>/frames/NNNNNN.jpg with their epoch timestamps in <dir>/frames.ndjson.
+// Every `mark` and every command's start and end go to <dir>/marks.ndjson, and <dir>/steps.json holds each step's start and
+// end. Nani's own sound: each /api/turn response is read from a tee of the page's fetch, and each `say` event's audio is saved
+// as <dir>/audio/NNN-iK.mp3 with <dir>/says.ndjson; the page log's events (send, say, play, done, ...) go to
+// <dir>/events.ndjson with their wall times, so scripts/video/rec_cut.py can place every sentence at its `play`.
 // stdout, one JSON per line: {"ev": "ready"|"awake"|"status"|"probe"|"line"|"paw"|"alt"|"endcall"|"snapshot"|"log"|"reloaded"|"error"|"bye", ...}
 import { createRequire } from "node:module";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -39,9 +47,20 @@ if (si >= 0) {
   argv.splice(si, 2);
   if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 }
+let recDir = null;
+const ri = argv.indexOf("--record");
+if (ri >= 0) {
+  recDir = argv[ri + 1] ? path.resolve(argv[ri + 1]) : null;
+  argv.splice(ri, 2);
+  if (recDir) {
+    mkdirSync(path.join(recDir, "frames"), { recursive: true });
+    mkdirSync(path.join(recDir, "audio"), { recursive: true });
+  }
+}
+const REC_DPR = 1.2; // 1600x900 CSS pixels at 1.2x: 1920x1080 frames
 const [pwDir, url, logFile, roarWav] = argv;
 if (!pwDir || !url) {
-  console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav] [--shots <dir>]");
+  console.error("usage: node stage-page.mjs <playwright-dir> <url> [logfile] [roar-wav] [--shots <dir>] [--record <dir>]");
   process.exit(2);
 }
 const require = createRequire(path.join(pwDir, "package.json"));
@@ -58,9 +77,98 @@ const PASTE_KEY = process.platform === "darwin" ? "Meta+V" : "Control+V";
 
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
 if (roarWav) args.push(`--use-file-for-fake-audio-capture=${roarWav}`);
+if (recDir) args.push(`--force-device-scale-factor=${REC_DPR}`);
 const browser = await chromium.launch({ headless: true, args });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["microphone", "clipboard-read", "clipboard-write"] });
+const context = await browser.newContext({
+  viewport: recDir ? { width: 1600, height: 900 } : { width: 1440, height: 900 },
+  ...(recDir ? { deviceScaleFactor: REC_DPR } : {}),
+  permissions: ["microphone", "clipboard-read", "clipboard-write"],
+});
 await addBypass(context, url);
+
+// ---------------------------------------------------------------- --record: Nani's own sound and the page log, with wall times
+let recSayN = 0;
+const recAppend = (file, o) => {
+  try {
+    appendFileSync(path.join(recDir, file), JSON.stringify(o) + "\n");
+  } catch {}
+};
+function recPush(kind, d) {
+  if (!recDir || !d) return;
+  if (kind === "say") {
+    try {
+      const bytes = Buffer.from(String(d.audio || ""), "base64");
+      if (!bytes.length) return;
+      const head = bytes.subarray(0, 4).toString("latin1");
+      const ext = head.startsWith("ID3") || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) ? "mp3" : head === "RIFF" ? "wav" : head === "OggS" ? "ogg" : "bin";
+      recSayN++;
+      const file = `audio/${String(recSayN).padStart(3, "0")}-i${d.i}.${ext}`;
+      writeFileSync(path.join(recDir, file), bytes);
+      recAppend("says.ndjson", { n: recSayN, file, i: d.i, text: d.text, wall: d.wall / 1000, load: loads });
+    } catch (e) {
+      log(`[record] say: ${String(e.message || e).slice(0, 160)}`);
+    }
+  } else if (kind === "ev") {
+    recAppend("events.ndjson", { ...d, wall: d.wall / 1000, load: loads });
+  }
+}
+const recMarks = [];
+function recMark(name, extra = {}) {
+  if (!recDir) return null;
+  const m = { name, wall: Date.now() / 1000, ...extra };
+  recMarks.push(m);
+  recAppend("marks.ndjson", m);
+  // steps.json: { "run1-step06": { start, end } } from the marks named "<step>-start" / "<step>-end"
+  const steps = {};
+  for (const k of recMarks) {
+    const mm = /^(.*)-(start|end)$/.exec(k.name);
+    if (mm && /step\d+/.test(mm[1])) (steps[mm[1]] ??= {})[mm[2]] = k.wall;
+  }
+  try {
+    writeFileSync(path.join(recDir, "steps.json"), JSON.stringify(steps, null, 1));
+  } catch {}
+  return m;
+}
+if (recDir) {
+  await context.exposeBinding("__recPush", (_src, kind, data) => recPush(kind, data));
+  // A tee of every /api/turn response: the page reads its stream as before; this reads the copy line by line.
+  await context.addInitScript(() => {
+    const of = window.fetch;
+    const handle = (line) => {
+      try {
+        const ev = JSON.parse(line);
+        if (ev && ev.t === "say" && ev.audio && typeof window.__recPush === "function") window.__recPush("say", { wall: Date.now(), i: ev.i, text: ev.text, audio: ev.audio });
+      } catch {}
+    };
+    window.fetch = async function (input, init) {
+      const res = await of.apply(this, arguments);
+      try {
+        const u = typeof input === "string" ? input : input && (input.url || String(input));
+        const m = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+        if (u && m === "POST" && /\/api\/turn(\?|$)/.test(u) && res.body) {
+          const c = res.clone();
+          (async () => {
+            const rd = c.body.getReader();
+            const dec = new TextDecoder();
+            let buf = "";
+            for (;;) {
+              const { done, value } = await rd.read();
+              if (done) break;
+              buf += dec.decode(value, { stream: true });
+              let k;
+              while ((k = buf.indexOf("\n")) >= 0) {
+                handle(buf.slice(0, k));
+                buf = buf.slice(k + 1);
+              }
+            }
+            if (buf.trim()) handle(buf);
+          })().catch(() => {});
+        }
+      } catch {}
+      return res;
+    };
+  });
+}
 
 // Runs in every document before the page's own scripts. `__naniAll` keeps every page-log event: the page's own log is
 // trimmed to 400 (naniLog splices the front), so a long turn on a long run would lose its first events. `__probe` records
@@ -71,6 +179,13 @@ await context.addInitScript(() => {
   const push = Array.prototype.push;
   mine.push = function (...a) {
     all.push(...a);
+    if (typeof window.__recPush === "function") {
+      for (const e of a) {
+        try {
+          if (e && typeof e === "object") window.__recPush("ev", { ...e, wall: Date.now() });
+        } catch {}
+      }
+    }
     return push.apply(mine, a);
   };
   Object.defineProperty(window, "__nani", { configurable: true, writable: true, value: { log: mine } });
@@ -96,6 +211,28 @@ await context.addInitScript(() => {
 });
 
 const page = await context.newPage();
+let stopCast = null;
+if (recDir) {
+  // Chromium's screencast: a JPEG per painted frame, with its timestamp (epoch seconds). Static moments send no frames.
+  const cdp = await context.newCDPSession(page);
+  const fdir = path.join(recDir, "frames");
+  const writes = [];
+  let fn = 0;
+  cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+    const f = `${String(fn++).padStart(6, "0")}.jpg`;
+    writes.push(writeFile(path.join(fdir, f), Buffer.from(data, "base64")).catch(() => {}));
+    recAppend("frames.ndjson", { f, ts: metadata?.timestamp ?? Date.now() / 1000 });
+    cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+  });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
+  recMark("cast-start");
+  stopCast = async () => {
+    recMark("cast-end");
+    await cdp.send("Page.stopScreencast").catch(() => {});
+    await Promise.all(writes);
+    await cdp.detach().catch(() => {});
+  };
+}
 let loads = 0;
 let wakes = 0;
 let closing = false;
@@ -423,6 +560,8 @@ rl.on("line", (line) => {
         return out({ ev: "error", cmd: line.slice(0, 40), message: "bad json" });
       }
     }
+    const marked = recDir && ["line", "paw", "alt", "endcall", "reload"].includes(cmd);
+    if (marked) recMark(`cmd-${cmd}-start`, a.text ? { text: a.text } : {});
     try {
       if (cmd === "status") out(await status());
       else if (cmd === "reload") {
@@ -434,6 +573,7 @@ rl.on("line", (line) => {
       else if (cmd === "alt") out(await withShot(await cmdAlt(a), `alt-${a.code || ""}`));
       else if (cmd === "endcall") out(await withShot(await cmdEndCall(), "endcall"));
       else if (cmd === "shot") out({ ev: "shot", file: await shot(a.name) });
+      else if (cmd === "mark") out({ ev: "mark", mark: recMark(String(a.name || "mark")) });
       else if (cmd === "log") out({ ev: "log", load: loads, events: await readAll() });
       else if (cmd === "snapshot") {
         const st = await boxState();
@@ -441,6 +581,7 @@ rl.on("line", (line) => {
         out({ ev: "snapshot", box: st, eyes: await eyes(), logLen: L.length, last: L.slice(-12), turnPosts: turnPosts.slice(-6), text: (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400) });
       } else if (cmd === "quit") {
         closing = true;
+        if (stopCast) await stopCast().catch(() => {});
         await browser.close().catch(() => {});
         out({ ev: "bye" });
         process.exit(0);
@@ -448,10 +589,12 @@ rl.on("line", (line) => {
     } catch (e) {
       out({ ev: "error", cmd, message: String(e.message || e).slice(0, 300) });
     }
+    if (marked) recMark(`cmd-${cmd}-end`);
   });
 });
 rl.on("close", async () => {
   closing = true;
+  if (stopCast) await stopCast().catch(() => {});
   await browser.close().catch(() => {});
   process.exit(0);
 });

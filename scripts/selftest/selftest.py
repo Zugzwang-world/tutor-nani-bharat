@@ -629,7 +629,7 @@ class ToyPage:
         try:
             self.proc.stdin.write("quit\n")
             self.proc.stdin.flush()
-            self.proc.wait(timeout=10)
+            self.proc.wait(timeout=90 if getattr(self, "record", None) else 10)  # --record: the screencast's frames finish writing
         except Exception:
             self.proc.kill()
 
@@ -684,11 +684,12 @@ class FlowPage(ToyPage):
     """One headless /stage page kept open for a whole run (stage-page.mjs): it takes the wake tap, Flow-style pastes, paw taps and
     the presenter's Alt shortcut, and hands back what the page log says. The inherited status, reload, wake and reset helpers work as on the toy page."""
 
-    def __init__(self, url, wav, shots=None):
+    def __init__(self, url, wav, shots=None, record=None):
         super().__init__(url)
         self.wav = wav
         self.paste = None
         self.shots = shots  # --shots: a folder for a 1440x900 screenshot after every line, paw tap, Alt key and step
+        self.record = record  # --record: a folder for the 1920x1080 screencast of the whole run, Nani's sentences and the step marks
 
     def start(self):
         if not os.path.exists(os.path.join(PW_DIR, "node_modules", "playwright")):
@@ -696,7 +697,7 @@ class FlowPage(ToyPage):
             os.makedirs(PW_DIR, exist_ok=True)
             subprocess.run(["npm", "install", "--prefix", PW_DIR, f"playwright@{PW_VERSION}", "--no-audit", "--no-fund", "--silent"], check=True)
         log = os.path.join(OUT, "stage-page.log")
-        cmd = ["node", STAGE_JS, PW_DIR, self.url, log, self.wav] + (["--shots", self.shots] if self.shots else [])
+        cmd = ["node", STAGE_JS, PW_DIR, self.url, log, self.wav] + (["--shots", self.shots] if self.shots else []) + (["--record", self.record] if self.record else [])
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=node_env())
         threading.Thread(target=self._read, daemon=True).start()
         self._wait("ready", 60)
@@ -728,6 +729,16 @@ class FlowPage(ToyPage):
 
     def snapshot(self):
         return self._send({"cmd": "snapshot"}, "snapshot", 20)
+
+    def mark(self, name):
+        """With --record: note the wall time of a named moment (a step's start or end). Never fails the run."""
+        if not self.record:
+            return None
+        try:
+            return self._send({"cmd": "mark", "name": name}, "mark", 10).get("mark")
+        except Exception as e:
+            print("  (record mark failed:", e, ")", flush=True)
+            return None
 
     def shot(self, name):
         """With --shots: a screenshot of the page now, named <NNN>-<name>.png. Never fails the run."""
@@ -1242,7 +1253,11 @@ def script_run(ri, steps, args, page):
         if page:
             page.after_reset()
     for n in steps:
+        if flow and page and getattr(page, "record", None):
+            page.mark(f"run{ri + 1}-step{n:02d}-start")
         r = run_step(ctx, n)
+        if flow and page and getattr(page, "record", None):
+            page.mark(f"run{ri + 1}-step{n:02d}-end")
         if flow and page and getattr(page, "shots", None):
             r["shot"] = page.shot(f"run{ri + 1}-step{n:02d}-end")
         print(f"  step {n:2d} {'PASS' if step_ok(r) else 'FAIL'} ({r['secs']} s) " + "; ".join(f"{c['name']}: {c['detail']}" for c in r["checks"] if not c["ok"])[:300], flush=True)
@@ -1353,7 +1368,8 @@ def script_mode(args):
     use_page = flow or (not args.no_page and (args.page or any(n in steps for n in (6, 8))))
     page = None
     if flow:
-        page = FlowPage(f"{BASE}/stage", roar_wav(0), os.path.abspath(args.shots) if args.shots else None)
+        page = FlowPage(f"{BASE}/stage", roar_wav(0), os.path.abspath(args.shots) if args.shots else None,
+                        os.path.abspath(args.record) if getattr(args, "record", None) else None)
         try:
             page.start()
             s = page.wait_awake(30)
@@ -1548,6 +1564,8 @@ def main():
                     help="script: how Aarav's lines get in. api (default): voice recordings posted to /api/turn. flow: the same 15 steps through the /stage page, "
                     "lines pasted into Nani's line box like Wispr Flow's, roars through the paw, replies read from window.__nani.log; also runs step 16 (Bye Nani!, reported, not gating)")
     ap.add_argument("--shots", help="script --via flow: save a 1440x900 screenshot of /stage after every line, paw tap, Alt key and step into this folder (e.g. out/shots)")
+    ap.add_argument("--record", help="script --via flow: record the whole run into this folder for the demo video: a 1920x1080 screencast (frames/ + frames.ndjson), "
+                    "each step's start and end (steps.json, marks.ndjson), Nani's sentences (audio/ + says.ndjson) and the page log with wall times (events.ndjson)")
     args = ap.parse_args()
     mode = args.mode
     if mode == "script":
