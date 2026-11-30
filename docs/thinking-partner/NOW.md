@@ -2,11 +2,11 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 30 Nov 2026, about 13:55 IST, during run TN-03 (resumed under TN-03R after the Mac restarted; the founder is at the Mac)
+Updated: 30 Nov 2026, about 16:15 IST, during run TN-03 (resumed under TN-03R after the Mac restarted; the founder is at the Mac)
 
 ## Stage
 
-Run TN-03 (the Kid Learner Model and Learner Mode for Wispr Flow) is mid-run. Merge candidates 1 and 2 are on main and live (7dbdd69): the Learner Mode contract, the ASER data scripts, Kid Guard, `/api/learner` with the cloud judge, the on-device `serve.py`, Nani's learner side and the `/wispr-flow` screen (numbers pending). The GPU queue is running baselines; the Kid ASR head (LoRA on whisper-base) trains from about 14:50 to 16:00; the numbers merge (candidate 3) lands before the 18:00 stop. Submit by 23:59 IST tonight.
+Run TN-03 is near its end. Candidates 1+2 (13:47), 3a (16:06) and 3b (16:12) are on main and live: Learner Mode, Kid Guard, the cloud and on-device judges, Nani's learner side and `/wispr-flow` with real numbers. The Kid ASR head (LoRA on whisper-base) trained 14:21 to 15:46 and is evaluated. **H1 held** (classes 1 to 3, English letters and words read correctly: 86.7% exact on seen prompts against 25.2% for untuned Whisper small; 50.6% against 41.5% on unseen prompts). **H2 held** (the judge's balanced accuracy 86.7% against 60.6% for the dictation shortcut, 4,494 test clips, 303 children; English sentences 86.8% beside the paper's 86% on a different test set; test false alarms 8.5%, above the 5% cap set on dev). H3: fine-tuning raised the snap rate (12.5%); the judge recovered none of the 15 misreads Scribe with the keyterm hid. **H4 did not hold** (Kid Guard 73% of a held-out red team, 1.0% false alarms). H5 not run. A last refresh (latency, Vaani, whisper.cpp prompted) and the verifier's fixes land before 18:00. Submit by 23:59 IST tonight.
 
 ## What exists
 
@@ -28,10 +28,8 @@ Run TN-03 (the Kid Learner Model and Learner Mode for Wispr Flow) is mid-run. Me
 ## Blockers
 
 - **ElevenLabs credit:** 47,982 characters at 13:50, under the 50,000 line that gates the 15-step self-test; another project (indore-saathi) uses the same key at about 13,000 characters an hour (OPEN 36).
-- **Power:** the Mac was on battery (75% at 13:40) with the GPU queue running to about 16:30.
 
 ## Founder asks
 
-- Plug the Mac into power.
 - ElevenLabs: top up, pause the other project's runs, or OK a lower gate reserve for today.
 - Optional: the Wispr Flow loopback sample on `/wispr-flow/bench` (OPEN 38); the Hugging Face upload (OPEN 39).
