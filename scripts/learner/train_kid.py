@@ -75,6 +75,7 @@ def parse():
     p.add_argument("--min-delta", type=float, default=0.002, help="absolute dev CER gain that counts")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--spec-augment", action="store_true", help="off by default (short run)")
+    p.add_argument("--no-grad-ckpt", action="store_true", help="turn off gradient checkpointing (needs >24 GB)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--timing", type=int, default=0, metavar="N", help="time N steps after 3 warm-up steps, then exit")
     p.add_argument("--window", default="04:15-06:30", help="for --timing: the planned training window")
@@ -152,6 +153,10 @@ def build(a, dev):
         model.config.apply_spec_augment = True
         model.config.mask_time_prob, model.config.mask_time_length = 0.05, 10
         model.config.mask_feature_prob, model.config.mask_feature_length = 0.05, 10
+    if not a.no_grad_ckpt:
+        # MPS SDPA keeps each encoder layer's 1500x1500 attention for backward: batch 8 took
+        # 24 GB and swapped. Recompute per layer instead (non-reentrant: no input grads needed).
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     base_dtype = {"half": torch.float16, "bf16": torch.bfloat16}.get(a.precision, torch.float32)
     model = model.to(dtype=base_dtype)
     cfg = LoraConfig(r=a.rank, lora_alpha=a.alpha, lora_dropout=a.dropout, target_modules=TARGETS, bias="none")
@@ -473,6 +478,10 @@ def timing(a, model, ds, dev, base_dtype, scaler, opt, params, steps_per_epoch, 
         losses.append(lv)
         if dev.type == "mps":
             peak = max(peak, torch.mps.driver_allocated_memory())
+        if t0 and (i - 2) % 5 == 0:
+            common.sync(dev)
+            common.log(f"timing step {i - 2}/{a.timing}: {(time.time() - t0) / (i - 2):.2f} s/step, "
+                       f"loss {lv:.3f}, scale {scaler.scale:g}, mps {peak / 1e9:.1f} GB")
     common.sync(dev)
     sps = (time.time() - t0) / a.timing
     w0, w1 = a.window.split("-")
