@@ -2,15 +2,15 @@
   "version": 1,
   "status": "partial",
   "name": "Kid Learner Model",
-  "base": "openai/whisper-small",
+  "base": "openai/whisper-base",
   "lora": null,
   "training": {
     "clips": 7256,
     "children": 792,
-    "steps": 10,
+    "steps": 20,
     "epochs": 0.0,
-    "minutes": 2.6,
-    "secondsPerStep": 11.093,
+    "minutes": 4.5,
+    "secondsPerStep": 11.337,
     "bestStep": 0,
     "devCer": [
       {
@@ -24,7 +24,7 @@
   "hypotheses": [
     {
       "id": "H1",
-      "claim": "On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding.",
+      "claim": "On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper base (the model the timing chose, TN-03 C1) in the same runtime with the same decoding.",
       "held": null,
       "result": "not measured yet: the Kid ASR head has no test rows"
     },

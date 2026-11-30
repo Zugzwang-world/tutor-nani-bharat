@@ -83,7 +83,7 @@ def safetensors_params(path: Path):
 def training_block(P, man, model):
     root = P.models
     folder = root / model / "best"
-    cfg = bc.read_json(folder / "adapter_config.json")
+    cfg = bc.read_json(folder / "adapter_config.json") or bc.read_json(root / model / "last" / "adapter_config.json")
     state = bc.read_json(folder / "state.json", {}) or {}
     last = bc.read_json(root / model / "last" / "state.json", {}) or {}
     timing = [json.loads(x) for x in (root / "timing.jsonl").read_text().splitlines() if x.strip()] \
@@ -265,9 +265,11 @@ def main():
             J = bc.read_json(path)
             break
     model = "base" if runs.get("kid-asr", {}).get("base") == "base" else "small"
-    if not runs.get("kid-asr"):
-        st = [p.name for p in P.models.iterdir() if (p / "best").exists()] if P.models.exists() else []
-        model = "base" if st == ["base"] else "small"
+    if not runs.get("kid-asr") and P.models.exists():  # before the kid rows: the size being trained
+        logs = sorted((p for p in P.models.glob("*-train.csv") if p.stem[:-6] in ("small", "base")),
+                      key=lambda p: p.stat().st_mtime)
+        best = [m for m in ("small", "base") if (P.models / m / "best").exists()]
+        model = logs[-1].stem[:-6] if logs else (best[-1] if best else "small")
     lora, training, folder = training_block(P, man, model)
     base_id = bc.kid_baseline_id(runs)
 
