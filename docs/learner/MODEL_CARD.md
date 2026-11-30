@@ -56,7 +56,7 @@ What we used:
 
 <!-- source: content/wispr-bench.json → dataset.{children,clips,hours,split}; one sentence -->
 <!-- numbers:dataset -->
-pending
+Classes 1 to 3 from Hindi RJ and Hindi UP: 1,515 children, 22,466 clips, 20.77 hours of audio; split by child into 849 children who train the Kid ASR head, 211 who train the judges, 152 dev and 303 test children.
 <!-- /numbers:dataset -->
 
 **The split is by child, never by clip,** so no child is in two sets. 70% to train, 10% dev and 20% test, stratified by class and region; the 70% is cut into `asr` (trains the Kid ASR head, 56% of children) and `judge` (trains the judges only, 14%, on children the head never saw). `noOfMistakes` is a section total with `200` as a placeholder, so it is never used per clip.
@@ -65,7 +65,7 @@ pending
 
 <!-- source: content/wispr-bench.json → dataset.heldoutPrompts; one sentence -->
 <!-- numbers:heldout-prompts -->
-pending
+Distinct prompts held out of all training: 4 capital letters, 5 small letters, 5 English words, 3 English sentences, 3 Hindi letters, 7 Hindi words.
 <!-- /numbers:heldout-prompts -->
 
 ## Training
@@ -96,7 +96,9 @@ Test children (held out), the examiner's label as the truth. Accuracy and balanc
 
 <!-- source: content/kid-model.json → judge.test, and content/learner-judge.json → metrics.test; Markdown table -->
 <!-- numbers:judge-test -->
-pending
+| Judge | Condition | n clips | n children | correct / misread | Accuracy | Balanced accuracy | False alarms | Misreads caught |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cloud judge (Scribe features) | test children (held out), Scribe v3 without keyterms on raw clips; the credit-limited Scribe subset: whole children, English words and sentences first | 572 | 110 | 303 / 269 | 68.4% | 69.7% | 5.6% | 92.9% |
 <!-- /numbers:judge-test -->
 
 The thresholds were chosen on the dev children:
@@ -118,7 +120,13 @@ These were written before any training, in brief TN-03 (committed as d78b759 on 
 
 <!-- source: content/kid-model.json → hypotheses[].{id,held,result}; Markdown table, one row per hypothesis -->
 <!-- numbers:hypotheses -->
-pending
+| Hypothesis | Held | Result |
+| --- | --- | --- |
+| H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding. | not tested | not measured yet: the Kid ASR head has no test rows |
+| H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 1.2% of 403 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending. |
+| H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
+| H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->
 
 ## Limits
@@ -130,7 +138,7 @@ Read these before reading any number above.
 
 <!-- source: content/wispr-bench.json → dataset.misreadShare; one sentence -->
 <!-- numbers:misread-share -->
-pending
+On the test children (classes 1 to 3) the examiners marked misread 19.9% of capital letters, 13.4% of small letters, 44.5% of English words, 40.4% of English sentences, 24.9% of Hindi letters, 49.1% of Hindi words.
 <!-- /numbers:misread-share -->
 - **Classes 1 to 3 stand for "ages 5 to 8", and no exact age is claimed.** The dataset's `ageGroup` field is unreliable (it has buckets such as "less than 5 years" and "15-18years", against a README that says 6 to 14), so we filter on `studClass`. In the sample, children in classes 1 to 3 were mostly aged 7 to 10, some 5 to 7, a few younger or older.
 - **The paper's test set differs from ours.** The dataset paper's 86% is for telling whether a child is at sentence level, from a commercial speech-to-text service's output and confidence, with a random forest, on a split the paper does not state. Our judge answers a different question, per clip, on held-out children. We show both numbers side by side because the paper gives the only reference point, and we never present it as a like-for-like win.
@@ -152,7 +160,7 @@ The data is CC BY-NC-SA 4.0: use for non-commercial purposes only, credit requir
 
 <!-- source: content/kid-model.json → weights.{where,license,huggingFace}; one sentence -->
 <!-- numbers:weights -->
-pending
+The adapter weights are on the stage Mac only, outside the repo (not trained yet), under CC BY-NC-SA 4.0; Hugging Face: not uploaded.
 <!-- /numbers:weights -->
 
 ## How the model runs

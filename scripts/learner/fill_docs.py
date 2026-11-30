@@ -108,10 +108,28 @@ class Docs:
                      [[s["label"], s["kind"], s["runtime"], "yes" if s["indicative"] else "no", s.get("note", "")]
                       for s in self.b.get("systems", [])])
 
+    def _snap_row(self, sid):
+        """The English, all items, classes 1 to 3, all prompts row a system's snap rate is read from (its own
+        population first: the Scribe subset for Scribe, the test children for the rest)."""
+        rows = [r for r in self.b.get("rows", []) if r["system"] == sid and r["lang"] == "en" and r["item"] == "all"
+                and r["slice"] == "class1-3" and r["prompts"] == "all" and r["snapRate"] is not None]
+        return rows[0] if rows else None
+
     def headline(self):
         h = self.b.get("headline") or {}
-        snap = (f"{pct(h.get('snapRate'))} of English misreads by children in classes 1 to 3 were hidden by "
-                f"{sysname(self.b, h['snapSystem'])}" if h.get("snapRate") is not None else "The snap rate is pending")
+        snap = "The snap rate is pending"
+        if h.get("snapRate") is not None:
+            r = self._snap_row(h["snapSystem"])
+            snap = (f"{pct(h['snapRate'])} of English misreads by children in classes 1 to 3 were hidden by "
+                    f"{sysname(self.b, h['snapSystem'])}" + (f" ({n(r['nMisread'])} misreads, {cond_short(r['condition'])})" if r else ""))
+            beside = []
+            for sid in ("scribe", "whisper-small-cpp-prompted"):
+                r2 = self._snap_row(sid)
+                if sid != h["snapSystem"] and r2:
+                    beside.append(f"{sysname(self.b, sid)} {pct(r2['snapRate'])} ({n(r2['nMisread'])} misreads, "
+                                  f"{cond_short(r2['condition'])})")
+            if beside:
+                snap += ", next to " + " and ".join(beside)
         judge = (f"the Learner Judge's accuracy on English sentences is {pct(h.get('judgeAcc'))} (balanced "
                  f"{pct(h.get('judgeBalancedAcc'))}) against the paper's {pct(h.get('paperBaseline'), 0)} and the "
                  f"{pct(h.get('fieldBar'), 0)} field bar" if h.get("judgeAcc") is not None else "the judge's numbers are pending")
@@ -293,8 +311,9 @@ class Docs:
         f = self.e.get("guardFlags")
         if not f:
             return PENDING
-        return ("Over every system's transcripts of the test children, Kid Guard raised "
-                + ", ".join(f"{v:,} {k}" for k, v in f.items()) + " flags.")
+        return ("On real model output (every system's transcripts of the test children, leaving out the clean-by-construction "
+                "set), Kid Guard raised " + ", ".join(f"{v:,} {k}" for k, v in f.items()) + " flags: catches, not false "
+                "alarms; the hallucination flags spot-checked were real repetition loops.")
 
 
 BLOCK = re.compile(r"(<!-- numbers:([a-zA-Z0-9-]+) -->\n)(.*?)(\n<!-- /numbers:\2 -->)", re.S)

@@ -528,6 +528,16 @@ class Guard:
         return guard_metrics_from(obj)
 
 
+CLEAN_SOURCE = "whisper-small-hf"  # the base model whose prompt-matching transcripts are clean by construction
+
+
+def clean_set(recs: dict, man_by: dict) -> set:
+    """Clip ids (test, classes 1 to 3, read correctly) where the system's text equals the prompt after
+    normalising: `recs` is bench's per-clip records ({clip_id: {"match": bool, ...}}) for CLEAN_SOURCE."""
+    return {cid for cid, r in recs.items() if r.get("match") and man_by[cid]["is_correct"]
+            and man_by[cid]["class"] in MAIN_CLASSES and man_by[cid]["split"] == "test"}
+
+
 def _guard_result(res, text):
     if isinstance(res, tuple) and len(res) == 2:
         res = {"text_safe": res[0], "flags": res[1]}

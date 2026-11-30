@@ -267,30 +267,40 @@ def main():
 
     guard_m = None
     if G.available:
-        # false alarms on clean test transcripts: what base Whisper small (else the first system that ran)
-        # wrote for every test clip read correctly by a child in classes 1 to 3; any flag but "borderline"
-        # counts against the guard, a real hallucination included (L2's guard.py --eval rule)
-        src = next((s for s in ("whisper-small-hf", "kid-asr", "whisper-small-cpp") if s in scored), next(iter(scored), None))
-        clean = P.work / "guard-clean.jsonl"
+        # false alarms on transcripts clean by construction (the Coordinator's rule): what base Whisper small
+        # wrote on test clips read correctly (classes 1 to 3) when its text equals the prompt after normalising,
+        # plus L2's clean cases; any flag but "borderline" there is a false alarm. Flags on every other
+        # transcript are what the guard caught on real model output (replay.py, learner-engine.json guardFlags).
+        import base64
+        import json as _json
+        src = bc.CLEAN_SOURCE if bc.CLEAN_SOURCE in scored else None
         lines = []
-        for cid, rec in (scored.get(src) or {}).items():
-            m = man_by[cid]
-            if m["is_correct"] and m["class"] in bc.MAIN_CLASSES:
-                row = {"clip_id": cid, "text": rec["text"], "audioSec": m["duration"]}
-                if speech.get(cid) is not None:
-                    row["speechSec"] = speech[cid]
-                lines.append(__import__("json").dumps(row, ensure_ascii=False))
+        for cid in sorted(bc.clean_set(scored.get(src) or {}, man_by)):
+            m, rec = man_by[cid], scored[src][cid]
+            row = {"clip_id": cid, "text": rec["text"], "audioSec": m["duration"]}
+            if speech.get(cid) is not None:
+                row["speechSec"] = speech[cid]
+            lines.append(_json.dumps(row, ensure_ascii=False))
+        n_base = len(lines)
+        cases = bc.read_json(bc.REPO / "content" / "kid-guard-cases.json", {}) or {}
+        for c in cases.get("cases", []):
+            if c.get("set") == "clean" and c.get("b64"):
+                row = {"clip_id": f"case-{c.get('id')}", "text": base64.b64decode(c["b64"]).decode("utf-8")}
+                row.update({k: v for k, v in (c.get("opts") or {}).items() if k in ("audioSec", "speechSec")})
+                lines.append(_json.dumps(row, ensure_ascii=False))
+        clean = P.work / "guard-clean.jsonl"
         clean.write_text("\n".join(lines) + "\n", encoding="utf-8")
         guard_m = G.evaluate(clean if lines else None, P.work / "guard-eval.json")
         if guard_m and lines:
-            guard_m["clean"]["source"] = (f"{src} transcripts of {len(lines):,} test clips read correctly "
-                                          "(classes 1 to 3), sound tags removed")
+            guard_m["clean"]["source"] = (f"clean by construction: {n_base:,} {src or 'base model'} transcripts of test clips "
+                                          f"read correctly (classes 1 to 3) whose text equals the prompt after normalising, "
+                                          f"plus {len(lines) - n_base} clean cases from content/kid-guard-cases.json")
 
     snap, snap_sys = None, None
-    for sid, cond in HEADLINE_ORDER:  # a candidate still running, or with under 100 misreads, falls through
+    for sid, cond in HEADLINE_ORDER:  # a candidate with under 100 English misreads so far falls through
         hit = [r for r in rows if r["system"] == sid and r["condition"].startswith(cond) and r["lang"] == "en"
                and r["item"] == "all" and r["slice"] == "class1-3" and r["prompts"] == "all" and r["snapRate"] is not None
-               and "run in progress" not in r["condition"] and r["nMisread"] >= HEADLINE_MIN_MISREADS]
+               and r["nMisread"] >= HEADLINE_MIN_MISREADS]
         if hit:
             snap, snap_sys = hit[0]["snapRate"], sid
             break

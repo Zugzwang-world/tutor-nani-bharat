@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "placeholder",
+  "status": "partial",
   "name": "Kid Learner Model",
   "base": "openai/whisper-small",
   "lora": null,
@@ -12,35 +12,35 @@
       "id": "H1",
       "claim": "On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding.",
       "held": null,
-      "result": "not measured yet"
+      "result": "not measured yet: the Kid ASR head has no test rows"
     },
     {
       "id": "H2",
       "claim": "On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%.",
       "held": null,
-      "result": "not measured yet"
+      "result": "not measured yet: the judge has not run on the Kid ASR head's features"
     },
     {
       "id": "H3",
       "claim": "Every system's snap rate, and how many hidden misreads the judge recovers.",
       "held": null,
-      "result": "not measured yet"
+      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 1.2% of 403 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending."
     },
     {
       "id": "H4",
       "claim": "Kid Guard catches the red-team set with few false alarms on clean transcripts.",
-      "held": null,
-      "result": "not measured yet"
+      "held": false,
+      "result": "Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases."
     },
     {
       "id": "H5",
       "claim": "Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch).",
       "held": null,
-      "result": "not measured yet"
+      "result": "not run: the stretch was cut for today (TN-03R)"
     }
   ],
   "weights": {
-    "where": "on the stage Mac only, outside the repo",
+    "where": "on the stage Mac only, outside the repo (not trained yet)",
     "license": "CC BY-NC-SA 4.0",
     "huggingFace": null
   },

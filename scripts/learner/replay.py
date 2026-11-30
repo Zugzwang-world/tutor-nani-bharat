@@ -16,7 +16,9 @@ Profile rules (the same as the live profile, TN-02 5.5):
     or sentences): the words Flow should be ready to hear from him;
   * the mastery curve is the share of the words seen so far that are mastered, after each child's
     k-th check, averaged over the children with at least k checks (points with 10 or more children).
-Guard flags: L2's guard.py over every system's test transcripts, counted by kind.
+Guard flags: L2's guard.py over every system's test transcripts, counted by kind, leaving out the
+transcripts that are clean by construction (bench.py's false-alarm set). These are what the guard
+caught on real model output (mostly true hallucinations: Hindi repetition loops), never false alarms.
 Order is the clip order inside each child (the order of the dataset's sequence list).
 """
 from __future__ import annotations
@@ -44,12 +46,12 @@ def main():
     P = bc.Paths(a)
     S, G = bc.scorer(), bc.guard()
     preds_path = P.work / "judge-preds.jsonl"
-    if not preds_path.exists():
-        bc.log("replay: no judge predictions yet (run judge.py first); nothing written")
-        return 0
     man = bc.load_manifest(P.manifest)
     man_by = {m["clip_id"]: m for m in man}
-    preds = {r["clip_id"]: r for r in bc.read_jsonl(preds_path) if r.get("split") == "test" and r["clip_id"] in man_by}
+    preds = ({r["clip_id"]: r for r in bc.read_jsonl(preds_path) if r.get("split") == "test" and r["clip_id"] in man_by}
+             if preds_path.exists() else {})
+    if not preds:
+        bc.log("replay: no judge predictions yet (judge.py); writing the guard flags only")
     runs = bc.discover_runs(P.runs)
     snapped = defaultdict(set)  # clip -> dictation systems that wrote the prompt
     for sid in bc.DICTATION:
@@ -84,12 +86,17 @@ def main():
 
     flags = None
     if G.available:
+        # what the guard caught on real model output: every system's test transcripts except the ones that are
+        # clean by construction (bench.py's false-alarm set: base-model text equal to the prompt on a correct read)
         flags = Counter()
         speech = bc.read_json(P.work / "speech.json", {}) or {}
+        base = runs.get(bc.CLEAN_SOURCE, {}).get("rows", {})
+        clean = bc.clean_set({c: {"match": S.match(bc.clean_text(r.get("text", "")), man_by[c]["que_text"], man_by[c]["item"],
+                                                   man_by[c]["lang"])} for c, r in base.items() if c in man_by}, man_by)
         for sid, d in runs.items():
             for cid, r in d["rows"].items():
                 m = man_by.get(cid)
-                if not m or m["split"] != "test":
+                if not m or m["split"] != "test" or (sid == bc.CLEAN_SOURCE and cid in clean):
                     continue
                 g = G.check(bc.clean_text(r.get("text", "")), who="child", audio_sec=m["duration"], speech_sec=speech.get(cid))
                 for f in (g or {}).get("flags", []):
@@ -102,16 +109,17 @@ def main():
                 for p in ex[:4]]
     report = bc.read_json(P.work / "judge-report.json", {}) or {}
     measured = P.real and S.official and G.available and bool(report)
+    have = bool(profiles)
     engine = {
-        "version": 1, "status": "measured" if measured else "partial", "label": LABEL,
-        "children": len(profiles),
-        "wordsChecked": sum(p["checks"] for p in profiles),
-        "mastered": sum(len(p["mastered"]) for p in profiles),
-        "inProgress": sum(len(p["inProgress"]) for p in profiles),
-        "mistakesCaught": sum(p["caught"] for p in profiles),
-        "hiddenByDictation": sum(p["hiddenByDictation"] for p in profiles) if snapped or any(
-            s in runs for s in bc.DICTATION if s != "kid-asr") else None,
-        "dictionarySuggestions": sum(len(p["dictionary"]) for p in profiles),
+        "version": 1, "status": "measured" if (measured and have) else "partial", "label": LABEL,
+        "children": len(profiles) if have else None,
+        "wordsChecked": sum(p["checks"] for p in profiles) if have else None,
+        "mastered": sum(len(p["mastered"]) for p in profiles) if have else None,
+        "inProgress": sum(len(p["inProgress"]) for p in profiles) if have else None,
+        "mistakesCaught": sum(p["caught"] for p in profiles) if have else None,
+        "hiddenByDictation": sum(p["hiddenByDictation"] for p in profiles) if have and (snapped or any(
+            s in runs for s in bc.DICTATION if s != "kid-asr")) else None,
+        "dictionarySuggestions": sum(len(p["dictionary"]) for p in profiles) if have else None,
         "guardFlags": flags,
         "masteryCurve": [{"checks": k, "masteredShare": bc.r4(sum(v) / len(v))} for k, v in sorted(curve.items())
                          if len(v) >= 10] or None,

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "placeholder",
+  "status": "partial",
   "label": "a replay of held-out children from a public dataset",
   "children": null,
   "wordsChecked": null,
@@ -9,7 +9,13 @@
   "mistakesCaught": null,
   "hiddenByDictation": null,
   "dictionarySuggestions": null,
-  "guardFlags": null,
+  "guardFlags": {
+    "crude": 8,
+    "hallucination": 486,
+    "personal": 0,
+    "borderline": 24,
+    "topic": 0
+  },
   "masteryCurve": null,
   "children_examples": null
 }
