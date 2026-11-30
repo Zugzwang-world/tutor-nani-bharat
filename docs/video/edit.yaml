@@ -57,7 +57,7 @@ shots:
 
   - id: M2
     kind: screen
-    seconds: 9
+    seconds: 8
     src: out/video/segments/M2.mp4
     shows: /story?chapter=2, the slider of four cards and the wall cycling its scenes.
     card:
@@ -136,7 +136,7 @@ shots:
 
   - id: N6
     kind: screen
-    seconds: 15
+    seconds: 12
     src: out/video/segments/N6.mp4
     shows: /story?chapter=6, the plates, scrolled slowly.
     card:
