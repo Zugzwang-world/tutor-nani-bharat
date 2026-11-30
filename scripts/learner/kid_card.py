@@ -169,6 +169,10 @@ def h1(S, man_by, runs, base_id):
     verdict = "Held" if held else "Did not hold"
     tail = "" if held else ": the Kid ASR head did not beat the base model on " + " and ".join(
         k + " prompts" for k, r in out.items() if not r["wins"])
+    pop = [m for m in man_by.values() if m["split"] == "test" and m["class"] in bc.MAIN_CLASSES]
+    got = sum(1 for m in pop if m["clip_id"] in kid["rows"])
+    if got < len(pop):
+        tail += f" (partial run: the Kid ASR head has {got:,} of {len(pop):,} test clips so far)"
     return held, (f"{verdict}{tail}. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on "
                   f"words only, since on letters it scores the format, not the hearing): " + "; ".join(parts) + "."), out
 
@@ -216,6 +220,8 @@ def h3(bench, report):
         seen.add(r["system"])
         where = " (Scribe subset)" if r["condition"].startswith("Scribe subset") else (
             " (Flow sample, indicative)" if r["condition"].startswith("Wispr Flow") else "")
+        if "run in progress" in r["condition"]:
+            where += " (partial run: " + r["condition"].split("partial: ")[-1] + ", not comparable yet)"
         bits.append(f"{r['system']} {pct(r['snapRate'])} of {r['nMisread']:,} misreads{where}")
     hs = (bench.get("headline") or {}).get("snapSystem")
     rec = {x["system"]: x for x in (report or {}).get("recovery", [])}

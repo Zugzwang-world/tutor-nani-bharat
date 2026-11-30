@@ -221,7 +221,11 @@ def main():
     pick = max((J_lr, J_gb), key=lambda J: dev_auc[J["classifier"]] or 0.0)
     bc.log(f"judge: dev ROC AUC logreg {dev_auc['logreg']:.4f}, gbm {dev_auc['gbm']:.4f} -> {pick['classifier']}; "
            f"export check max |diff| logreg {chk[0]:.2e}, gbm {chk[1]:.2e}")
-    assert max(chk) < 1e-4, "the exported judge does not score like the fitted one"
+    picked_chk = chk[0] if pick["classifier"] == "logreg" else chk[1]
+    if picked_chk >= 1e-4 and (chk[0] < 1e-4):  # the trees do not export cleanly: use the regression instead
+        bc.log(f"judge: the exported gbm differs by {chk[1]:.2e}; falling back to logreg")
+        pick, picked_chk = J_lr, chk[0]
+    assert picked_chk < 1e-4, "the exported judge does not score like the fitted one"
 
     dev_scores = [bf.judge_score(pick, dict(zip(names, x))) for x in Xdev]
     th, dev_best_ba, th_note = pick_thresholds(dev_scores, ydev)

@@ -3,19 +3,34 @@
   "status": "partial",
   "name": "Kid Learner Model",
   "base": "openai/whisper-base",
-  "lora": null,
+  "lora": {
+    "r": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "targets": [
+      "k_proj",
+      "out_proj",
+      "q_proj",
+      "v_proj"
+    ],
+    "trainableParams": 2359296
+  },
   "training": {
     "clips": 7256,
     "children": 792,
-    "steps": 20,
+    "steps": 80,
     "epochs": 0.0,
-    "minutes": 4.5,
-    "secondsPerStep": 11.337,
-    "bestStep": 0,
+    "minutes": 28.2,
+    "secondsPerStep": 6.462,
+    "bestStep": 28,
     "devCer": [
       {
         "step": 0,
         "cer": 2.2157
+      },
+      {
+        "step": 28,
+        "cer": 0.4787
       }
     ]
   },
@@ -38,7 +53,7 @@
       "id": "H3",
       "claim": "Every system's snap rate, and how many hidden misreads the judge recovers.",
       "held": null,
-      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending."
+      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet). The judge has not run yet, so the misreads it recovers are pending."
     },
     {
       "id": "H4",
@@ -54,7 +69,7 @@
     }
   ],
   "weights": {
-    "where": "on the stage Mac only, outside the repo (not trained yet)",
+    "where": "/Users/hrishikesh/code/tutor-nani-bharat-data/models/kid/base/best on the stage Mac only (outside the repo, never in git or on Vercel)",
     "license": "CC BY-NC-SA 4.0",
     "huggingFace": null
   },
