@@ -64,7 +64,7 @@ def timings(stderr: str):
 
 
 def call(model, lang, prompt, rows, tmp: Path):
-    """One whisper-cli call over `rows`; returns ({clip_id: (text, tokens)}, compute_ms, wall_ms, stderr)."""
+    """One whisper-cli call over `rows`; returns ({clip_id: (text, tokens)}, compute_ms, wall_ms)."""
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     files = []
@@ -72,13 +72,15 @@ def call(model, lang, prompt, rows, tmp: Path):
         link = tmp / f"{r['clip_id']}.wav"
         os.symlink(r["wav_path"], link)
         files.append(str(link))
-    cmd = [CLI, "-m", model, "-l", lang, "-nt", "-ojf", "-np"]
+    cmd = [CLI, "-m", model, "-l", lang, "-nt", "-ojf"]  # not -np: it hides whisper_print_timings
     if prompt is not None:
         cmd += ["--prompt", prompt]
     t0 = time.time()
     p = subprocess.run(cmd + files, capture_output=True, text=True)
     wall = (time.time() - t0) * 1000
     load, total = timings(p.stderr)
+    if total is None:
+        common.log("whisper-cli printed no timings; ms falls back to wall time including the model load")
     compute = (total - (load or 0)) if total is not None else wall
     out = {}
     for r in rows:
