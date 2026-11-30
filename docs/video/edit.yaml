@@ -20,7 +20,7 @@
 # kinds: card (a generated title card) · camera (a clip with its own sound, matched by name from the inbox) ·
 # screen (a recorded segment `src`, relative to --root; falls back to its `card`) · still
 # say: the burnt-in captions (and the voice-over line, if one is recorded)
-# caption: top moves that shot's captions to the top
+# caption: top moves that shot's captions to the top; wall puts them over the stage's wall (left half), clear of the chat's job card and file toasts
 # Numbers: written as {{KEY}} from docs/video/numbers.json (a link to docs/deck/numbers.json), never typed.
 
 version: 1
@@ -111,7 +111,7 @@ shots:
   - id: D4
     kind: camera
     seconds: 26
-    caption: top
+    caption: wall
     framing: The recorded production run, step 6 (Mumma's water reminder) and steps 11 to 12 (Papa's mangoes, M for Mango), with Nani's own sound.
     say: >-
       Mumma asks for a water reminder.

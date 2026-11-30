@@ -213,14 +213,24 @@ def caption_events(shots: list[dict], starts: list[float], key: str = "seconds")
         for p in merged:
             b = a + span * len(p) / total
             where = s.get("caption") or ("top" if s.get("kind") == "card" else "")  # cards keep their foot line clear
-            pos = {"top": "{\\an8}", "raised": "{\\an2\\pos(960,830)}"}.get(where, "")
+            pos = {"top": "{\\an8}", "raised": "{\\an2\\pos(960,830)}", "wall": "{\\an8\\pos(480,26)}"}.get(where, "")
+            if where == "wall":  # over the stage's wall (the left half), wrapped by hand to stay in it
+                rows, row = [], ""
+                for w in p.split():
+                    if row and len(row) + 1 + len(w) > 34:
+                        rows.append(row)
+                        row = w
+                    else:
+                        row = f"{row} {w}".strip()
+                rows.append(row)
+                p = "\\N".join(rows)
             events.append((a, b, pos + p))
             a = b
     return events
 
 
 def write_srt(events: list[tuple[float, float, str]], path: Path) -> None:
-    rows = [f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{re.sub(r'^[{][^}]*[}]', '', text)}\n"
+    rows = [f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{re.sub(r'^[{][^}]*[}]', '', text).replace(chr(92) + 'N', ' ')}\n"
             for i, (a, b, text) in enumerate(events, 1)]
     path.write_text("\n".join(rows), encoding="utf-8")
 
