@@ -17,7 +17,8 @@
 //   LEARNER_*               the Learner Mode numbers (TN-03), read from content/wispr-bench.json, kid-model.json,
 //                           learner-judge.json and learner-engine.json (written by `uv run scripts/learner/run.py all`).
 //                           The unit is inside the value ("37%", "412 ms", "1,234"), so a deck line or a README line
-//                           never adds one; a value not yet measured (null in the JSON) is the word "pending".
+//                           never adds one; a value not measured (null in the JSON) reads "not run", and the Wispr Flow
+//                           sample, when it was not run, reads "not run in this round" (TN-05: nothing reads "pending").
 //                           Listed in LEARNER_KEYS below, each with the JSON path it is read from.
 // Where each sourced number comes from: docs/deck/numbers.md.
 //
@@ -58,8 +59,8 @@ const kid = readJson("content/kid-model.json") ?? {};
 const judge = readJson("content/learner-judge.json") ?? {};
 const engine = readJson("content/learner-engine.json") ?? {};
 
-const PENDING = "pending";
-const SAMPLE_PENDING = "sample pending (a founder step)"; // the Wispr Flow loopback sample is run by the founder at the Mac (TN-03R)
+const PENDING = "not run"; // a value that was not measured (TN-05: never the word "pending")
+const SAMPLE_PENDING = "not run in this round"; // the Wispr Flow loopback sample was not run in this round (TN-03R, TN-05)
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const pct = (v) => (isNum(v) ? `${(Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, "")}%` : PENDING);
 const count = (v) => (isNum(v) ? v.toLocaleString("en-US") : PENDING);
@@ -67,7 +68,20 @@ const ms = (v) => (isNum(v) ? `${Math.round(v)} ms` : PENDING);
 const hours = (v) => (isNum(v) ? `${(Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "")} hours` : PENDING);
 const held = (id) => {
   const h = (kid.hypotheses ?? []).find((x) => x.id === id);
-  return !h || h.held === null || h.held === undefined ? PENDING : h.held ? "held" : "did not hold";
+  if (!h || h.held === null || h.held === undefined) return "was not run";
+  if (!h.held) return "did not hold";
+  return /^held, narrowly/i.test(h.result ?? "") ? "held narrowly" : "held"; // the bench writes "Held, narrowly" when a hypothesis held by the rule set in advance and no more
+};
+// The five hypotheses in one sentence, neighbours with the same verdict joined: "H1 held, H2 held narrowly, H3 and H4 did not hold, H5 was not run".
+const hypothesesSummary = () => {
+  const out = [];
+  for (const id of ["H1", "H2", "H3", "H4", "H5"]) {
+    const v = held(id);
+    const last = out[out.length - 1];
+    if (last && last.v === v) last.ids.push(id);
+    else out.push({ ids: [id], v });
+  }
+  return out.map((g) => `${g.ids.join(" and ")} ${g.v}`).join(", ");
 };
 const headline = bench.headline ?? {};
 const judgeTest = kid.judge?.test ?? judge.metrics?.test ?? null; // the on-device judge's test metrics, else the cloud judge's
@@ -92,13 +106,13 @@ const LEARNER_KEYS = {
   LEARNER_TEST_CLIPS: [count(headline.clips), "wispr-bench.json headline.clips"],
   LEARNER_SNAP_RATE: [pct(headline.snapRate), "wispr-bench.json headline.snapRate"],
   LEARNER_SNAP_SYSTEM: [headline.snapSystem ? sysLabel(headline.snapSystem) : PENDING, "wispr-bench.json headline.snapSystem (label from systems[])"],
-  LEARNER_FLOW_SAMPLE: [flowRow ? `${pct(flowRow.snapRate)} snap rate on ${count(flowRow.nClips)} clips (indicative, played through a speaker)` : SAMPLE_PENDING, "the two keys below, in one phrase; until the founder has run the sample it reads \"sample pending (a founder step)\""],
+  LEARNER_FLOW_SAMPLE: [flowRow ? `${pct(flowRow.snapRate)} snap rate on ${count(flowRow.nClips)} clips (indicative, played through a speaker)` : SAMPLE_PENDING, "the two keys below, in one phrase; when the sample was not run it reads \"not run in this round\""],
   LEARNER_FLOW_SNAP_RATE: [flowRow ? pct(flowRow.snapRate) : PENDING,'wispr-bench.json rows, system "wispr-flow", lang en, item "all" else most misreads'],
   LEARNER_FLOW_SAMPLE_N: [flowRow ? `${count(flowRow.nClips)} clips` : PENDING, "the same row's nClips"],
   LEARNER_JUDGE_ACC: [pct(headline.judgeAcc), "wispr-bench.json headline.judgeAcc (English sentences, test children)"],
   LEARNER_JUDGE_BAL_ACC: [pct(headline.judgeBalancedAcc), "wispr-bench.json headline.judgeBalancedAcc"],
   LEARNER_JUDGE_GAP_TO_BAR: [gap === null ? PENDING : gap > 0 ? `${gap} points` : "at or above the bar", "headline.fieldBar minus headline.judgeAcc, in points"],
-  LEARNER_JUDGE_VS_PAPER: [isNum(headline.judgeAcc) ? (headline.judgeAcc > paper ? "above" : headline.judgeAcc < paper ? "below" : "level with") : PENDING, "headline.judgeAcc against headline.paperBaseline"],
+  LEARNER_JUDGE_VS_PAPER: [isNum(headline.judgeAcc) ? (Math.abs(headline.judgeAcc - paper) < 0.01 ? "on par with it (a different test set)" : headline.judgeAcc > paper ? "above" : "below") : PENDING, "headline.judgeAcc against headline.paperBaseline"],
   LEARNER_FALSE_ALARM: [pct(judgeTest?.falseAlarmRate), "kid-model.json judge.test.falseAlarmRate (else learner-judge.json metrics.test)"],
   LEARNER_MISREADS_CAUGHT: [pct(judgeTest?.misreadCaught), "kid-model.json judge.test.misreadCaught"],
   LEARNER_GUARD_CATCH: [pct(bench.guard?.redTeam?.rate), "wispr-bench.json guard.redTeam.rate"],
@@ -108,6 +122,7 @@ const LEARNER_KEYS = {
   LEARNER_H3: [held("H3"), "kid-model.json hypotheses H3.held"],
   LEARNER_H4: [held("H4"), "kid-model.json hypotheses H4.held"],
   LEARNER_H5: [held("H5"), "kid-model.json hypotheses H5.held"],
+  LEARNER_HYPOTHESES: [hypothesesSummary(), "kid-model.json hypotheses H1 to H5, one sentence"],
   LEARNER_MODEL_BASE: [kid.base ?? PENDING, "kid-model.json base"],
   LEARNER_ONDEVICE_MS: [ms(kid.onDevice?.latencyMs?.median), "kid-model.json onDevice.latencyMs.median"],
   LEARNER_ENGINE_CHILDREN: [count(engine.children), "learner-engine.json children"],
@@ -141,6 +156,6 @@ for (const rel of FILES) {
 
 console.log(`${CHECK ? "checked" : "filled"} ${filled} number markers in ${FILES.join(", ")}; ${Object.keys(numbers).length} numbers in docs/deck/numbers.json`);
 const pendingLearner = Object.entries(LEARNER_KEYS).filter(([, [v]]) => v === PENDING || v === SAMPLE_PENDING).map(([k]) => k);
-console.log(`learner numbers: ${Object.keys(LEARNER_KEYS).length - pendingLearner.length} of ${Object.keys(LEARNER_KEYS).length} measured (bench status: ${bench.status ?? "no file"})${pendingLearner.length ? `; pending: ${pendingLearner.join(", ")}` : ""}`);
+console.log(`learner numbers: ${Object.keys(LEARNER_KEYS).length - pendingLearner.length} of ${Object.keys(LEARNER_KEYS).length} measured (bench status: ${bench.status ?? "no file"})${pendingLearner.length ? `; not run: ${pendingLearner.join(", ")}` : ""}`);
 for (const s of stale) console.log(`stale: ${s}`);
 if (CHECK && stale.length) process.exit(1);
