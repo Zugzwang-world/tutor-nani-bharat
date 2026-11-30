@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import story from "../../../../../content/story/story.json";
 import { hasSupabasePublic } from "@/lib/keys";
+import { still } from "../content";
 import type { ChapterModule, InfoProps } from "../types";
 import { DO_IT_LIVE, NEEDS_LIVE, sendLine } from "./do-it";
 import "./ch3.css";
@@ -77,12 +78,12 @@ export default {
     frame: "screen",
     label: "Live: the stage",
     open: [{ href: "/stage", text: "Open the stage" }],
-    still: "ch3.jpg",
+    still: still(3),
   },
   // Built without keys: one step that says it needs the live link (and does nothing).
   doIt: !DO_IT_LIVE
     ? undefined
     : live
-      ? story.lines3.map((line) => ({ label: `Do it for me: "${line}"`, run: (frame: HTMLIFrameElement) => sendLine(frame, line) }))
-      : [{ label: `Do it for me: ${NEEDS_LIVE}`, run: () => Promise.reject(new Error(NEEDS_LIVE)) }],
+      ? story.lines3.map((line) => ({ label: `"${line}"`, run: (frame: HTMLIFrameElement) => sendLine(frame, line) }))
+      : [{ label: NEEDS_LIVE, run: () => Promise.reject(new Error(NEEDS_LIVE)) }],
 } satisfies ChapterModule;
