@@ -287,7 +287,9 @@ The two speak one contract. The cloud route runs the cloud judge (TypeScript, `a
 ### In Nani
 
 - **The `word` cue** `{type: "word", target, verdict, heard?, hint?}` is never a Nani marker: the page sends it to the wall (the in-page bus on `/stage`, `wall:aarav` on `/toy`) when a check returns. The wall draws a word card (the target, 1 to 3 stars, "say it with Nani"); "close" is never shown as wrong.
-- **The `learner` field on `/api/turn`** (optional, additive): JSON `LearnerTurnCheck[]`, the latest checks, newest last. The prompt gets one line per check, e.g. `Word check: Moon — he said "mun" (close)`.
+- **The `learner` field on `/api/turn`** (optional, additive): JSON `LearnerTurnCheck[]`, the latest checks, newest last (at most 3; each sent once). The prompt gets one line per check, e.g. `Word check: Moon — he said "mun" (close)`.
+- **`audioSec` and `speechSec` on `/api/turn`** (optional, additive; the paw sends them): the clip's length and its seconds of detected speech, for Kid Guard's hallucination check. A paw transcript flagged as a hallucination is treated as not heard.
+- **The shadow recording is opt-in:** on `/stage` and `/toy` only with `?shadow=1` (DEMO v2's learner moment). Without it a Flow line gets no word check, which is how the 15-step gate runs; paw turns are always checked. Word checks target only an English bridge word (or a single letter) that Flow wrote; a Hindi answer is never checked against its English word.
 - **The page log** gains `learner {at, turn, target, verdict, heard, snap, ms, engine}`.
 - **The word profile** is stored in `progress_days` rows with `child_id = "<child>:learner"` and the IST day, `data = {checks: [{at, target, verdict, heard, snap, engine}]}` (text and verdicts only); the profile is computed from those rows. `/api/reset` deletes them. The report's own rows (`child_id = "<child>"`) are untouched.
 
