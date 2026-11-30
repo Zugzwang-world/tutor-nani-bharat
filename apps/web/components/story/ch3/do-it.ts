@@ -8,12 +8,15 @@ export const NEEDS_LIVE = "needs the live link";
 const BOX = `[aria-label="Aarav's line"]`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Wait for a selector in the iframe's document (the page may still be loading). */
-export async function waitFor<T extends Element>(frame: HTMLIFrameElement, sel: string, ms = 10000): Promise<T> {
+/** React has attached its handlers to this element (before hydration a click or Enter does nothing). */
+const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactProps"));
+
+/** Wait for a selector in the iframe's document, hydrated (the page may still be loading). */
+export async function waitFor<T extends Element>(frame: HTMLIFrameElement, sel: string, ms = 15000): Promise<T> {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     const el = frame.contentDocument?.querySelector<T>(sel);
-    if (el) return el;
+    if (el && hydrated(el)) return el;
     await sleep(150);
   }
   throw new Error("The live page did not open in time");
