@@ -48,7 +48,7 @@ DATA_DEFAULT = os.environ.get("DATA", "/Users/hrishikesh/code/tutor-nani-bharat-
 ENV_DEFAULT = "/Users/hrishikesh/code/tutor-nani-bharat/apps/web/.env.local"
 API = "https://api.elevenlabs.io"
 MODEL = "scribe_v3"  # apps/web/lib/eleven.ts STT_MODEL
-RESERVE = 50_000  # characters kept for Nani's voice (TN-01)
+RESERVE = 52_500  # Nani's 50,000 reserve (TN-01) plus 2,500 for the gates (Coordinator, 30 Nov 13:00)
 CHECK_EVERY = 100
 SETTLE_AFTER = 200  # calls; then wait SETTLE_SEC and read the balance again
 SETTLE_SEC = 180
@@ -153,6 +153,59 @@ def ordered(rows: list[dict]) -> list[list[dict]]:
     return [sorted(by[k], key=lambda r: r["clip_id"]) for k in kids]
 
 
+def prioritised(sub: list[dict], outs: dict, mode: str) -> list[tuple[str, dict]]:
+    """A credit-limited order (Coordinator, 30 Nov): 1. the test subset without keyterms on English W and S, 2. about 120
+    misread English W and S test clips with the keyterm (the snap story), 3. the judge subset, 4. dev, 5. the rest."""
+    flat = [r for kid in ordered(sub) for r in kid]  # whole children first within each tier
+    ws = lambda r: r["lang"] == "en" and r["item"] in ("W", "S")
+    plain_todo = lambda r: r["clip_id"] not in outs["plain"].done
+    kt_todo = lambda r: r["clip_id"] not in outs["keyterm"].done
+    tiers: list[tuple[str, dict]] = []
+    want_plain, want_kt = mode in ("plain", "both"), mode in ("keyterm", "both")
+    if want_plain:
+        tiers += [("plain", r) for r in flat if r["split"] == "test" and ws(r) and plain_todo(r)]
+    if want_kt:
+        have = sum(1 for r in flat if r["split"] == "test" and ws(r) and r["is_correct"] == "0" and not kt_todo(r))
+        tiers += [("keyterm", r) for r in flat if r["split"] == "test" and ws(r) and r["is_correct"] == "0" and kt_todo(r)][: max(0, 120 - have)]
+    if want_plain:
+        tiers += [("plain", r) for r in flat if r["split"] == "judge" and plain_todo(r)]
+        tiers += [("plain", r) for r in flat if r["split"] == "dev" and plain_todo(r)]
+        tiers += [("plain", r) for r in flat if r["split"] == "test" and not ws(r) and plain_todo(r)]
+    if want_kt:
+        seen = {r["clip_id"] for m, r in tiers if m == "keyterm"}
+        tiers += [("keyterm", r) for r in flat if r["split"] == "test" and kt_todo(r) and r["clip_id"] not in seen]
+    return tiers
+
+
+def probe(a) -> None:
+    """3 minutes with nothing in flight (does the balance still fall?), then one clip of about 10 s alone, read before and 60 s after."""
+    key = read_key(a.env)
+    led = Ledger(Path(a.ledger))
+    b0 = balance(key)
+    print(f"[probe] {now()} idle start: {b0['left']} left", flush=True)
+    time.sleep(180)
+    b1 = balance(key)
+    print(f"[probe] {now()} idle end (180 s): {b1['left']} left; fell {b0['left'] - b1['left']}", flush=True)
+    data = Path(a.data)
+    rows = [r for r in csv.DictReader((data / "manifest" / "clips.csv").open()) if r.get("scribe_subset") == "1" and r["split"] in ("judge", "dev", "test")]
+    done = Out(data / "runs" / "scribe.jsonl")
+    r = min((r for r in rows if r["clip_id"] not in done.done), key=lambda r: abs(float(r["duration"] or 0) - 10))
+    sec = float(r["duration"])
+    b2 = balance(key)
+    t0 = time.time()
+    j = scribe(key, data / r["wav"], r["lang"], None)
+    ms = round((time.time() - t0) * 1000)
+    words = [[w.get("text", ""), w.get("start"), w.get("end")] for w in (j.get("words") or []) if w.get("type") == "word"]
+    done.write({"clip_id": r["clip_id"], "text": (j.get("text") or "").strip(), "ms": ms, "lang": j.get("language_code"), "words": words})
+    led.write({"at": now(), "kind": "call", "mode": "plain", "clip_id": r["clip_id"], "audioSec": sec, "ok": True, "ms": ms, "attempt": 1, "probe": True})
+    time.sleep(60)
+    b3 = balance(key)
+    note = {"at": now(), "kind": "probe", "idleSec": 180, "idleFell": b0["left"] - b1["left"], "clipSec": sec,
+            "before": b2["left"], "after60s": b3["left"], "clipDrew": b2["left"] - b3["left"]}
+    led.write(note)
+    print(f"[probe] {now()} one {sec:.1f} s clip: {b2['left']} before, {b3['left']} 60 s after; drew {b2['left'] - b3['left']}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=DATA_DEFAULT, help="the data folder (manifest/clips.csv, clips/, runs/)")
@@ -165,10 +218,16 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="no API calls: echo que_text back (tests parsing, resume and the ledger)")
     ap.add_argument("--no-settle", action="store_true", help="skip the 3-minute wait after 200 calls")
     ap.add_argument("--balance", action="store_true", help="print the ElevenLabs balance and exit")
+    ap.add_argument("--probe", action="store_true", help="does Scribe draw on the characters? 3 min idle, then one ~10 s clip alone")
+    ap.add_argument("--priority", action="store_true", help="most valuable clips first (for a credit-limited run): test W/S plain, "
+                    "~120 misread test W/S with the keyterm, judge, dev, then the rest")
     a = ap.parse_args()
     if a.balance:
         b = balance(read_key(a.env))
         print(f"[scribe] {now()} balance: {b['left']} characters left (used {b['used']} of {b['limit']})")
+        return
+    if a.probe:
+        probe(a)
         return
 
     data = Path(a.data)
@@ -179,11 +238,14 @@ def main() -> None:
     outs = {"plain": Out(data / "runs" / f"scribe{sfx}.jsonl"), "keyterm": Out(data / "runs" / f"scribe-keyterm{sfx}.jsonl")}
     # One child at a time (seeded shuffle); a test child's keyterm pass follows his plain pass, so a stop for credit
     # leaves whole children in every split, each test child with both passes.
-    for child_rows in ordered(sub):
-        if a.mode in ("plain", "both"):
-            jobs += [("plain", r) for r in child_rows if r["clip_id"] not in outs["plain"].done]
-        if a.mode in ("keyterm", "both"):
-            jobs += [("keyterm", r) for r in child_rows if r["split"] == "test" and r["clip_id"] not in outs["keyterm"].done]
+    if a.priority:
+        jobs = prioritised(sub, outs, a.mode)
+    else:
+        for child_rows in ordered(sub):
+            if a.mode in ("plain", "both"):
+                jobs += [("plain", r) for r in child_rows if r["clip_id"] not in outs["plain"].done]
+            if a.mode in ("keyterm", "both"):
+                jobs += [("keyterm", r) for r in child_rows if r["split"] == "test" and r["clip_id"] not in outs["keyterm"].done]
     if a.limit:
         jobs = jobs[: a.limit]
     audio_left = sum(float(r["duration"] or 0) for _, r in jobs)
