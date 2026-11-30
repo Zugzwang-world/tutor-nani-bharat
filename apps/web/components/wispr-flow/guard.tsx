@@ -45,7 +45,7 @@ export function Guard({ data }: { data: WfData }) {
     <Section
       id="guard"
       title="Kid Guard"
-      status={g ? data.bench.status : "placeholder"}
+      status={g ? (g.redTeam.rate != null && g.clean.rate != null ? "measured" : "partial") : "placeholder"}
       lede="It screens what a child's speech turns into before anyone sees it, and Nani's own replies before she speaks them. What it returns is the safe text and the names of the rules it applied, never the text itself."
     >
       <div className="wf-kinds">
@@ -91,9 +91,17 @@ const FLAG_LABEL: Record<string, string> = {
   topic: "off-topic replies held",
 };
 
+const MIN_CHILDREN = 30;
+
 export function Scale({ data }: { data: WfData }) {
   const e = data.engine;
-  const curve = e.masteryCurve ?? [];
+  // a point averaged over fewer than 30 children is dropped, when the replay says how many it covers
+  type Pt = { checks: number; masteredShare: number; children?: number; n?: number };
+  const nOf = (p: Pt) => p.children ?? p.n ?? null;
+  const all = (e.masteryCurve ?? []) as Pt[];
+  const curve = all.filter((p) => (nOf(p) ?? MIN_CHILDREN) >= MIN_CHILDREN);
+  const hasN = all.some((p) => nOf(p) != null);
+  const dropped = all.length - curve.length;
   const flags = e.guardFlags ? Object.entries(e.guardFlags) : [];
   return (
     <Section
@@ -103,7 +111,7 @@ export function Scale({ data }: { data: WfData }) {
       tone="tint"
       lede={
         <>
-          Learner Mode, run in order over every held-out child: {e.label}. Each child gets a profile that improves with
+          Learner Mode, run in order over every held-out child: {e.label}. Each child gets a profile that updates with
           every check.
         </>
       }
@@ -112,7 +120,12 @@ export function Scale({ data }: { data: WfData }) {
         <Stat value={int(e.children)} label="children replayed" />
         <Stat value={int(e.wordsChecked)} label="words checked" />
         <Stat tone="ours" value={int(e.mistakesCaught)} label="mistakes the judge caught" />
-        <Stat tone="flow" value={int(e.hiddenByDictation)} label="of them hidden by dictation" sub="the snaps Learner Mode recovered" />
+        <Stat
+          tone="flow"
+          value={int(e.hiddenByDictation)}
+          label="of them hidden by dictation"
+          sub="misreads a dictation system wrote as the word on the card, which the judge still caught"
+        />
       </div>
       <div className="wf-two">
         <figure className="wf-chart">
@@ -127,6 +140,9 @@ export function Scale({ data }: { data: WfData }) {
           )}
           <Caption>
             {e.children != null ? `${int(e.children)} children, ${int(e.wordsChecked)} words checked. ` : ""}A replay of held-out children from a public dataset, not live use.
+            {hasN
+              ? ` Children per point: ${curve.map((p) => `${int(p.checks)} checks, ${int(nOf(p))}`).join("; ")}.${dropped ? ` ${dropped} later point${dropped === 1 ? "" : "s"} with fewer than ${MIN_CHILDREN} children left out.` : ""}`
+              : " Later points average fewer children, since few children read that many items; the count per point is not recorded yet, so read the right end with care."}
           </Caption>
         </figure>
         <div>
@@ -150,6 +166,9 @@ export function Scale({ data }: { data: WfData }) {
               </div>
             ))}
           </dl>
+          {flags.length ? (
+            <p className="wf-note">Kid Guard&apos;s counts are flags on the test transcripts of every system in the replay, not on live sessions.</p>
+          ) : null}
           {e.children_examples?.length ? (
             <ul className="wf-kids">
               {e.children_examples.slice(0, 3).map((c) => (

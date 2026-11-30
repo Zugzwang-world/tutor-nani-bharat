@@ -2,14 +2,22 @@
 // explained with the bench's own text examples; never audio).
 import type { BenchExample } from "@/lib/learner/content-types";
 import type { WfData } from "./data";
-import { ITEM_LABEL, int, pct, shortName, systemLabel } from "./fmt";
+import { ITEM_LABEL, SET_LABEL, cap, int, parity, pct, setOf, shortName, systemLabel } from "./fmt";
 import { Empty, Pending, Section, Stat, Verdict } from "./parts";
 
 export function Hero({ data }: { data: WfData }) {
   const { bench } = data;
   const h = bench.headline;
   const snapSys = shortName(bench, h.snapSystem);
+  const snapLabel = systemLabel(bench, h.snapSystem);
+  const snapHint = !!h.snapSystem && /keyterm|prompted|hint/i.test(`${h.snapSystem} ${snapLabel}`);
+  // the row the headline snap rate comes from: English, all items, the same rate
+  const snapRows = bench.rows.filter((r) => r.system === h.snapSystem && r.lang === "en" && r.item === "all");
+  const snapRow = snapRows.find((r) => r.snapRate === h.snapRate) ?? snapRows[0];
   const judgeV = h.judgeAcc ?? null;
+  const dev = data.kid.judge?.test ?? null;
+  const cloud = data.judge.metrics.test;
+  const sN = dev?.byItem?.S?.n ?? null;
   return (
     <header className="wf-hero" id="top">
       <div className="wf-wrap">
@@ -52,17 +60,37 @@ export function Hero({ data }: { data: WfData }) {
           <Stat
             tone={h.snapSystem === "wispr-flow" ? "flow" : undefined}
             value={pct(h.snapRate)}
-            label={<>of misread words written as the right word{snapSys ? ` by ${snapSys}` : " by dictation"}</>}
-            sub="The snap rate: the mistake is hidden from the child, the parent and the teacher."
+            label={
+              <>
+                of misreads written as the word on the card by{" "}
+                {snapHint ? <>dictation with the word as a hint ({snapSys})</> : snapSys || "dictation"}
+              </>
+            }
+            sub={
+              <>
+                {snapRow ? `${int(snapRow.nMisread)} misreads, ${SET_LABEL[setOf(snapRow)]}. ` : ""}
+                The mistake is hidden from the child, the parent and the teacher; the Learner Judge does not recover
+                these yet (see H3).
+              </>
+            }
           />
           <Stat
             tone="ours"
-            value={pct(judgeV)}
-            label={<>accuracy of the on-device Learner Judge on English sentences, held-out children</>}
+            value={pct(judgeV, 1)}
+            label={
+              <>
+                accuracy of the on-device Learner Judge on{sN != null ? ` ${int(sN)}` : ""} English sentences from held-out
+                children
+              </>
+            }
             sub={
               <>
-                The dataset&apos;s paper reached {pct(h.paperBaseline)} (its test set differs) and puts field use at{" "}
-                {pct(h.fieldBar)}.{h.judgeBalancedAcc != null ? <> Balanced accuracy {pct(h.judgeBalancedAcc)}.</> : null}
+                {judgeV != null ? `${cap(parity(judgeV - h.paperBaseline))} the paper's ${pct(h.paperBaseline)}` : `The paper reached ${pct(h.paperBaseline)}`}{" "}
+                (a different test set); field use needs {pct(h.fieldBar)}.
+                {dev?.balancedAccuracy != null ? ` On all ${int(dev.nClips)} clips from ${int(dev.nChildren)} children its balanced accuracy is ${pct(dev.balancedAccuracy, 1)}.` : ""}
+                {cloud?.balancedAccuracy != null
+                  ? ` The live site runs the cloud judge: balanced accuracy ${pct(cloud.balancedAccuracy, 1)} on ${int(cloud.nClips)} clips.`
+                  : ""}
               </>
             }
           />
@@ -122,7 +150,7 @@ export function Hides({ data }: { data: WfData }) {
     <Section
       id="hides"
       title="What dictation hides"
-      status={data.bench.status}
+      status={ex.length ? "measured" : data.bench.status}
       lede={
         <>
           A dictation system is built to write what you meant. For an adult, that is the point. For a child learning
