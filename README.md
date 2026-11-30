@@ -103,20 +103,20 @@ A dictation tool answers "what did he say?" and fixes it. A child learning Engli
 4. **The Learner Mode API and the data engine:** `POST /api/learner` in the cloud and the same contract on the Mac at `127.0.0.1:8765`; word profiles per child that improve with use, and a replay of held-out children to show it at scale.
 5. **Nani and `/wispr-flow`:** Nani corrects a word gently, once, with the audio as evidence ("Mooon, mere saath bolo"), and the screen shows all of the above.
 
-**The numbers.** Held-out children from a public dataset, in classes 1 to 3 (which stand for ages 5 to 8; no exact ages are claimed). Each is written by the bench into `content/*.json` and copied here by `node scripts/wispr/numbers.mjs`; a value not yet measured says "pending".
+**The numbers.** Held-out children from a public dataset, in classes 1 to 3 (which stand for ages 5 to 8; no exact ages are claimed). Each is written by the bench into `content/*.json` and copied here by `node scripts/wispr/numbers.mjs`; a value not measured says "not run".
 
 | What | Result |
 |---|---|
 | Bench size | <!--n:LEARNER_TEST_CHILDREN-->303<!--/n--> held-out children, <!--n:LEARNER_TEST_CLIPS-->4,494<!--/n--> clips |
 | Snap rate, a dictation system on misread clips (<!--n:LEARNER_SNAP_SYSTEM-->ElevenLabs Scribe v3 (the item's text as keyterm)<!--/n-->) | <!--n:LEARNER_SNAP_RATE-->9.2%<!--/n--> |
-| The Wispr Flow sample (indicative, played through a speaker) | <!--n:LEARNER_FLOW_SAMPLE-->sample pending (a founder step)<!--/n--> |
+| The Wispr Flow sample (indicative, played through a speaker) | <!--n:LEARNER_FLOW_SAMPLE-->not run in this round<!--/n--> |
 | The Learner Judge, English sentences, test children | accuracy <!--n:LEARNER_JUDGE_ACC-->86.8%<!--/n-->, balanced accuracy <!--n:LEARNER_JUDGE_BAL_ACC-->86.6%<!--/n--> |
-| ... against the dataset paper's <!--n:LEARNER_PAPER_BASELINE-->86%<!--/n--> (a different test) | <!--n:LEARNER_JUDGE_VS_PAPER-->above<!--/n-->; <!--n:LEARNER_JUDGE_GAP_TO_BAR-->8.2 points<!--/n--> from the <!--n:LEARNER_FIELD_BAR-->95%<!--/n--> the paper says field use needs |
+| ... against the dataset paper's <!--n:LEARNER_PAPER_BASELINE-->86%<!--/n--> (a different test) | <!--n:LEARNER_JUDGE_VS_PAPER-->on par with it (a different test set)<!--/n-->; <!--n:LEARNER_JUDGE_GAP_TO_BAR-->8.2 points<!--/n--> from the <!--n:LEARNER_FIELD_BAR-->95%<!--/n--> the paper says field use needs |
 | The judge's false alarms, and misreads it caught | <!--n:LEARNER_FALSE_ALARM-->8.5%<!--/n--> of correct readings judged wrong; <!--n:LEARNER_MISREADS_CAUGHT-->86.8%<!--/n--> of misreads caught |
 | Kid Guard, on our own red-team set and on clean transcripts | catches <!--n:LEARNER_GUARD_CATCH-->73.3%<!--/n-->; false alarms <!--n:LEARNER_GUARD_FALSE_ALARM-->1%<!--/n--> |
 | On device, per clip | <!--n:LEARNER_ONDEVICE_MS-->64 ms<!--/n--> |
 | A replay of held-out children from a public dataset | <!--n:LEARNER_ENGINE_CHILDREN-->303<!--/n--> children, <!--n:LEARNER_ENGINE_WORDS-->4,494<!--/n--> words checked, <!--n:LEARNER_ENGINE_CAUGHT-->1,058<!--/n--> mistakes caught, <!--n:LEARNER_ENGINE_HIDDEN-->18<!--/n--> of them hidden by dictation |
-| Hypotheses (written before training) | H1 the Kid ASR head beats base Whisper small: <!--n:LEARNER_H1-->held<!--/n-->. H2 the judge beats "his text equals the prompt": <!--n:LEARNER_H2-->held<!--/n-->. H3 snap rates reported: <!--n:LEARNER_H3-->did not hold<!--/n-->. H4 Kid Guard on the red-team set: <!--n:LEARNER_H4-->did not hold<!--/n-->. H5 (stretch) per-child gains: <!--n:LEARNER_H5-->pending<!--/n--> |
+| Hypotheses (written before training) | H1 the Kid ASR head beats base Whisper small: <!--n:LEARNER_H1-->held<!--/n-->. H2 the judge beats "his text equals the prompt": <!--n:LEARNER_H2-->held narrowly<!--/n-->. H3 snap rates reported: <!--n:LEARNER_H3-->did not hold<!--/n-->. H4 Kid Guard on the red-team set: <!--n:LEARNER_H4-->did not hold<!--/n-->. H5 (stretch) per-child gains: <!--n:LEARNER_H5-->was not run<!--/n--> |
 
 The paper's 86% is a different test from ours (it tells whether a child is at sentence level, from a commercial service's transcript, on a split the paper does not state), so the comparison is for reference and is not like for like. All of this is on one dataset, with the examiner's mark as the only truth on a misread clip; the limits are in [BENCH.md](docs/learner/BENCH.md) and the model card.
 
@@ -251,7 +251,7 @@ Sized in children, not rupees (we have no pricing). Three circles, from the wide
 - Nani's voice is an ElevenLabs library voice ("Dulari Didi") standing in for the family's own grandma, whose voice is not cloned yet.
 - In the vision Nani lives in a soft toy and the wall is a projector or TV that belongs to it. This build has no hardware: the child's side runs in the browser (`/toy`, `/home-base`, and both together on `/stage`).
 - The earlier weeks in the progress report are sample history; today is live.
-- Learner Mode for Wispr Flow is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: its weights stay on the stage Mac, its Wispr Flow sample is pending until the founder runs it (and is only indicative when it is), and Flow's own terms do not allow an account for a child of 5 to 8 (see the section above).
+- Learner Mode for Wispr Flow is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: its weights stay on the stage Mac, its Wispr Flow sample was not run in this round (and is only indicative when it is run), and Flow's own terms do not allow an account for a child of 5 to 8 (see the section above).
 - Flow has not yet been tested with a child's voice or with Hinglish one-word lines. The founder's voice test and the real-child sessions come first; the paw is the fallback if Flow cannot carry a child (DECISIONS 45).
 
 ## Built with Claude Code and Wispr Flow
