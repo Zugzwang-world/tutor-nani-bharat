@@ -7,13 +7,13 @@
   "mastered": 2995,
   "inProgress": 1499,
   "mistakesCaught": 1058,
-  "hiddenByDictation": 5,
+  "hiddenByDictation": 18,
   "dictionarySuggestions": 623,
   "guardFlags": {
-    "crude": 13,
-    "hallucination": 1227,
+    "crude": 14,
+    "hallucination": 1286,
     "personal": 0,
-    "borderline": 42,
+    "borderline": 49,
     "topic": 0
   },
   "masteryCurve": [
@@ -48,10 +48,6 @@
     {
       "checks": 20,
       "masteredShare": 0.7127
-    },
-    {
-      "checks": 25,
-      "masteredShare": 0.6029
     }
   ],
   "children_examples": [

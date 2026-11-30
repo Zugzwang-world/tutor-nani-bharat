@@ -18,7 +18,7 @@ import os
 import random
 from pathlib import Path
 
-DATA = Path(os.environ.get("LEARNER_DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data"))
+DATA = Path(os.environ.get("LEARNER_DATA") or str(Path.home() / "code" / "tutor-nani-bharat-data"))
 
 EN = {
     "CL": list("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),

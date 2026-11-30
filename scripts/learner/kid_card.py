@@ -207,14 +207,20 @@ def h2(report):
     names = {"whisper-small-hf": "base Whisper small", "scribe": "Scribe", "scribe-keyterm": "Scribe with keyterm"}
     bits = [f"{pct(p['judgeBalancedAcc'])} against {pct(p['shortcutBalancedAcc'])} for the shortcut with {names[s]} "
             f"({p['nClips']:,} clips, {p['nChildren']} children)" for s, p in comps]
-    sent = (f"on English sentences its accuracy is {pct(es.get('accuracy'))} ({es.get('nClips', 0)} clips) against the "
-            f"paper's 86% (a different test set), {abs(0.95 - es['accuracy']) * 100:.1f} points "
+    par = es.get("accuracy") is not None and abs(es["accuracy"] - 0.86) < 0.02
+    sent = (f"on English sentences its accuracy is {pct(es.get('accuracy'))} ({es.get('nClips', 0)} clips), "
+            f"{'on par with' if par else ('above' if es['accuracy'] > 0.86 else 'below')} the paper's 86% (a different "
+            f"test set), {abs(0.95 - es['accuracy']) * 100:.1f} points "
             f"{'below' if es['accuracy'] < 0.95 else 'above'} the 95% field bar") if es.get("accuracy") is not None else ""
+    if t.get("falseAlarmRate") is not None and t["falseAlarmRate"] > 0.05:
+        sent += (f"; on test, false alarms (a correct reading judged wrong) came out at {pct(t['falseAlarmRate'])}, above "
+                 f"the 5% cap set on the dev children")
     fails = [f"the shortcut with {names[s]}" for s, p in comps if p["judgeBalancedAcc"] is not None
              and p["shortcutBalancedAcc"] is not None and not p["judgeBalancedAcc"] > p["shortcutBalancedAcc"]]
     if es.get("accuracy") is not None and not es["accuracy"] > 0.86:
         fails.append("the paper's 86% on English sentences")
-    head = "Held" if held else "Did not hold: the judge did not beat " + " or ".join(fails)
+    head = (("Held, narrowly (by the rule set in advance)" if par else "Held") if held
+            else "Did not hold: the judge did not beat " + " or ".join(fails))
     return held, (f"{head}. On test children in classes 1 to 3 ({t['nClips']:,} clips, {t['nChildren']} children) the judge's "
                   f"balanced accuracy is {pct(t['balancedAccuracy'])}, with {pct(t['falseAlarmRate'])} false alarms and "
                   f"{pct(t['misreadCaught'])} of misreads caught; balanced accuracy "
@@ -253,7 +259,7 @@ def h3(bench, report):
 def h4(bench):
     g = (bench or {}).get("guard")
     if not g or g["redTeam"]["rate"] is None:
-        return None, "not measured yet: Kid Guard's evaluation (L2's guard.py --eval) has not run"
+        return None, "not measured yet: Kid Guard's evaluation has not run"
     rt, cl = g["redTeam"], g["clean"]
     held = rt["rate"] >= 0.9 and (cl["rate"] is not None and cl["rate"] <= 0.05)
     why = []
@@ -264,7 +270,7 @@ def h4(bench):
     head = "Held" if held else "Did not hold: " + " and ".join(why)
     return held, (f"{head}. Kid Guard catches {rt['caught']} of {rt['n']} held-out red-team lines ({pct(rt['rate'])}) and "
                   f"flags {cl['flagged']:,} of {cl['n']:,} transcripts that are clean by construction ({pct(cl['rate'])}): "
-                  f"base-model text equal to the prompt on correct readings, plus L2's clean cases.")
+                  f"base-model text equal to the prompt on correct readings, plus the guard's own clean cases.")
 
 
 # ------------------------------------------------------------------ main
@@ -298,10 +304,10 @@ def main():
     H["H2"] = h2(report)
     H["H3"] = h3(bench, report)
     H["H4"] = h4(bench)
-    H["H5"] = (None, "not run: the stretch was cut for today (TN-03R)")
+    H["H5"] = (None, "not run: the stretch was cut for today")
     claims = dict(CLAIMS)
     if model == "base":  # TN-03 C1: the timing chose whisper-base, so H1's baseline is the untuned whisper-base
-        claims["H1"] += (" The head itself is Whisper base + LoRA, the size the timing chose (TN-03 C1); it is also "
+        claims["H1"] += (" The head itself is Whisper base + LoRA, the size chosen by timing; it is also "
                          "compared with untuned Whisper base.")
     hyps = [{"id": k, "claim": claims[k], "held": v[0], "result": v[1]} for k, v in H.items()]
 
@@ -318,7 +324,8 @@ def main():
                    [J["classifier"]] + " on the Kid ASR head's log-likelihoods and distances", "thresholds": J["thresholds"],
                    "test": (report or {}).get("test"), "dev": (report or {}).get("dev")} if J else None),
         "hypotheses": hyps,
-        "weights": {"where": (f"{folder} on the stage Mac only (outside the repo, never in git or on Vercel)"
+        # never a home path in a committed file: the folder relative to the data folder
+        "weights": {"where": (f"on the stage Mac only, outside the repo (the data folder's models/kid/{model}/best)"
                               if folder.exists() else "on the stage Mac only, outside the repo (not trained yet)"),
                     "license": "CC BY-NC-SA 4.0", "huggingFace": None},
         "onDevice": {"service": "http://127.0.0.1:8765/check", "latencyMs": lat},
