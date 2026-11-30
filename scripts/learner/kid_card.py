@@ -157,7 +157,7 @@ def h1(S, man_by, runs, base_id):
         return None, "not measured yet: no English letter or word test clips in both runs", None
     held = all(r["wins"] for r in out.values())
     s, u = out.get("seen"), out.get("unseen")
-    label = "base Whisper " + base_id.split("-")[1] + " (transformers, same greedy decoding)"
+    label = "the untuned OpenAI Whisper " + base_id.split("-")[1] + " (transformers, same greedy decoding)"
     c3 = lambda x: "pending" if x is None else f"{x:.3f}"  # noqa: E731
     parts = []
     if s:
@@ -278,7 +278,10 @@ def main():
     H["H3"] = h3(bench, report)
     H["H4"] = h4(bench)
     H["H5"] = (None, "not run: the stretch was cut for today (TN-03R)")
-    hyps = [{"id": k, "claim": CLAIMS[k], "held": v[0], "result": v[1]} for k, v in H.items()]
+    claims = dict(CLAIMS)
+    if model == "base":  # TN-03 C1: the timing chose whisper-base, so H1's baseline is the untuned whisper-base
+        claims["H1"] = claims["H1"].replace("OpenAI Whisper small", "OpenAI Whisper base (the model the timing chose, TN-03 C1)")
+    hyps = [{"id": k, "claim": claims[k], "held": v[0], "result": v[1]} for k, v in H.items()]
 
     kid_rows = [r for r in (bench or {}).get("rows", []) if r["system"] == "kid-asr"]
     lat = bc.latency_of(runs["kid-asr"]["latency"]) if runs.get("kid-asr") else None
