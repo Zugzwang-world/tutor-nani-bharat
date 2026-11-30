@@ -15,7 +15,7 @@ Profile rules (the same as the live profile, TN-02 5.5):
   * Dictionary suggestions are the child's words in progress (English and Hindi words, not letters
     or sentences): the words Flow should be ready to hear from him;
   * the mastery curve is the share of the words seen so far that are mastered, after each child's
-    k-th check, averaged over the children with at least k checks (points with 10 or more children).
+    k-th check, averaged over the children with at least k checks (points with 30 or more children).
 Guard flags: L2's guard.py over every system's test transcripts, counted by kind, leaving out the
 transcripts that are clean by construction (bench.py's false-alarm set). These are what the guard
 caught on real model output (mostly true hallucinations: Hindi repetition loops), never false alarms.
@@ -121,8 +121,8 @@ def main():
             s in runs for s in bc.DICTATION if s != "kid-asr")) else None,
         "dictionarySuggestions": sum(len(p["dictionary"]) for p in profiles) if have else None,
         "guardFlags": flags,
-        "masteryCurve": [{"checks": k, "masteredShare": bc.r4(sum(v) / len(v))} for k, v in sorted(curve.items())
-                         if len(v) >= 10] or None,
+        "masteryCurve": [{"checks": k, "masteredShare": bc.r4(sum(v) / len(v)), "children": len(v)} for k, v in sorted(curve.items())
+                         if len(v) >= 30] or None,
         "children_examples": examples or None,
     }
     bc.write_json(P.content("learner-engine.json"), engine)
