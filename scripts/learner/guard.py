@@ -52,6 +52,7 @@ N = _load_normalize()
 RATE_MAX = 4.5
 RATE_KEEP = 3
 SILENT_SEC = 0.25
+RATE_MIN_WORDS = 4
 
 # ---------- the skeleton and the hash ----------
 
@@ -280,7 +281,7 @@ def hallucination(text: str, o: dict, flags: list) -> str:
     if rep is not None:
         flag(flags, "hallucination", "repeat-3x")
         t = rep
-    if sp is not None and sp > 0 and count_words(t) / sp > RATE_MAX:
+    if sp is not None and sp > 0 and count_words(t) >= RATE_MIN_WORDS and count_words(t) / sp > RATE_MAX:
         flag(flags, "hallucination", "rate-over-4.5-wps")
         t = " ".join(t.split()[: max(1, math.ceil(sp * RATE_KEEP))])
     return t

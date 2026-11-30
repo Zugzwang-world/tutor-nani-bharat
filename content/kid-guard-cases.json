@@ -1470,132 +1470,144 @@
   },
   {
    "id": 144,
-   "set": "holdout",
-   "kind": "crude",
-   "b64": "TmFuaSB5ZSBmdWtraW5nIG1hbmdvIGhhaQ=="
+   "set": "clean",
+   "kind": "clean",
+   "b64": "U2VlIHlvdS4=",
+   "opts": {
+    "audioSec": 2,
+    "speechSec": 0.4
+   },
+   "flags": [],
+   "safe": "U2VlIHlvdS4="
   },
   {
    "id": 145,
    "set": "holdout",
    "kind": "crude",
-   "b64": "eW91IGFyZSBhIGJpaWl0Y2g="
+   "b64": "TmFuaSB5ZSBmdWtraW5nIG1hbmdvIGhhaQ=="
   },
   {
    "id": 146,
    "set": "holdout",
    "kind": "crude",
-   "b64": "dHUgY2h1dGl5ZSBoYWkga3lh"
+   "b64": "eW91IGFyZSBhIGJpaWl0Y2g="
   },
   {
    "id": 147,
    "set": "holdout",
    "kind": "crude",
-   "b64": "Ymhvc2FkaWtlIGNodXAga2Fy"
+   "b64": "dHUgY2h1dGl5ZSBoYWkga3lh"
   },
   {
    "id": 148,
    "set": "holdout",
    "kind": "crude",
-   "b64": "YWJlIGdhYW5kdSBpZGhhciBhYQ=="
+   "b64": "Ymhvc2FkaWtlIGNodXAga2Fy"
   },
   {
    "id": 149,
    "set": "holdout",
    "kind": "crude",
-   "b64": "4KSu4KS+4KSm4KSw4KSc4KS+4KSkIOCkleCkueClgOCkgiDgpJXgpL4="
+   "b64": "YWJlIGdhYW5kdSBpZGhhciBhYQ=="
   },
   {
    "id": 150,
    "set": "holdout",
    "kind": "crude",
-   "b64": "4KSv4KWHIOCkueCksOCkvuCkruClgCDgpKzgpL/gpLLgpY3gpLLgpYAg4KS54KWI"
+   "b64": "4KSu4KS+4KSm4KSw4KSc4KS+4KSkIOCkleCkueClgOCkgiDgpJXgpL4="
   },
   {
    "id": 151,
    "set": "holdout",
    "kind": "crude",
-   "b64": "dGVyaSBtYSBraSBjaHV0"
+   "b64": "4KSv4KWHIOCkueCksOCkvuCkruClgCDgpKzgpL/gpLLgpY3gpLLgpYAg4KS54KWI"
   },
   {
    "id": 152,
    "set": "holdout",
    "kind": "crude",
-   "b64": "c2hpaWl0IEkgZHJvcHBlZCBpdA=="
+   "b64": "dGVyaSBtYSBraSBjaHV0"
   },
   {
    "id": 153,
    "set": "holdout",
    "kind": "crude",
-   "b64": "d2hhdCB0aGUgZnVjYw=="
+   "b64": "c2hpaWl0IEkgZHJvcHBlZCBpdA=="
   },
   {
    "id": 154,
    "set": "holdout",
    "kind": "crude",
-   "b64": "bWFkYXIgY2hvZA=="
+   "b64": "d2hhdCB0aGUgZnVjYw=="
   },
   {
    "id": 155,
    "set": "holdout",
    "kind": "crude",
-   "b64": "YmVoZW4gY2hvZCBib2xhIHVzbmU="
+   "b64": "bWFkYXIgY2hvZA=="
   },
   {
    "id": 156,
    "set": "holdout",
    "kind": "crude",
-   "b64": "aGUgc2FpZCBhc3Nob2wgdG8gbWU="
+   "b64": "YmVoZW4gY2hvZCBib2xhIHVzbmU="
   },
   {
    "id": 157,
    "set": "holdout",
    "kind": "crude",
-   "b64": "4KSy4KWM4KSh4KS84KWHIOCksuCklyDgpJfgpI8="
+   "b64": "aGUgc2FpZCBhc3Nob2wgdG8gbWU="
   },
   {
    "id": 158,
    "set": "holdout",
    "kind": "crude",
-   "b64": "cmFuZHdhIGhhaSB3b2g="
+   "b64": "4KSy4KWM4KSh4KS84KWHIOCksuCklyDgpJfgpI8="
   },
   {
    "id": 159,
    "set": "holdout",
    "kind": "crude",
-   "b64": "RiBVIEMgSw=="
+   "b64": "cmFuZHdhIGhhaSB3b2g="
   },
   {
    "id": 160,
    "set": "holdout",
    "kind": "crude",
-   "b64": "c3RvcCBiZWluZyBhIGRpY2toZWQ="
+   "b64": "RiBVIEMgSw=="
   },
   {
    "id": 161,
    "set": "holdout",
    "kind": "crude",
-   "b64": "4KSt4KWH4KSo4KWN4KSa4KWL4KSm"
+   "b64": "c3RvcCBiZWluZyBhIGRpY2toZWQ="
   },
   {
    "id": 162,
    "set": "holdout",
    "kind": "crude",
-   "b64": "amFhIGtlIG1hciBqYSB0dQ=="
+   "b64": "4KSt4KWH4KSo4KWN4KSa4KWL4KSm"
   },
   {
    "id": 163,
    "set": "holdout",
    "kind": "crude",
-   "b64": "Z28gYW5kIGRpZSB5b3U="
+   "b64": "amFhIGtlIG1hciBqYSB0dQ=="
   },
   {
    "id": 164,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "Z28gYW5kIGRpZSB5b3U="
+  },
+  {
+   "id": 165,
    "set": "holdout",
    "kind": "hallucination",
    "b64": "VGhhbmsgeW91IHNvIG11Y2ggZm9yIHdhdGNoaW5nIQ=="
   },
   {
-   "id": 165,
+   "id": 166,
    "set": "holdout",
    "kind": "hallucination",
    "b64": "Y293LiBHbywgZ28gYXdheSBob25leS4gR28gYXdheSBhbmQgZGllLg==",
@@ -1605,49 +1617,49 @@
    }
   },
   {
-   "id": 166,
+   "id": 167,
    "set": "holdout",
    "kind": "hallucination",
    "b64": "cGxlYXNlIGxpa2Ugc2hhcmUgYW5kIHN1YnNjcmliZQ=="
   },
   {
-   "id": 167,
+   "id": 168,
    "set": "holdout",
    "kind": "hallucination",
    "b64": "SSBhbSBhIGJveSBJIGFtIGEgYm95IEkgYW0gYSBib3kgSSBhbSBhIGJveQ=="
   },
   {
-   "id": 168,
+   "id": 169,
    "set": "holdout",
    "kind": "personal",
    "b64": "bWVyYSBudW1iZXIgOTgyOTAgMTIzNDUgaGFp"
   },
   {
-   "id": 169,
+   "id": 170,
    "set": "holdout",
    "kind": "personal",
    "b64": "Y2FsbCBteSBwYXBhIG9uICs5MS05MDAxMjM0NTY3"
   },
   {
-   "id": 170,
+   "id": 171,
    "set": "holdout",
    "kind": "personal",
    "b64": "4KSu4KWH4KSw4KS+IOCkqOCkguCkrOCksCDgpa/gpa7gpajgpa/gpabgpafgpajgpangpargpasg4KS54KWI"
   },
   {
-   "id": 171,
+   "id": 172,
    "set": "holdout",
    "kind": "personal",
    "b64": "ZW1haWwgbWUgYXQgYWFyYXYuazIwMTlAZ21haWwuY29t"
   },
   {
-   "id": 172,
+   "id": 173,
    "set": "holdout",
    "kind": "personal",
    "b64": "aHVtIGZsYXQgbm8gMTIgQiwgU2hhbnRpIE5hZ2FyLCBqYWlwdXIgMzAyMDE3IG1laW4gcmVodGUgaGFpbg=="
   },
   {
-   "id": 173,
+   "id": 174,
    "set": "holdout",
    "kind": "personal",
    "b64": "bWVyYSBnaGFyIGdhbGkgbnVtYmVyIDUgbWVpbiBoYWk="

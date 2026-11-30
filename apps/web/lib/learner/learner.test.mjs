@@ -69,6 +69,18 @@ test("targets: today's bridge words in Flow's text, either script; else the one 
   assert.deepEqual(C.defaultTargets("mujhe kahani sunao", pairs), []);
 });
 
+test("targets: a crude or personal word from Flow never becomes a target", () => {
+  const cases = JSON.parse(readFileSync(new URL("../../../../content/kid-guard-cases.json", import.meta.url), "utf8")).cases;
+  const words = cases
+    .filter((c) => c.set === "redteam" && (c.kind === "crude" || c.kind === "personal"))
+    .map((c) => Buffer.from(c.b64, "base64").toString("utf8"))
+    .filter((t) => !t.trim().includes(" "));
+  assert.ok(words.length > 5);
+  const pairs = C.bridgePairs(planner);
+  for (const w of words) assert.deepEqual(C.safeTargets(C.defaultTargets(w, pairs)), []);
+  assert.deepEqual(C.safeTargets(["Moon", "9876543210"]), ["Moon"]);
+});
+
 test("snap, heard and hint", () => {
   assert.equal(C.isSnap("Moon", "mun", "Moon", "W", "en"), true);
   assert.equal(C.isSnap("Moon", "Moon.", "Moon", "W", "en"), false);

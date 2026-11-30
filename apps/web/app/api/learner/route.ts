@@ -10,7 +10,7 @@ import { CHILD_ID } from "@/lib/config";
 import { stt } from "@/lib/eleven";
 import { getLatest } from "@/lib/files";
 import { ELEVEN_KEY, hasEleven, keyNotSet } from "@/lib/keys";
-import { bridgePairs, defaultTargets, dictionaryFor, heardFor, hintFor, isSnap } from "@/lib/learner/check";
+import { bridgePairs, defaultTargets, dictionaryFor, heardFor, hintFor, isSnap, safeTargets } from "@/lib/learner/check";
 import { ITEMS, itemOf, type Item } from "@/lib/learner/features";
 import { guard, guardText } from "@/lib/learner/guard";
 import { judge, trained } from "@/lib/learner/judge";
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
     const planner = await getLatest(child, "planner").then((f) => f.content, () => "");
     targets = defaultTargets(flowText, bridgePairs(planner));
   }
+  targets = safeTargets(targets); // never echo a crude or personal target
   const lang: "en" | "hi" = langIn === "hi" || langIn === "en" ? langIn : targets.some((t) => scriptOf(t) === "devanagari") ? "hi" : "en";
 
   // 3. trim silence (a WAV; anything else goes as it is), 4. the verbatim pass: no keyterms, the language set
