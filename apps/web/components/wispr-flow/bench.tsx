@@ -13,6 +13,7 @@ import {
   SLICE_LABEL,
   cer,
   dec,
+  hasFlowSample,
   int,
   matches,
   ms,
@@ -109,6 +110,7 @@ export function KidBench({ data }: { data: WfData }) {
           item), the Vaani Hindi Whisper, ElevenLabs Scribe with and without the item as a keyterm, our Kid ASR head,
           and an indicative Wispr Flow sample.
         </Empty>
+        <FlowPending data={data} />
       </Section>
     );
   }
@@ -219,8 +221,20 @@ export function KidBench({ data }: { data: WfData }) {
           r.latencyMs ? `${ms(r.latencyMs.median)}, ${ms(r.latencyMs.p90)}` : "measuring",
         ])}
       />
+      <FlowPending data={data} />
       <DatasetLine data={data} />
     </Section>
+  );
+}
+
+function FlowPending({ data }: { data: WfData }) {
+  if (hasFlowSample(data.bench)) return null;
+  return (
+    <p className="wf-note wf-flow-pending">
+      <span className="wf-bar-key" aria-hidden data-tone="flow" data-tag="on" /> Wispr Flow: sample pending. Test clips
+      played through the Mac&apos;s speakers into Flow, logged on the <a href="/wispr-flow/bench">capture page</a>; until
+      then no Flow numbers are shown.
+    </p>
   );
 }
 

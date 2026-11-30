@@ -156,6 +156,13 @@ export function FileStrip() {
           📈
         </span>
       </button>
+      {/* Learner Mode for Wispr Flow, the payoff screen; a new tab, so the stage session keeps running */}
+      <a className="tb-chip" href="/wispr-flow" target="_blank" rel="noopener" title="Learner Mode for Wispr Flow" aria-label="Open Learner Mode for Wispr Flow">
+        <span className="tb-chip-emoji emoji" aria-hidden>
+          🎙️
+        </span>
+        <span className="tb-chip-name">Flow</span>
+      </a>
 
       {toast && (
         <div key={toast.key} className="tb-toast" role="status" aria-live="polite">

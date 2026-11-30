@@ -81,6 +81,11 @@ export function tone(sys: BenchSystem | undefined): "ours" | "flow" | "other" {
   return "other";
 }
 
+/** Whether the Wispr Flow sample is in the bench yet (cut for 30 Nov: the page says "sample pending" until it is). */
+export function hasFlowSample(bench: WisprBench): boolean {
+  return bench.systems.some((s) => s.id === "wispr-flow" || s.kind === "dictation");
+}
+
 export interface RowKey {
   lang?: BenchRow["lang"];
   item?: ItemGroup;

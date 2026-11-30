@@ -35,9 +35,9 @@ export const WHY_NOW: Fact[] = [
   },
 ];
 
-/** Wispr Flow's own terms on children (TN-03 5.6; sources in docs/LOOKUPS.md). */
+/** Wispr Flow's own terms on children (checked 30 Nov 2026 by the docs lane; docs/LOOKUPS.md). */
 export const FLOW_TERMS = {
-  text: "Flow's business terms say it is not for children under 13, and its consumer terms say users under 18 may need a parent to accept. Learner Mode is built for exactly that: a child's profile held by a parent.",
+  text: "Today Flow's terms keep children off their own accounts: the consumer terms set a minimum age of 13 in the US and 16 elsewhere, and the business agreement excludes children under 13. So Learner Mode is built for a child's profile that sits under a parent's account, a change Flow would make to its terms.",
   sources: [
     { label: "Wispr Flow terms", url: "https://wisprflow.ai/terms" },
     { label: "Wispr Flow MSA", url: "https://wisprflow.ai/legal/msa" },

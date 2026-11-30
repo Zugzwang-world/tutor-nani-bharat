@@ -1,7 +1,7 @@
 // The data engine diagram, what Wispr Flow can ship (with the API card and downloads), why kids and why now, and
 // the honest notes.
 import { blob, type WfData } from "./data";
-import { int } from "./fmt";
+import { hasFlowSample, int } from "./fmt";
 import { Section } from "./parts";
 import { FLOW_TERMS, WHY_NOW } from "./why-now";
 
@@ -67,10 +67,10 @@ export function Engine() {
 const SHIP: { t: string; d: string }[] = [
   { t: "A Learner Mode switch", d: "Alongside the text, Flow returns what he said, what he meant and the gap between them." },
   {
-    t: "Kids' profiles held by a parent",
-    d: "Inside Flow's own terms: the business terms say not for children under 13, and the consumer terms say under-18s may need a parent.",
+    t: "A child's profile under a parent's account",
+    d: "Today Flow's terms keep children off their own accounts (13 in the US, 16 elsewhere; the business agreement excludes under-13s). Learner Mode is built for a profile a parent holds, a change Flow would make to its terms.",
   },
-  { t: "Child defaults", d: "“Improve the model” off, Privacy Mode on, and the judge on device." },
+  { t: "Child defaults", d: "“Improve the model for everyone” off (the setting once called Privacy Mode), and the judge on device." },
   { t: "Per-child dictionary context", d: "His own words go with each turn, so Flow hears his names and his words." },
   { t: "Kid Guard as post-processing", d: "Crude words, hallucinations and personal details are screened before any text is shown." },
   {
@@ -197,10 +197,17 @@ export function Notes({ data }: { data: WfData }) {
     <Section id="notes" title="Honest notes">
       <ul className="wf-notes">
         <li>This is a research prototype built for a hackathon, not a shipped product.</li>
-        <li>
-          The Wispr Flow numbers are indicative: {flow ? `a sample of ${int(flow.nClips)} clips` : "a small sample of clips"} played through the
-          Mac&apos;s speakers into Flow, set to Hinglish, not Flow&apos;s own pipeline.
-        </li>
+        {hasFlowSample(data.bench) ? (
+          <li>
+            The Wispr Flow numbers are indicative: {flow ? `a sample of ${int(flow.nClips)} clips` : "a small sample of clips"} played through
+            the Mac&apos;s speakers into Flow, set to Hinglish, not Flow&apos;s own pipeline.
+          </li>
+        ) : (
+          <li>
+            The Wispr Flow sample is pending. When it runs, its numbers are indicative: test clips played through the
+            Mac&apos;s speakers into Flow, set to Hinglish, not Flow&apos;s own pipeline.
+          </li>
+        )}
         <li>
           The clips come from a public dataset of Indian children reading aloud. The children are anonymised, and their
           audio is never played on any page.
