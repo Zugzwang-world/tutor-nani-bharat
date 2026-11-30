@@ -236,21 +236,80 @@ def kid_baseline_id(runs) -> str:
 
 # ------------------------------------------------------------------ loading the other lanes' modules
 
+# Where each module lives until it is merged: (module, branch). `run.py libs` extracts each
+# branch's scripts/learner, apps/web/lib/learner and content folders into out/learner/lib/<tree>/,
+# so a module finds its own data files at the same relative paths as in the repo.
+LIB_BRANCHES = {"normalize": "lane/data", "guard": "lane/learner-api"}
+
+
+def fetch_libs(fetch=True):
+    """Copy the other lanes' modules from their pushed branches (read only, never into the repo)."""
+    out = {}
+    if fetch:
+        subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin"], check=False)
+    for name, branch in LIB_BRANCHES.items():
+        if (HERE / f"{name}.py").exists():
+            out[name] = "merged: scripts/learner/%s.py" % name
+            continue
+        ref = f"origin/{branch}"
+        sha = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", ref], capture_output=True, text=True)
+        if sha.returncode:
+            out[name] = f"absent ({ref} not found)"
+            continue
+        has = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{ref}:scripts/learner/{name}.py"], capture_output=True)
+        if has.returncode:
+            out[name] = f"absent (not on {ref} {sha.stdout.strip()})"
+            continue
+        tree = LIB_CACHE / branch.split("/")[-1]
+        import shutil
+        shutil.rmtree(tree, ignore_errors=True)
+        tree.mkdir(parents=True, exist_ok=True)
+        paths = [p for p in ("scripts/learner", "apps/web/lib/learner", "content")
+                 if not subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{ref}:{p}"], capture_output=True).returncode]
+        arch = subprocess.run(["git", "-C", str(REPO), "archive", "--format=tar", ref, *paths], capture_output=True)
+        subprocess.run(["tar", "-x", "-C", str(tree)], input=arch.stdout, check=True)
+        out[name] = f"{ref} {sha.stdout.strip()}"
+    # a module that imports normalize finds it next to itself
+    norm = _lib_path("normalize")
+    if norm:
+        for tree in LIB_CACHE.glob("*/scripts/learner"):
+            if not (tree / "normalize.py").exists():
+                (tree / "normalize.py").write_bytes(norm.read_bytes())
+    write_json(LIB_CACHE / "provenance.json", out, quiet=True)
+    return out
+
+
+def _lib_path(name):
+    if (HERE / f"{name}.py").exists():
+        return HERE / f"{name}.py"
+    branch = LIB_BRANCHES.get(name)
+    if branch:
+        p = LIB_CACHE / branch.split("/")[-1] / "scripts" / "learner" / f"{name}.py"
+        if p.exists():
+            return p
+    return None
+
+
 def _load_module(name: str):
-    """(module, source) from scripts/learner/<name>.py, else out/learner/lib/<name>.py, else (None, None)."""
-    for path, src in ((HERE / f"{name}.py", f"scripts/learner/{name}.py"),
-                      (LIB_CACHE / f"{name}.py", f"out/learner/lib/{name}.py")):
-        if path.exists():
-            try:
-                spec = importlib.util.spec_from_file_location(f"_l1b_{name}", path)
-                mod = importlib.util.module_from_spec(spec)
-                sys.modules[spec.name] = mod
-                spec.loader.exec_module(mod)
-                prov = read_json(LIB_CACHE / "provenance.json", {}).get(name) if "out/" in src else None
-                return mod, src + (f" ({prov})" if prov else "")
-            except Exception as e:  # a broken module must not stop the bench; fall back and say so
-                log(f"could not import {path}: {type(e).__name__}: {e}")
-    return None, None
+    """(module, source) from scripts/learner/<name>.py, else the copy from its branch, else (None, None)."""
+    path = _lib_path(name)
+    if not path:
+        return None, None
+    merged = path.parent == HERE
+    try:
+        if str(path.parent) not in sys.path:
+            sys.path.insert(1, str(path.parent))
+        spec = importlib.util.spec_from_file_location(name if merged else f"_l1b_{name}", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+    except Exception as e:  # a broken module must not stop the bench; fall back and say so
+        log(f"could not import {path}: {type(e).__name__}: {e}")
+        return None, None
+    if merged:
+        return mod, f"scripts/learner/{name}.py"
+    prov = (read_json(LIB_CACHE / "provenance.json", {}) or {}).get(name, "")
+    return mod, f"scripts/learner/{name}.py from {prov or 'a branch copy'} (not merged yet)"
 
 
 # ------------------------------------------------------------------ the scorer (L0's normalize.py)
@@ -315,10 +374,10 @@ class _Fallback:
         deva = sum(1 for ch in s or "" if "ऀ" <= ch <= "ॿ")
         latin = sum(1 for ch in s or "" if ch.isascii() and ch.isalpha())
         if not deva and not latin:
-            return "none"
+            return "empty"
         if deva and latin:
             return "mixed"
-        return "devanagari" if deva else "latin"
+        return "devanagari" if deva else "roman"
 
     @classmethod
     def match(cls, output, target, item, lang):
@@ -374,7 +433,7 @@ class Scorer:
         return self.mod.to_roman(s or "")
 
     def script_of(self, s):
-        return str(self.mod.script_of(s or "") or "none").lower()
+        return str(self.mod.script_of(s or "") or "empty").lower()
 
     def match(self, output, target, item, lang):
         return bool(self.mod.match(output or "", target or "", item, lang))
@@ -569,6 +628,15 @@ def speech_cache(paths: Paths, rows, want=None):
                 write_json(cache_path, cache, quiet=True)
         write_json(cache_path, cache, quiet=True)
     return cache
+
+
+_TAGS = re.compile(r"\[[^\]]*\]|\([^)]*\)|\*[^*]*\*|♪+")
+
+
+def clean_text(text: str) -> str:
+    """A system's text as scored: sound-event tags ("[background chatter]", "[BLANK_AUDIO]",
+    "(laughs)", "*music*") removed, for every system alike. They are not words he said."""
+    return re.sub(r"\s+", " ", _TAGS.sub(" ", text or "")).strip()
 
 
 def n_words(text: str) -> int:
