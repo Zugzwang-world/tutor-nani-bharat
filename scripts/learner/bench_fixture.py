@@ -159,15 +159,19 @@ def main():
             for x in lines:
                 f.write(json.dumps(x, ensure_ascii=False) + "\n")
     kid = root / "models" / "kid"
-    (kid / "best").mkdir(parents=True, exist_ok=True)
-    with open(kid / "train_log.csv", "w", newline="") as f:
+    (kid / "small" / "best").mkdir(parents=True, exist_ok=True)
+    with open(kid / "small-train.csv", "w", newline="") as f:  # L1a's CSV_COLS (train_kid.py)
         w = csv.writer(f)
-        w.writerow(["step", "epoch", "loss", "dev_cer", "elapsed_s"])
+        w.writerow(["time", "step", "epoch", "clips_seen", "loss", "lr", "sec_per_step", "scale", "dev_cer", "dev_em",
+                    "dev_cer_seen", "dev_cer_unseen", "dev_cer_en", "dev_cer_hi", "dev_n", "eval_s", "note"])
         for s in range(0, 1001, 100):
-            w.writerow([s, round(s / 400, 2), round(2.0 / (1 + s / 200), 3), round(0.5 - s / 4000 + (0.05 if s > 800 else 0), 4), s * 1.1])
-    (kid / "best" / "adapter_config.json").write_text(json.dumps(
+            w.writerow([f"2026-11-30 14:{s // 50:02d}:00", s, round(s / 400, 2), s * 16, round(2.0 / (1 + s / 200), 3), 5e-4,
+                        0.9, "", round(0.5 - s / 4000 + (0.05 if s > 800 else 0), 4), "", "", "", "", "", 300, 60, ""])
+    (kid / "small" / "best" / "adapter_config.json").write_text(json.dumps(
         {"r": 32, "lora_alpha": 64, "lora_dropout": 0.05, "target_modules": ["q_proj", "k_proj", "v_proj", "out_proj"],
          "base_model_name_or_path": "openai/whisper-small"}))
+    (kid / "small" / "best" / "state.json").write_text(json.dumps({"step": 800, "train_clips": 1057, "splits": ["asr"]}))
+    (kid / "timing.jsonl").write_text(json.dumps({"model": "small", "sec_per_step": 0.9, "lora_params": 3538944}) + "\n")
     print(f"fixture: {len(rows)} clips, {a.children} children -> {root}")
 
 
