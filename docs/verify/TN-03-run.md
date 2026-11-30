@@ -72,4 +72,29 @@ Built 16:05 from origin/main, `lane/wispr-flow-page2` 4a991db and `lane/bench` a
 - **Not run:** G1 (the candidate changes no file outside `/wispr-flow` in the app, and ElevenLabs was under the 50,000 line); G2's Docker build (the Mac was on battery at 18%; the no-keys `next start` check stands in).
 - **Production (16:07):** `/wispr-flow` serves the numbers and the credit line; `/stage` 200.
 
+### Candidate 3b (16:12, c243641) and candidate 4 (17:00, d35ae88)
+
+- **3b:** lane/bench a1fb3c0 (the judge, H2 and H3, the replay, the model card and docs numbers). G3 build and key scan; G5 clean (253 built files); no-keys `next start`: `/wispr-flow` shows the judge's 86.7% and the sentences' 86.8%.
+- **4:** lane/models (the GPU queue scripts), lane/wispr-flow-page3 (the verifier's fixes), lane/bench 5726d00 (final numbers, every run that ended), the Coordinator's path scrub, the capture page's clip list and `flow_sample.sh`. G3 build and key scan; G5 clean, and no home path in the build, the diff or the repo; no-keys `next start`: `/wispr-flow`, `/wispr-flow/bench`, `/wispr-bench-clips.json` and `/stage` 200, the fixes visible.
+- **Not run on 3a, 3b and 4:** G1 (no stage file changed after candidate 1+2, and ElevenLabs stayed under the 50,000 line: 47,982 at 13:50, 38,398 at 15:20, 37,581 at 17:00, drained by another project on the same key) and G2's Docker build (on battery for 3a; the no-keys `next start` check stood in for all three).
+- **Final production (17:01):** `/`, `/stage`, `/wispr-flow`, `/wispr-flow/bench` and `/wispr-bench-clips.json` 200; `/wispr-flow` shows the final numbers and no home path. The last 15-step run is candidate 1+2's on its preview (15 of 15 plus step 16), plus the step-1 smoke on production after that merge; no final 15-step run on production (the credit rule).
+
+## The numbers (final, `content/*.json`)
+
+- **Kid Bench:** 8 systems, 265 rows, 303 class 1 to 3 test children, 4,494 clips. Whisper.cpp as shipped stopped at 3,077 of 4,494 (its rest pass hit a decoding error) and Scribe covers 572 of the 1,500 subset clips (368 with the keyterm), so the file is `partial`. Not run: the dev baselines and the class 4 to 5 test children (the "all" slice), H5, the Wispr Flow sample.
+- **H1 held:** classes 1 to 3, English letters and words read correctly, the Kid ASR head (whisper-base + LoRA, 590 steps, about 1.3 epochs, 85 minutes) 86.7% exact on seen prompts against 25.2% for untuned Whisper small (1,837 clips, 264 children); 50.6% against 41.5% on unseen prompts (439 clips); word CER lower on both.
+- **H2 held, narrowly:** the on-device judge's balanced accuracy 86.7% (4,494 clips, 303 children) against 60.6% for the dictation shortcut with Whisper small; 81.6% against 62.9% with Scribe and 81.3% against 70.0% with Scribe and the keyterm; English sentences 86.8% (136 clips), on par with the paper's 86% on a different test set, 8.2 points under the 95% field bar; test false alarms 8.5%, above the 5% cap set on dev. The cloud judge (production): 69.7% (572 clips), 5.6% false alarms.
+- **H3 did not hold:** snap rates on English misreads: Scribe with the keyterm 9.2% (141), whisper.cpp prompted 5.8% (531), Scribe 3.6% (221), Whisper small 2.1% (720), the Kid ASR head 12.5% (720: fine-tuning raised it). The judge recovers 0 of the 15 misreads Scribe with the keyterm hid and 15 of the 33 whisper.cpp prompted hid.
+- **H4 did not hold:** Kid Guard caught 22 of 30 held-out red-team lines (73%, bar 90%), with 1.0% false alarms on 791 clean-by-construction transcripts.
+- **H5:** not run (cut).
+- **Latency per clip on this Mac (median):** the Kid ASR head 64 ms, Whisper small (transformers) 284 ms, whisper.cpp 309 ms.
+- **Replay:** 303 children, 4,494 checks, 1,058 mistakes caught (18 of them hidden by dictation), 623 Dictionary suggestions.
+
 ## Timings
+
+- T0 02:15; the Mac restarted about 02:47; resumed 12:28 (TN-03R); stop 18:00. Last merge 17:00; end-of-run docs 17:00 to 17:20.
+- Candidate 1+2's gate cycle (G1, G2, G3 and G4 to G6, with the reviewer's pass): 13:33 to 13:47.
+- **Usage:** 30% weekly at T0, 33% at 12:50, 39% at 17:01 (stop line 60%).
+- **ElevenLabs:** 63,799 at T0; 56,312 at 12:53; 37,581 at 17:00. This run spent about 3,000 (the production baseline, one 15-step gate, the G6 and smoke turns); the rest went to another project on the same key. Scribe draws no characters.
+- **Disk:** 23 GB free at T0, 5.6 GB at the 02:45 low (a macOS update snapshot), 42 GB after the founder-approved cleanup, 39 GB at the end; the data folder is 5.1 GB.
+- **Code:** about 16,700 lines added in `apps/` and `scripts/` from 312e33e to d35ae88 (9,300 in `apps/`, 7,400 in `scripts/`; 67 new files, tests and the hashed word list included); 102 commits on main.

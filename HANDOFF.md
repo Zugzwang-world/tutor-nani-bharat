@@ -1,11 +1,11 @@
 # Handoff
 
-Updated: 30 Nov 2026, about 16:00 IST, during run TN-03 (resumed under TN-03R). A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then docs/thinking-partner/NOW.md.
+Updated: 30 Nov 2026, about 17:20 IST, at the end of run TN-03 (resumed under TN-03R). A fresh Coordinator resumes from this file alone. Read it, then CLAUDE.md, then docs/thinking-partner/NOW.md.
 
 ## State
 
 - **Main** is live at https://tutor-nani-bharat.vercel.app (`/stage` is the demo, `/wispr-flow` the Learner Mode screen; `/`, `/toy`, `/home-base`, `/presenter`, `/pitch.html`).
-- **Run TN-03** (briefs `docs/briefs/TN-03-kid-learner-model-8h.md` and `TN-03R-resume.md`) merged candidate 1+2 at 7dbdd69: the Learner Mode contract, the ASER data scripts, Kid Guard, `/api/learner` with the cloud judge, `serve.py`, Nani's learner side (Kid Guard in the turn, the correction line, the word card, the opt-in shadow recording) and `/wispr-flow`. Gates: the 15-step self-test 15 of 15 plus step 16, the no-keys Docker check, the build and key scan, the learner smoke, no crude word or audio, Kid Guard in the turn; a reviewer pass whose two findings were fixed. Candidate 3 (the numbers) is the last merge: see the run log for whether it landed.
+- **Run TN-03** (briefs `docs/briefs/TN-03-kid-learner-model-8h.md` and `TN-03R-resume.md`) merged candidate 1+2 at 7dbdd69: the Learner Mode contract, the ASER data scripts, Kid Guard, `/api/learner` with the cloud judge, `serve.py`, Nani's learner side (Kid Guard in the turn, the correction line, the word card, the opt-in shadow recording) and `/wispr-flow`. Gates: the 15-step self-test 15 of 15 plus step 16, the no-keys Docker check, the build and key scan, the learner smoke, no crude word or audio, Kid Guard in the turn; a reviewer pass whose two findings were fixed. Candidates 3a, 3b and 4 (the numbers, the verifier's fixes on `/wispr-flow`, the GPU queue scripts, the home path scrubbed) landed by 17:00 (d35ae88). H1 and H2 held; H3 and H4 did not; H5 was not run (NOW.md has the numbers).
 - **The Kid Learner Model:** whisper-base with a LoRA adapter (r 32), trained 14:21 to 15:46 on the class 1 to 3 `asr` children's correct readings (about 1.3 epochs; dev CER 2.216 → 0.196). The adapter is at `~/code/tutor-nani-bharat-data/models/kid/base/best` (never in git; CC BY-NC-SA 4.0 as a derivative of ASER); the on-device judge at `.../models/kid/judge.json`.
 - **The run log:** `docs/verify/TN-03-run.md`; the calls: DECISIONS 81 onwards; new open rows: OPEN 33 to 39.
 
@@ -20,7 +20,7 @@ Updated: 30 Nov 2026, about 16:00 IST, during run TN-03 (resumed under TN-03R). 
 
 ## Branches
 
-Every TN-03 lane branch is pushed: `lane/contract3`, `lane/data`, `lane/models`, `lane/learner-api`, `lane/nani-learner`, `lane/wispr-flow-page`, `lane/wispr-flow-page2`, `lane/bench`, `lane/learner-docs`, `cand/12`, and `cand/3` if candidate 3 was built. Delete the merged ones after the run; the lane worktrees under `.claude/worktrees/` and `~/code/tutor-nani-bharat-gpu` can be removed with `git worktree remove`.
+Every TN-03 lane branch is pushed and merged into main: `lane/contract3`, `lane/data`, `lane/models`, `lane/learner-api`, `lane/nani-learner`, `lane/wispr-flow-page`, `lane/wispr-flow-page2`, `lane/wispr-flow-page3`, `lane/bench`, `lane/learner-docs`, `cand/12`, `cand/3`, `cand/4`. None holds unmerged work. Delete the merged ones after the run; the lane worktrees under `.claude/worktrees/` and `~/code/tutor-nani-bharat-gpu` can be removed with `git worktree remove`.
 
 ## Next actions, in order
 
