@@ -23,7 +23,7 @@ import {
   type SpellBoard,
 } from "./scenes";
 
-type BaseCue = Exclude<Cue, { type: "spell" } | { type: "tile" } | { type: "sound" } | { type: "bye" }>;
+type BaseCue = Exclude<Cue, { type: "spell" } | { type: "tile" } | { type: "sound" } | { type: "bye" } | { type: "word" }>;
 
 type View =
   | { kind: "idle"; key: number }
@@ -61,6 +61,7 @@ function reduce(s: WallState, a: Action): WallState {
     case "cue": {
       const c = a.cue;
       if (c.type === "bye") return s; // the page closes the session; the wall shows nothing for it
+      if (c.type === "word") return s; // TN-03: the word card is drawn by lane L3; until then the wall ignores it
       const n = s.n + 1;
       const next = { ...s, thinking: false, n };
       switch (c.type) {

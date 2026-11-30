@@ -68,6 +68,8 @@ function cueText(c: Cue): string {
       return `call to ${c.who}`;
     case "bye":
       return "said bye";
+    case "word":
+      return `word check ${c.target}: ${c.verdict}`;
   }
 }
 

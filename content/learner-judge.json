@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "placeholder",
+  "engine": "cloud",
+  "trainedOn": "",
+  "features": [],
+  "scaler": null,
+  "weights": null,
+  "thresholds": null,
+  "metrics": {
+    "test": null,
+    "dev": null
+  }
+}

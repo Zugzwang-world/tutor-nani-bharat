@@ -149,5 +149,6 @@ export function cueToMarker(c: Cue): string {
     case "song": return `[[song]]`;
     case "call": return `[[call ${c.who}]]`;
     case "bye": return `[[bye]]`;
+    case "word": return `[[word ${c.target} ${c.verdict}]]`; // for logs and Memory's text only: parseMarker never reads it
   }
 }

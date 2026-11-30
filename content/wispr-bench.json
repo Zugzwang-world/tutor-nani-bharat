@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "status": "placeholder",
+  "generatedAt": null,
+  "command": "uv run scripts/learner/run.py all",
+  "credit": "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0.",
+  "dataset": {
+    "children": null,
+    "clips": null,
+    "hours": null,
+    "split": null,
+    "misreadShare": null,
+    "heldoutPrompts": null
+  },
+  "systems": [],
+  "rows": [],
+  "examples": [],
+  "guard": null,
+  "headline": {
+    "snapRate": null,
+    "snapSystem": null,
+    "judgeBalancedAcc": null,
+    "judgeAcc": null,
+    "paperBaseline": 0.86,
+    "fieldBar": 0.95,
+    "children": null,
+    "clips": null
+  }
+}
