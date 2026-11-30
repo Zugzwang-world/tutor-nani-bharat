@@ -28,7 +28,11 @@ It runs on device, on the stage Mac, on Apple's MPS. The audio never has to leav
 
 <!-- source: content/kid-model.json → base, lora, training; sentence plus table -->
 <!-- numbers:training -->
-pending
+Base openai/whisper-small; LoRA (configuration pending); trained on 7,256 clips read correctly by 792 children, 10 steps (0.0 epochs, 2.6 minutes, 11.093 s per step); the best checkpoint by dev CER is step 0.
+
+| Step | Dev CER |
+| --- | --- |
+| 0 | 2.216 |
 <!-- /numbers:training -->
 
 ## Why
@@ -124,7 +128,7 @@ These were written before any training, in brief TN-03 (committed as d78b759 on 
 | --- | --- | --- |
 | H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper small in the same runtime with the same decoding. | not tested | not measured yet: the Kid ASR head has no test rows |
 | H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 1.2% of 403 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->

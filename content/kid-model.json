@@ -4,7 +4,21 @@
   "name": "Kid Learner Model",
   "base": "openai/whisper-small",
   "lora": null,
-  "training": null,
+  "training": {
+    "clips": 7256,
+    "children": 792,
+    "steps": 10,
+    "epochs": 0.0,
+    "minutes": 2.6,
+    "secondsPerStep": 11.093,
+    "bestStep": 0,
+    "devCer": [
+      {
+        "step": 0,
+        "cer": 2.2157
+      }
+    ]
+  },
   "asr": null,
   "judge": null,
   "hypotheses": [
@@ -24,7 +38,7 @@
       "id": "H3",
       "claim": "Every system's snap rate, and how many hidden misreads the judge recovers.",
       "held": null,
-      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 1.2% of 403 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending."
+      "result": "Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads; scribe 3.6% of 221 misreads (Scribe subset); scribe-keyterm 9.2% of 141 misreads (Scribe subset). The judge has not run yet, so the misreads it recovers are pending."
     },
     {
       "id": "H4",
