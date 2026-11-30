@@ -235,7 +235,7 @@ def main():
         lst = fh.name
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst,
            "-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
-    fc = ["[0:v]fps=30,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p[v]"]
+    fc = ["[0:v]fps=30,scale=1920:1080:flags=lanczos:in_range=pc:out_range=tv,setsar=1,format=yuv420p[v]"]
     mix = ["[1:a]"]
     for j, (o, f, v, k) in enumerate(placed):
         cmd += ["-i", f]
@@ -244,7 +244,7 @@ def main():
         mix.append(f"[s{j}]")
     fc.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:normalize=0,atrim=0:{total:.3f}[a]")
     cmd += ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", "30",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-color_range", "tv", "-r", "30",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", a.out]
     r = subprocess.run(cmd)
     os.unlink(lst)

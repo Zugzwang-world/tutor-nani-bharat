@@ -155,8 +155,8 @@ mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
 const r = spawnSync(
   "ffmpeg",
   ["-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, "-f", "lavfi", "-t", total.toFixed(3), "-i", "anullsrc=r=48000:cl=stereo",
-    "-vf", "fps=30,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p", "-map", "0:v", "-map", "1:a", "-t", total.toFixed(3),
-    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", OUT],
+    "-vf", "fps=30,scale=1920:1080:flags=lanczos:in_range=pc:out_range=tv,setsar=1,format=yuv420p", "-map", "0:v", "-map", "1:a", "-t", total.toFixed(3),
+    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-color_range", "tv", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", OUT],
   { stdio: "inherit" },
 );
 rmSync(tmp, { recursive: true, force: true });
