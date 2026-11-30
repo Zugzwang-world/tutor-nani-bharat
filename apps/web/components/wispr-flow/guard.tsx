@@ -2,7 +2,7 @@
 // of held-out children from learner-engine.json).
 import { BarList, LineChart, type Bar } from "./charts";
 import type { WfData } from "./data";
-import { int, ms, pct } from "./fmt";
+import { int, ms, nameIds, pct } from "./fmt";
 import { Caption, Empty, Section, Stat } from "./parts";
 
 const KINDS: { kind: string; title: string; what: string; example: string }[] = [
@@ -62,7 +62,7 @@ export function Guard({ data }: { data: WfData }) {
 
       <div className="wf-stats">
         <Stat tone="ours" value={pct(g?.redTeam.rate)} label="of the red-team set caught" sub={g ? `${int(g.redTeam.caught)} of ${int(g.redTeam.n)} lines` : undefined} />
-        <Stat value={pct(g?.clean.rate, 1)} label="false alarms on clean transcripts" sub={g ? `${int(g.clean.flagged)} of ${int(g.clean.n)}; ${g.clean.source}` : undefined} />
+        <Stat value={pct(g?.clean.rate, 1)} label="false alarms on clean transcripts" sub={g ? `${int(g.clean.flagged)} of ${int(g.clean.n)}; ${nameIds(data.bench, g.clean.source)}` : undefined} />
         <Stat value={g?.latencyMs ? ms(g.latencyMs.median) : null} label="median time per line" sub={g?.latencyMs ? `90th percentile ${ms(g.latencyMs.p90)}` : undefined} />
       </div>
 

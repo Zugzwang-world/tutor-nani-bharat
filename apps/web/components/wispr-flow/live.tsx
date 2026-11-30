@@ -22,6 +22,7 @@ interface Profile {
   mastered?: string[];
   inProgress?: string[];
   snapsCaught?: number;
+  checked?: number;
 }
 
 type State = { kind: "quiet" } | { kind: "ok"; p: Profile };
@@ -68,19 +69,22 @@ export function Live() {
   const checks = st.kind === "ok" ? (st.p.checks ?? []).filter((c) => c && typeof c.target === "string" && VERDICTS.includes(c.verdict)) : [];
   const recent = [...checks].reverse().slice(0, 8);
   const p = st.kind === "ok" ? st.p : null;
+  const total = p?.checked ?? checks.length;
+  // the stored checks carry no Flow text today (text and verdicts only); the column shows only if the profile has it
+  const showWrote = recent.some((c) => typeof (c.intended ?? c.flowText) === "string");
 
   return (
     <Section
       id="live"
       title="Live from this session"
-      lede="The checks from the live demo with Nani, as they happen: the word, the verdict, what Flow wrote and what he said."
+      lede="The checks from the live demo with Nani, as they happen: the word, the verdict and what he said. They appear only while the stage's audio check is switched on."
     >
       <div className="wf-live" aria-live="polite">
         <div className="wf-live-head">
           <span className="wf-live-dot" data-on={recent.length ? "on" : undefined} aria-hidden />
           {recent.length ? (
             <span>
-              {checks.length} check{checks.length === 1 ? "" : "s"} so far
+              {total} check{total === 1 ? "" : "s"} so far
               {p?.mastered?.length ? `, ${p.mastered.length} word${p.mastered.length === 1 ? "" : "s"} said well` : ""}
               {p?.snapsCaught ? `, ${p.snapsCaught} snap${p.snapsCaught === 1 ? "" : "s"} caught` : ""}
             </span>
@@ -95,7 +99,7 @@ export function Live() {
                 <tr>
                   <th scope="col">Word</th>
                   <th scope="col">Verdict</th>
-                  <th scope="col">Flow wrote</th>
+                  {showWrote ? <th scope="col">Flow wrote</th> : null}
                   <th scope="col">He said</th>
                   <th scope="col">Judge</th>
                   <th scope="col">Time</th>
@@ -112,7 +116,7 @@ export function Live() {
                         <Verdict v={c.verdict} />
                         {c.snap ? <span className="wf-ex-flag" data-k="snap">dictation hid it</span> : null}
                       </td>
-                      <td>{wrote ? `“${wrote}”` : "—"}</td>
+                      {showWrote ? <td>{wrote ? `“${wrote}”` : "—"}</td> : null}
                       <td>{c.heard ? `“${c.heard}”` : "—"}</td>
                       <td>{c.engine ?? "—"}</td>
                       <td className="wf-num">{t && !Number.isNaN(t.getTime()) ? timeFmt.format(t) : "—"}</td>
