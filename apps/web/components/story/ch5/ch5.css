@@ -1,0 +1,236 @@
+/* Chapter 5, "Parents guide": the family tree in motion. Plain CSS, sc5- prefix; tokens from story.css (.sty). */
+.sc5 {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.sc5-tree {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 16px 14px 12px;
+  border-radius: var(--sty-radius, 14px);
+  background: var(--sty-card, #fffaf2);
+  border: 1px solid var(--sty-line, #e6dccb);
+  min-width: 0;
+}
+.sc5-chat {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  max-width: 100%;
+}
+.sc5-chat-k {
+  font-family: var(--sty-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--sty-cloud, #1d6b73);
+}
+.sc5-bubble {
+  display: block;
+  max-width: 100%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--sty-nani-soft, #f8e3cc);
+  color: var(--sty-ink, #2b2118);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  animation: sc5-blink 0.9s ease 2;
+}
+.sc5-bubble b {
+  color: var(--sty-nani, #b0560e);
+}
+.sc5-wire {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 34px;
+  background: var(--sty-line, #e6dccb);
+}
+.sc5-wire i {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sty-cloud, #1d6b73);
+  opacity: 0;
+  animation: sc5-pulse 0.8s ease forwards;
+}
+.sc5-w1 i {
+  animation-delay: 0.5s;
+}
+.sc5-w2 i {
+  animation-delay: 1.7s;
+}
+.sc5-mid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.sc5-agents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.sc5-node {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--sty-line, #e6dccb);
+  background: var(--sty-paper, #f6efe3);
+  text-align: center;
+  min-width: 0;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.sc5-node b {
+  font-family: var(--sty-font-head, inherit);
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--sty-ink, #2b2118);
+}
+.sc5-node small {
+  font-family: var(--sty-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--sty-muted, #6b5d4f);
+  overflow-wrap: anywhere;
+}
+.sc5-ic {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.sc5-nani {
+  flex: 0 0 auto;
+  min-width: 86px;
+  border-color: var(--sty-nani, #b0560e);
+}
+.sc5-agent {
+  opacity: 0.55;
+}
+.sc5-agent[data-on] {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: var(--sty-cloud, #1d6b73);
+  background: var(--sty-cloud-soft, #dcecec);
+  animation: sc5-glow 0.9s ease 1.1s 1 both;
+}
+.sc5-low {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sc5-out {
+  min-width: 96px;
+  animation: sc5-glow 0.9s ease 2.4s 1 both;
+}
+.sc5-arrow {
+  color: var(--sty-nani, #b0560e);
+  font-size: 18px;
+}
+.sc5-then {
+  margin: 12px 0 0;
+  min-height: 2.8em;
+  max-width: 46ch;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--sty-ink, #2b2118);
+  animation: sc5-in 0.5s ease 2.6s both;
+}
+.sc5-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sc5-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sty-line, #e6dccb);
+  background: var(--sty-card, #fffaf2);
+  color: var(--sty-ink, #2b2118);
+  cursor: pointer;
+}
+.sc5-btn[aria-pressed="true"] {
+  border-color: var(--sty-cloud, #1d6b73);
+  background: var(--sty-cloud-soft, #dcecec);
+}
+.sc5-honest {
+  justify-self: start;
+}
+@keyframes sc5-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes sc5-pulse {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes sc5-glow {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sc5-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  .sc5-agents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-basis: 100%;
+  }
+  .sc5-nani {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc5-bubble,
+  .sc5-wire i,
+  .sc5-agent[data-on],
+  .sc5-out,
+  .sc5-then {
+    animation: none;
+  }
+  .sc5-node {
+    transition: none;
+  }
+}
