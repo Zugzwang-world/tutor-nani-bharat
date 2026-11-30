@@ -32,7 +32,7 @@
 .stg-dock {
   position: relative;
   flex: none;
-  height: clamp(170px, 22vh, 260px);
+  height: clamp(190px, 27vh, 300px); /* TN-05: room for a whole sentence (five lines) above Nani's line box */
   display: flex;
   align-items: center;
   gap: 2vh;
@@ -84,17 +84,18 @@
   gap: 1.4vh;
 }
 
-/* One caption: what Aarav said, then the sentence Nani is saying. Two lines at most, fixed height: nothing moves. */
+/* One caption: what Aarav said, then the sentence Nani is saying. Five lines at most (TN-05: a whole sentence, not cut
+   after two lines), fixed height: nothing moves. */
 .stg-caption {
   margin: 0;
-  height: calc(2 * 1.22em);
-  font-size: 3.3vh;
-  line-height: 1.22;
+  height: calc(5 * 1.18em);
+  font-size: 2.2vh;
+  line-height: 1.18;
   font-weight: 800;
   color: #fff8ee;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 5;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -113,13 +114,12 @@
   color: #8fb8ff;
 }
 .stg-caption-idle {
+  font-size: 1.5em; /* "Nani is ready" keeps its old size */
   font-weight: 700;
   color: rgb(255 248 238 / 0.42);
 }
 /* No voice or brain key: the server's "Key not set: …" line, calm and smaller, in place of Nani's answer. */
 .stg-caption[data-note] {
-  height: calc(2 * 1.22 * 3.3vh); /* the caption's own box: three smaller lines fit where two big ones go */
-  -webkit-line-clamp: 3;
   font-size: 2.2vh;
   font-weight: 700;
   color: #ffd58a;
