@@ -9,7 +9,7 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 - **Mac awake:** `caffeinate -dimsu -t 30600` from 02:16.
 - **Disk:** 23 GB free on the home volume; the run's floor is 10 GB (brief section 2).
 - **Preflight (02:17):** Supabase 200; ElevenLabs 63,799 characters left (107,312 of 171,111 used, creator tier; about 13,800 above the 50,000 reserve); Anthropic `claude-haiku-5-5` 200; Kimi `kimi-k2.6` 200, balance 11.51; `BRAIN_PROVIDER=claude`. The bypass secret is in `apps/web/.env.local`. Two Scribe calls (0.9 s and 7.4 s of audio) moved the character count by 0.
-- **Data folder:** `/Users/hrishikesh/code/tutor-nani-bharat-data` (outside the repo; never committed).
+- **Data folder:** `~/code/tutor-nani-bharat-data` (outside the repo; never committed).
 
 ## Baseline on production (02:20, before any change)
 
@@ -42,7 +42,7 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). Coordina
 
 ## GPU queue
 
-Frozen worktree `/Users/hrishikesh/code/tutor-nani-bharat-gpu` at 51cf0b9 (lane/models); a driver runs `gpu_queue.sh` stages one at a time; logs in `$DATA/logs/` (`queue.log`, `driver.log`).
+Frozen worktree `~/code/tutor-nani-bharat-gpu` at 51cf0b9 (lane/models); a driver runs `gpu_queue.sh` stages one at a time; logs in `$DATA/logs/` (`queue.log`, `driver.log`).
 
 - **Timing (L1a, 12:53 to 13:20):** whisper-small 9.45 s a step at batch 8 (about 144 min an epoch; batch 16 out of memory), whisper-base 6.23 s at batch 16 (about 47 min an epoch, loss 3.24 to 0.76 in 50 steps, 8.8 GB). C1 → whisper-base.
 - **Baselines (13:25 to 14:21, class 1 to 3 test):** transformers whisper-small 4,494 clips in 1,344 s; transformers whisper-base 4,494 in 445 s; whisper.cpp as shipped stopped at 2,550 (battery). Scribe (L2, cloud): 1,065 clips without keyterms (judge 313, dev 180, test 572) and 368 with the keyterm.

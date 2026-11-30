@@ -253,7 +253,7 @@ Brief: `docs/briefs/TN-03-kid-learner-model-8h.md` (it folds in TN-02). The shar
 
 ### The data (outside the repo)
 
-- `DATA=/Users/hrishikesh/code/tutor-nani-bharat-data` holds the ASER subset, the WAV clips, the manifest, the models (`HF_HOME=$DATA/hf`), the runs and the logs. Nothing in it is ever committed or deployed: the ASER licence is CC BY-NC-SA 4.0 and the summaries carry device IDs. Children are `k-0001`…; the map to the zip names is only in `$DATA/manifest/private_children.csv`.
+- `DATA=~/code/tutor-nani-bharat-data` holds the ASER subset, the WAV clips, the manifest, the models (`HF_HOME=$DATA/hf`), the runs and the logs. Nothing in it is ever committed or deployed: the ASER licence is CC BY-NC-SA 4.0 and the summaries carry device IDs. Children are `k-0001`…; the map to the zip names is only in `$DATA/manifest/private_children.csv`.
 - `$DATA/manifest/clips.csv`, one row per clip: `clip_id, child, class, region, lang (en|hi), item (CL|SL|W|S|L|WD), que_id, que_text, is_correct, split (asr|judge|dev|test|extra), prompt_heldout, duration, wav, scribe_subset, flow_sample`. Classes 1 to 3 (Hindi RJ and UP) are split by child: `asr` 56% (trains the Kid ASR head), `judge` 14% (trains the judges only), `dev` 10%, `test` 20%; `extra` is classes 4 and 5, for training only. `prompt_heldout` marks the prompts held out of all training (a fifth per item type; a letter in both cases). `noOfMistakes` is never used.
 - Every speech-to-text call in the product path trims leading and trailing silence and cuts long pauses first. The bench runs on the raw clips.
 

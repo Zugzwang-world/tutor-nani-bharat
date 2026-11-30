@@ -16,7 +16,7 @@ Run TN-03 is near its end. Candidates 1+2 (13:47), 3a (16:06) and 3b (16:12) are
   - **The cloud judge** (partial Scribe subset, test children): balanced accuracy 0.697 against 0.629 for the dictation shortcut, 5.6% false alarms, 93% of misreads caught; English sentences 82.5% (n = 63) beside the paper's 86% on a different test set.
   - **In Nani:** the `learner` field and her gentle correction line, the wall's word card, the shadow recording (opt-in with `?shadow=1`), step 13's tighter call line.
   - **`/wispr-flow`:** 12 sections reading the four `content/` JSON files; pending numbers show as "measuring"; the ASER credit line in the footer.
-- **Data (outside the repo):** `/Users/hrishikesh/code/tutor-nani-bharat-data`: 1,515 children in classes 1 to 3 (22,466 clips, 20.8 h), split by child (asr 849, judge 211, dev 152, test 303), plus 179 class 4–5 test children.
+- **Data (outside the repo):** `~/code/tutor-nani-bharat-data`: 1,515 children in classes 1 to 3 (22,466 clips, 20.8 h), split by child (asr 849, judge 211, dev 152, test 303), plus 179 class 4–5 test children.
 - **Gates on candidate 1+2:** the 15-step self-test 15 of 15 plus step 16, the no-keys Docker check, the build and key scan, the learner smoke, no crude word or audio, Kid Guard in the turn; a reviewer pass, whose two findings were fixed. Details: `docs/verify/TN-03-run.md`.
 
 ## Next

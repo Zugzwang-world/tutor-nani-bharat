@@ -12,7 +12,7 @@ The run started at 02:15 IST (T0; U0 30% weekly usage). The Mac restarted at abo
 | --- | --- | --- |
 | The run log, PLAN rows, DECISIONS 81 to 92 | main 9971947 | done |
 | The contract (types, the `word` cue, the `learner` page-log event, the guard and client stubs, the JSON schemas and placeholders, the record and profile routes) | `lane/contract3` 9224b42 | done, not merged |
-| L0 data: the fetch, clips and manifest build, `normalize.py` with its 192 shared cases. Data lives in `/Users/hrishikesh/code/tutor-nani-bharat-data` | `lane/data` c2cb485 | done, not merged |
+| L0 data: the fetch, clips and manifest build, `normalize.py` with its 192 shared cases. Data lives in `~/code/tutor-nani-bharat-data` | `lane/data` c2cb485 | done, not merged |
 | L6 docs: the README section, `numbers.mjs`, BENCH, GUARD, the spec, the model card skeleton, the DEMO v2 draft and LOOKUPS. The generated blocks are still pending. | `lane/learner-docs` 761dd5d | partial |
 
 **Not on GitHub.** These may sit in local worktrees on the Mac:
