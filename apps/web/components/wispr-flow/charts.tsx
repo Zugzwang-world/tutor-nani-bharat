@@ -31,9 +31,9 @@ export function BarList({ bars, max = 1, markers = [], label }: { bars: Bar[]; m
       {markers.length > 0 && (
         <div className="wf-bar wf-bar-axis" aria-hidden>
           <div className="wf-bar-name" />
-          <div className="wf-bar-area">
-            {markers.map((m) => (
-              <span key={m.label} className="wf-mark-label" style={{ ["--x" as string]: frac(m.at) }}>
+          <div className="wf-bar-area" style={{ height: `${markers.length * 18}px` }}>
+            {markers.map((m, i) => (
+              <span key={m.label} className="wf-mark-label" style={{ ["--x" as string]: frac(m.at), top: `${i * 18}px` }}>
                 {m.label}
               </span>
             ))}
@@ -135,7 +135,8 @@ export function LineChart({
   const sy = (y: number) => m.t + ih - (Math.max(0, Math.min(top, y)) / top) * ih;
   const d = pts.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join("");
   const area = `${d}L${sx(pts[pts.length - 1].x).toFixed(1)},${sy(0)}L${sx(pts[0].x).toFixed(1)},${sy(0)}Z`;
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * top);
+  const yStep = niceStep(top / 4);
+  const yTicks = Array.from({ length: Math.floor(top / yStep + 1e-9) + 1 }, (_, i) => Math.round(i * yStep * 1e6) / 1e6);
   const xTicks = tickXs(pts.map((p) => p.x), iw < 320 ? 3 : 5);
   const hl = highlightX != null ? pts.find((p) => p.x === highlightX) : undefined;
   const hp = hover != null ? pts[hover] : undefined;
@@ -222,6 +223,13 @@ function niceMax(v: number): number {
   const s = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
   return s * p;
 }
+/** A clean tick step near the raw one: 1, 2, 2.5 or 5 times a power of ten. */
+function niceStep(raw: number): number {
+  if (!(raw > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n < 1.5 ? 1 : n < 2.25 ? 2 : n < 3.5 ? 2.5 : n < 7.5 ? 5 : 10) * p;
+}
 function tickXs(xs: number[], want: number): number[] {
   const u = [...new Set(xs)].sort((a, b) => a - b);
   if (u.length <= want) return u;
@@ -248,7 +256,7 @@ export function Confusion({ cells }: { cells: { label: "correct" | "misread"; ve
     <div className="wf-conf" role="table" aria-label="The judge's verdicts against the examiner's labels">
       <div className="wf-conf-row wf-conf-head" role="row">
         <span role="columnheader" className="wf-conf-corner">
-          Examiner said ↓ · judge said →
+          Examiner ↓ Judge →
         </span>
         {cols.map((c) => (
           <span key={c} role="columnheader">

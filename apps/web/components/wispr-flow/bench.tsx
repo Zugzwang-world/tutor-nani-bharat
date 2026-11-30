@@ -11,8 +11,10 @@ import {
   LANG_LABEL,
   PROMPTS_LABEL,
   SLICE_LABEL,
+  cap,
   cer,
   dec,
+  dedupeItems,
   hasFlowSample,
   int,
   matches,
@@ -46,7 +48,7 @@ export function KidBench({ data }: { data: WfData }) {
   const [promptsSel, setPrompts] = useState<BenchRow["prompts"] | undefined>(undefined);
   const prompts = promptsSel && promptsHave.includes(promptsSel) ? promptsSel : pick(PROMPTS, promptsHave, "all")!;
   const scoped = inSlice.filter((r) => r.prompts === prompts);
-  const itemsHave = ITEM_ORDER.filter((i) => scoped.some((r) => r.item === i));
+  const itemsHave = dedupeItems(ITEM_ORDER.filter((i) => scoped.some((r) => r.item === i)));
   const [itemSel, setItem] = useState<ItemGroup | undefined>(undefined);
   const item = itemSel && itemsHave.includes(itemSel) ? itemSel : pick(ITEM_ORDER, itemsHave, "all")!;
   const cut = scoped.filter((r) => r.item === item);
@@ -84,7 +86,7 @@ export function KidBench({ data }: { data: WfData }) {
   const captionTail = (
     <>
       {nLine(cut)}. {LANG_LABEL[lang]} {ITEM_LABEL[item]}, {SLICE_LABEL[slice]}, {PROMPTS_LABEL[prompts]}.
-      {conds.length ? ` ${conds.join("; ")}.` : ""}
+      {conds.length ? ` ${conds.map(cap).join(". ")}.` : ""}
       {hasFlow && flowRow ? ` Wispr Flow is indicative: n = ${int(flowRow.nClips)}, played through speakers.` : ""}
     </>
   );

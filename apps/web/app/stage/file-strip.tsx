@@ -161,7 +161,6 @@ export function FileStrip() {
         <span className="tb-chip-emoji emoji" aria-hidden>
           🎙️
         </span>
-        <span className="tb-chip-name">Flow</span>
       </a>
 
       {toast && (

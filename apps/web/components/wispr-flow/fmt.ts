@@ -102,6 +102,14 @@ export function matches(r: BenchRow, k: RowKey): boolean {
     (k.system == null || r.system === k.system)
   );
 }
+/** Item groups to offer, without twins: "W" is dropped when "words" exists, "S" when "sentences" does. */
+export function dedupeItems(items: ItemGroup[]): ItemGroup[] {
+  return items.filter((i) => !((i === "W" && items.includes("words")) || (i === "S" && items.includes("sentences"))));
+}
+/** "test children (held out)" → "Test children (held out)". */
+export function cap(s: string): string {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
 export function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }

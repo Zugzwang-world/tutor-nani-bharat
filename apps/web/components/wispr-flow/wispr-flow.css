@@ -678,6 +678,14 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  z-index: 1;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--wf-surface);
+}
+.wf-bar:hover .wf-bar-val,
+.wf-bar:focus .wf-bar-val {
+  background: var(--wf-plane);
 }
 .wf-mark {
   position: absolute;
@@ -1593,9 +1601,28 @@
   .wf-bar-axis .wf-bar-name {
     display: none;
   }
-  .wf-stat-v,
+  .wf-stats,
+  .wf-stats-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .wf-stats-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wf-stat {
+    padding: 14px 14px;
+  }
+  .wf-stat-v {
+    font-size: 32px;
+  }
+  .wf-stat-v .wf-measuring {
+    font-size: 20px;
+  }
   .wf-stats-hero .wf-stat-v {
     font-size: 40px;
+  }
+  .wf-stat-l {
+    font-size: 15px;
   }
   .wf-hyp {
     grid-template-columns: 2.4rem 1fr;

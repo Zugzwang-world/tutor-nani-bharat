@@ -4,7 +4,7 @@
 import type { BenchRow, ItemGroup, JudgeMetrics } from "@/lib/learner/content-types";
 import { BarList, Confusion, LineChart, type Bar } from "./charts";
 import { blob, type WfData } from "./data";
-import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
+import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cap, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
 import { Caption, Empty, Held, Section, Stat, TableView } from "./parts";
 
 const MODEL_CARD = blob("docs/learner/MODEL_CARD.md");
@@ -265,7 +265,8 @@ export function Judge({ data }: { data: WfData }) {
       const sys = systemOf(bench, s.system);
       return {
         key: s.system,
-        label: `“His text equals the prompt”, with ${sys?.label ?? s.system}`,
+        label: sys?.label ?? s.system,
+        sub: "shortcut: his text equals the prompt",
         value: s.balancedAccuracy,
         display: pct(s.balancedAccuracy),
         tone: tone(sys) === "flow" ? ("flow" as const) : ("other" as const),
@@ -293,7 +294,7 @@ export function Judge({ data }: { data: WfData }) {
         </figcaption>
         <BarList label="The judge against the paper's marks" bars={sentenceBars} markers={marks} />
         <Caption>
-          {dev ? `${dev.condition}. ` : ""}The paper&apos;s test set differs from ours, so the comparison is indicative.
+          {dev ? `${cap(dev.condition)}. ` : ""}The paper&apos;s test set differs from ours, so the comparison is indicative.
           {gap != null ? ` ${gap > 0 ? `${points(gap)} short of` : `${points(-gap)} past`} the ${pct(h.fieldBar)} field bar.` : ""}
         </Caption>
       </figure>
@@ -361,9 +362,9 @@ export function Judge({ data }: { data: WfData }) {
           })}
         />
       ) : null}
-      <p className="wf-note">
-        The dictation shortcut uses each system&apos;s plain transcript: {shortcut.length ? shortcut.map((s) => systemLabel(bench, s.system)).join(", ") : "measuring"}.
-      </p>
+      {shortcut.length ? (
+        <p className="wf-note">The dictation shortcut uses each system&apos;s plain transcript: {shortcut.map((s) => systemLabel(bench, s.system)).join(", ")}.</p>
+      ) : null}
     </Section>
   );
 }
