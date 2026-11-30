@@ -126,7 +126,7 @@ pending
 Read these before reading any number above.
 
 - **There are no human transcripts of what a child said on a misread clip.** The only truth on a misread clip is the examiner's mark. A clip marked correct can use the prompt as its reference; a clip marked misread cannot. So a snap means "the text equals the prompt on a clip an examiner marked misread". It can also mean the examiner was wrong, or that the clip was marked on something other than the word. We cannot tell which.
-- **Letters are rarely misread.** In the scout's sample of 240 children (RESEARCH.md), examiners marked capital letters misread 12% of the time and small letters 8%, against about 25% for words and 23% for sentences. A test set with so few misreads makes accuracy easy to inflate, so every metric is reported with its class balance, balanced accuracy is used for the judge, and the snap rate is taken from words and sentences first. The share on our own test children:
+- **Letters are misread less often than words and sentences.** In the scout's sample of 240 children across all classes (RESEARCH.md), examiners marked capital letters misread 12% of the time and small letters 8%, against about 25% for words and 23% for sentences. Children in classes 1 to 3 misread more often than that sample did, and the uneven share still makes accuracy easy to inflate, so every metric is reported with its class balance, balanced accuracy is used for the judge, and the snap rate is taken from words and sentences first. The share on our own test children:
 
 <!-- source: content/wispr-bench.json → dataset.misreadShare; one sentence -->
 <!-- numbers:misread-share -->
@@ -140,7 +140,6 @@ pending
 - **Accent is not mistake, and we cannot separate them.** The examiner's mark decides. If examiners were lenient or strict about Indian-English pronunciation, the model learned that.
 - **Letters and words only for Hindi, and no Marathi.**
 - **Sending clips to a commercial service.** The baselines send test clips to ElevenLabs Scribe (and the Flow sample, if it is run, sends 50 clips through Flow's cloud transcription, with its "Improve the model" setting off). Under the "never send audio anywhere but the call that checks it" rule that is allowed. Whether non-commercial research on a hackathon is within the licence is our reading, not legal advice; ElevenLabs' retention of API audio was not checked; and Flow's default for Dictation Cloud Storage is not stated on its page ([LOOKUPS.md](../LOOKUPS.md)).
-- **Size.** About 1,800 children in classes 1 to 3 is extrapolated from a sample of 240, and the exact counts are in the dataset block above.
 
 ## The licence, and what it means
 

@@ -44,7 +44,7 @@ pending
 pending
 <!-- /numbers:heldout-prompts -->
 
-**Class balance.** Children misread few letters and many more words and sentences, so a test set made of letters has very few misreads. Every number carries its class balance; the snap rate is taken from words and sentences first; the judge is scored by balanced accuracy. The share on our test children:
+**Class balance.** Children misread letters less often than words and sentences, and children in classes 1 to 3 misread more often than the scout's all-classes sample suggested, so the share of misreads differs by item type. Every number carries its class balance; the snap rate is taken from words and sentences first; the judge is scored by balanced accuracy. The share on our test children:
 
 <!-- source: content/wispr-bench.json → dataset.misreadShare; one sentence -->
 <!-- numbers:misread-share -->
@@ -199,7 +199,7 @@ pending
 - **No human transcripts of misreads.** On a misread clip the examiner's mark is the only truth. A snap can also mean the examiner was wrong. We cannot tell the two apart.
 - **The paper's test is not ours.** The dataset paper's 86% is for deciding whether a child is at sentence level, from a commercial service's transcript and confidence, with a random forest, on a train and test split the paper does not state. The judge decides per clip. The two numbers are shown side by side because they are the only reference point there is, not because they are like for like. The paper's own words are that the current solution "can be deployed in the field" while the target for the field is above 95%.
 - **Classes 1 to 3 stand for ages 5 to 8,** no exact age is claimed, and the dataset's `ageGroup` field is not used because it contradicts its own README.
-- **Letters are rarely misread,** so letter results rest on few misreads. Words and sentences carry the snap rate.
+- **Letters are misread less often than words and sentences,** so a letter result rests on fewer misreads than a word result, and children in classes 1 to 3 misread more often than the scout's all-classes sample did. The share on our test children is in the class-balance block above. Words and sentences carry the snap rate.
 - **The 14-clip spot check is not evidence.** It was a first look at two systems, and no result is quoted from it.
 - **One dataset, one year, two states, one app.** Test children are in the same collection as the training children. The only out-of-distribution check would be the indicative Flow sample, which is pending.
 - **Reading aloud, not talking** to a grandma. We have not tested any system on conversation.
