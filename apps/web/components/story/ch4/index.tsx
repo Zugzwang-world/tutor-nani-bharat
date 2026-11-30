@@ -8,6 +8,7 @@ import { Hides } from "@/components/wispr-flow/hero";
 import { Live as LiveStrip } from "@/components/wispr-flow/live";
 import "@/components/wispr-flow/wispr-flow.css";
 import story from "../../../../../content/story/story.json";
+import { LIVE_BUILD } from "../content";
 import type { ChapterModule, InfoProps } from "../types";
 import "./ch4.css";
 
@@ -74,7 +75,8 @@ function Live({ wf }: InfoProps) {
   return (
     <div className="wf-page sc4-live">
       <Hides data={wf} />
-      <LiveStrip />
+      {/* the live strip polls /api/learner/profile, which errors without keys: a no-keys build leaves it out */}
+      {LIVE_BUILD ? <LiveStrip /> : null}
     </div>
   );
 }
