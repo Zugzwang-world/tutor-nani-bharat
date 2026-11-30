@@ -4,7 +4,7 @@
 import type { BenchRow, ItemGroup, JudgeMetrics } from "@/lib/learner/content-types";
 import { BarList, Confusion, LineChart, type Bar } from "./charts";
 import { blob, type WfData } from "./data";
-import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cap, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
+import { ITEM_LABEL, ITEM_ORDER, PROMPTS_LABEL, cer, dec, int, ms, nLine, pct, points, systemLabel, systemOf, tone, uniq } from "./fmt";
 import { Caption, Empty, Held, Section, Stat, TableView } from "./parts";
 
 const MODEL_CARD = blob("docs/learner/MODEL_CARD.md");
@@ -294,7 +294,8 @@ export function Judge({ data }: { data: WfData }) {
         </figcaption>
         <BarList label="The judge against the paper's marks" bars={sentenceBars} markers={marks} />
         <Caption>
-          {dev ? `${cap(dev.condition)}. ` : ""}The paper&apos;s test set differs from ours, so the comparison is indicative.
+          {dev?.byItem?.S ? `${int(dev.byItem.S.n)} English sentence clips from ${int(dev.nChildren)} held-out children, the on-device judge. ` : ""}
+          The paper&apos;s test set differs from ours, so the comparison is indicative.
           {gap != null ? ` ${gap > 0 ? `${points(gap)} short of` : `${points(-gap)} past`} the ${pct(h.fieldBar)} field bar.` : ""}
         </Caption>
       </figure>

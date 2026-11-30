@@ -104,10 +104,9 @@ export function CaptureBench() {
     const q = new URLSearchParams(window.location.search).get("clips");
     const base = saved ?? EMPTY;
     const apply = (clips: string[], source: string) => {
-      setSt((cur) => {
-        const keep = cur.clips.join("\n") === clips.join("\n");
-        return { ...base, clips, source, idx: keep ? Math.min(base.idx, Math.max(0, clips.length - 1)) : 0 };
-      });
+      // the same list as last time keeps its place; a new list starts at its first clip
+      const keep = base.clips.join("\n") === clips.join("\n");
+      setSt({ ...base, clips, source, idx: keep ? Math.min(base.idx, clips.length) : 0 });
       setListText(clips.join("\n"));
     };
     async function fromFile(url: string, source: string) {

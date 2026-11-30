@@ -174,7 +174,8 @@ export function WhyNow() {
           </article>
         ))}
       </div>
-      <p className="wf-p">
+      <p className="wf-note">The three figures above come from search excerpts of the pages linked, checked on 28 Nov 2026.</p>
+      <p className="wf-p wf-terms">
         {FLOW_TERMS.text}{" "}
         {FLOW_TERMS.sources.map((s, i) => (
           <span key={s.url}>
@@ -184,9 +185,8 @@ export function WhyNow() {
             </a>
           </span>
         ))}
-        .
+        , checked on 30 Nov 2026.
       </p>
-      <p className="wf-note">The figures above come from search excerpts of the pages linked, checked on 28 Nov 2026.</p>
     </Section>
   );
 }

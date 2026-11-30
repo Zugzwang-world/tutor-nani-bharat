@@ -50,7 +50,7 @@ export function Hero({ data }: { data: WfData }) {
 
         <div className="wf-stats wf-stats-hero">
           <Stat
-            tone="flow"
+            tone={h.snapSystem === "wispr-flow" ? "flow" : undefined}
             value={pct(h.snapRate)}
             label={<>of misread words written as the right word{snapSys ? ` by ${snapSys}` : " by dictation"}</>}
             sub="The snap rate: the mistake is hidden from the child, the parent and the teacher."

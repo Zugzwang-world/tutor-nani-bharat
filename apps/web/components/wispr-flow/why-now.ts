@@ -21,8 +21,8 @@ export const WHY_NOW: Fact[] = [
   },
   {
     figure: "23.4%",
-    text: "of Class 3 children in rural government schools could read a Class 2 text in ASER 2024 (27.1% across all schools). The summaries do not say in which language.",
-    source: "ASER 2024 (rural), via People's Archive of Rural India and ThePrint",
+    text: "of Class 3 children in rural government schools could read a Class 2 text in the ASER 2024 survey (27.1% across all schools). The summaries do not say in which language.",
+    source: "The ASER 2024 survey (rural), via People's Archive of Rural India and ThePrint",
     url: "https://ruralindiaonline.org/en/library/resource/annual-status-of-education-report-rural-2024",
     how: "excerpt",
   },
