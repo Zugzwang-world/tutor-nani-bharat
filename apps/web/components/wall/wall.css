@@ -602,6 +602,76 @@
   animation: wall-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both, wall-roar 0.5s 0.6s ease-in-out 3 alternate;
 }
 
+/* ---------- TN-03 word card: beside the scene (right, mid-stage), clear of the speaking badge and the timings ---------- */
+.wall-wordcard {
+  position: absolute;
+  z-index: 4;
+  right: 3cqmin;
+  top: calc((100cqh - 15cqmin) / 2);
+  width: min(30cqmin, 26cqw);
+  padding: 2.6cqmin 2.2cqmin 2.4cqmin;
+  border-radius: 3.2cqmin;
+  border: 0.45cqmin solid #f29a0e;
+  background: rgba(29, 26, 46, 0.92);
+  box-shadow: 0 1.4cqmin 4cqmin rgba(0, 0, 0, 0.45);
+  text-align: center;
+  transform: translateY(-50%);
+  animation: wall-wordcard-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.wall-wordcard[data-verdict="correct"] {
+  border-color: #1f9d55;
+}
+
+.wall-wordcard[data-verdict="wrong"] {
+  border-color: #2f7de1; /* never red: "say it with Nani", not "wrong" */
+}
+
+.wall-wordcard p {
+  margin: 0;
+}
+
+.wall-wordcard-stars {
+  display: flex;
+  justify-content: center;
+  gap: 1cqmin;
+  font-size: 6cqmin;
+  line-height: 1;
+}
+
+.wall-wordcard-star {
+  color: rgba(255, 248, 238, 0.18);
+  animation: wall-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.wall-wordcard-star.on {
+  color: #f6c47a;
+  text-shadow: 0 0 2cqmin rgba(242, 154, 14, 0.55);
+}
+
+.wall-wordcard-word {
+  margin-top: 1.6cqmin !important;
+  font-size: min(9cqmin, calc(24cqmin / var(--len) * 1.6));
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff8ee;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0.5cqmin 0 rgba(0, 0, 0, 0.45);
+}
+
+.wall-wordcard-line {
+  margin-top: 1.4cqmin !important;
+  font-size: 2.9cqmin;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #f6c47a;
+}
+
+@keyframes wall-wordcard-in {
+  from { opacity: 0; transform: translate(6cqmin, -50%) scale(0.85); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1); }
+}
+
 /* ---------- chrome: speaking, timings, strip ---------- */
 .wall-speaking {
   position: absolute;

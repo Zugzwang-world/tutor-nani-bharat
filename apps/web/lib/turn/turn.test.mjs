@@ -524,3 +524,141 @@ test("the paw: pressing while Nani talks barges in and listens; cancel() drops t
   await sleep(50);
   assert.equal(f.calls.length, 1, "a cancelled recording is never sent");
 });
+
+// ---------- TN-03: Kid Guard on what a person sees, and Learner Mode alongside the turn ----------
+
+const maskPhone = (s) => s.replace(/\d[\d -]{7,}\d/g, "[phone]");
+const WAV = () => new Blob([new Uint8Array(44 + 3200)], { type: "audio/wav" });
+const MOON_RESULT = {
+  verbatim: "mun",
+  intended: "Moon",
+  checks: [{ target: "Moon", verdict: "close", score: 0.55, heard: "mun", snap: true, hint: "oo lamba: Mooon" }],
+  dictionary: [],
+  engine: "cloud",
+  guard: { flags: [] },
+  ms: 420,
+};
+
+test("Kid Guard: the send and heard log text, the caption and the key-not-set caption all show the masked words", async () => {
+  const heardRaw = JSON.stringify({ t: "heard", text: "mera number 98765 43210" });
+  const f = fakeFetch({ lines: [heardRaw, ...SHORT.slice(1)], gapMs: 5 });
+  const h = setup(f, { deps: { mask: maskPhone } });
+  h.client.say("mera number 98765 43210", "flow");
+  await waitFor(() => !h.client.busy, "the turn to end");
+  assert.equal(f.calls[0].form.get("text"), "mera number 98765 43210", "the server gets his words to screen them itself");
+  const log = h.log();
+  assert.equal(log.find((e) => e.t === "send").text, "mera number [phone]");
+  assert.equal(log.find((e) => e.t === "heard").text, "mera number [phone]");
+  assert.equal(h.stats[0].heard, "mera number [phone]", "the caption at the send");
+  assert.ok(h.stats.every((s) => !/98765/.test(s.heard ?? "")), "no caption ever shows the number");
+  assert.ok(!JSON.stringify(log).includes("98765"), "the page log never holds it");
+
+  const body = { error: "key not set", keys: ["ELEVENLABS_API_KEY"], note: "Key not set: Nani needs ELEVENLABS_API_KEY to talk." };
+  const g = setup(fakeFetch({ respond: () => Response.json(body, { status: 503 }) }), { deps: { mask: maskPhone } });
+  g.client.say("call 9876543210", "typed");
+  await waitFor(() => !g.client.busy, "the turn to end");
+  assert.equal(g.last().heard, "call [phone]");
+  assert.equal(g.last().notice, body.note);
+});
+
+test("Learner Mode never slows Nani: a check that never answers, and the reply plays as fast as with none", async () => {
+  const pending = [];
+  const learner = {
+    cut: () => ({ audio: WAV(), audioSec: 3, speechSec: 1.1 }),
+    check: (req) => {
+      pending.push({ req, at: performance.now() });
+      return new Promise(() => {}); // never answers
+    },
+  };
+  const a = setup(fakeFetch({ lines: FIXTURE, gapMs: 5 }));
+  a.client.say("Moon!", "flow");
+  await waitFor(() => a.tl.includes("bye"), "the plain turn");
+  const firstPlay = (h) => h.log().find((e) => e.t === "play" && e.i === 0).at - h.log().find((e) => e.t === "send").at;
+  const plain = firstPlay(a);
+  const plainSay = a.last().firstSayMs;
+  const b = setup(fakeFetch({ lines: FIXTURE, gapMs: 5 }), { deps: { learner } });
+  b.client.say("Moon!", "flow", { pasteAt: performance.now() - 400 });
+  await waitFor(() => b.tl.includes("bye"), "the turn with a check that never answers");
+  assert.equal(pending.length, 1, "one check, started");
+  const sendAt = b.log().find((e) => e.t === "send").at;
+  const heardAt = b.log().find((e) => e.t === "heard").at;
+  assert.ok(pending[0].at >= heardAt && heardAt >= sendAt, "the check starts at the server's heard, after the request is out");
+  assert.equal(pending[0].req.flowText, "Haan Nani, Mumma ko call karo! Bye Nani!", "flowText is the server's (guarded) heard");
+  assert.equal(b.last().fallback, undefined);
+  assert.ok(b.tl.includes("call:mumma") && b.tl.includes("bye"), "the call and the goodbye still fire");
+  console.log(`# first sentence heard (send to play0): ${plain} ms without Learner Mode, ${firstPlay(b)} ms with a check that never answers; firstSayMs ${plainSay} vs ${b.last().firstSayMs} ms`);
+  assert.ok(Math.abs(firstPlay(b) - plain) < 40, "the same first-sentence time, within timer noise");
+});
+
+test("Learner Mode: a check that answers puts a word card on the wall, logs `learner`, and goes with the next turn once", async () => {
+  const reqs = [];
+  const learner = {
+    cut: () => ({ audio: WAV(), audioSec: 2.4, speechSec: 0.9 }),
+    check: async (req) => {
+      reqs.push(req);
+      await sleep(30);
+      return MOON_RESULT;
+    },
+  };
+  const moonHeard = JSON.stringify({ t: "heard", text: "Moon" });
+  const f = fakeFetch({ lines: [moonHeard, ...SHORT.slice(1)], gapMs: 5 }, { lines: SHORT, gapMs: 5 }, { lines: SHORT, gapMs: 5 });
+  const h = setup(f, { deps: { learner, mask: maskPhone } });
+  h.client.board.showing = { type: "show", emoji: "🌙", word: "Moon", hindi: "chand" }; // the wall shows Moon
+  h.client.say("Moon", "flow", { pasteAt: performance.now() });
+  await waitFor(() => h.log().some((e) => e.t === "learner"), "the check to land");
+  await waitFor(() => !h.client.busy, "the first turn");
+  assert.deepEqual(reqs[0].targets, ["Moon"], "the word on the wall that he said is the target");
+  assert.equal(reqs[0].audio.type, "audio/wav");
+  assert.ok(h.tl.includes("wall:cue:word"), h.tl.join(" "));
+  const ev = h.log().find((e) => e.t === "learner");
+  assert.deepEqual({ ...ev, at: 0 }, { t: "learner", turn: 1, target: "Moon", verdict: "close", heard: "mun", snap: true, ms: ev.ms, engine: "cloud", at: 0 });
+  assert.ok(ev.ms >= 25);
+  assert.equal(f.calls[0].form.get("learner"), null, "nothing to send on the first turn");
+
+  h.client.say("Aur?", "typed");
+  await waitFor(() => f.calls.length === 2 && !h.client.busy, "the second turn");
+  assert.deepEqual(JSON.parse(f.calls[1].form.get("learner")), [{ target: "Moon", verdict: "close", heard: "mun" }]);
+  assert.equal(reqs.length, 1, "a typed line is never checked");
+  h.client.say("Phir?", "typed");
+  await waitFor(() => f.calls.length === 3 && !h.client.busy, "the third turn");
+  assert.equal(f.calls[2].form.get("learner"), null, "sent once: Nani corrects a word only once");
+});
+
+test("Learner Mode on the paw: the cut of its window goes to the check, and audioSec/speechSec go with the turn", async () => {
+  const cuts = [];
+  const reqs = [];
+  const learner = {
+    cut: (w) => {
+      cuts.push(w);
+      return { audio: WAV(), audioSec: 0.3, speechSec: 0.21 };
+    },
+    check: async (req) => {
+      reqs.push(req);
+      return null; // neither judge answered: nothing happens
+    },
+  };
+  const f = fakeFetch({ lines: SHORT, gapMs: 5 });
+  const h = setup(f, { deps: { learner } });
+  h.client.press();
+  await sleep(300);
+  h.client.release();
+  await waitFor(() => !h.client.busy && reqs.length === 1, "the paw turn and its check");
+  assert.equal(cuts.length, 1);
+  assert.equal(cuts[0].source, "paw");
+  assert.ok(cuts[0].to - cuts[0].from >= 280, JSON.stringify(cuts[0]));
+  assert.equal(f.calls[0].form.get("audioSec"), "0.30");
+  assert.equal(f.calls[0].form.get("speechSec"), "0.21");
+  assert.equal(reqs[0].audio.type, "audio/wav", "the trimmed shadow cut, not the webm");
+  assert.ok(!h.tl.includes("wall:cue:word"));
+  assert.ok(!h.log().some((e) => e.t === "learner"));
+
+  // No shadow buffer: the paw's own recording is checked, and audioSec is its held time.
+  const reqs2 = [];
+  const g = setup(fakeFetch({ lines: SHORT, gapMs: 5 }), { deps: { learner: { cut: () => null, check: async (r) => (reqs2.push(r), null) } } });
+  g.client.press();
+  await sleep(300);
+  g.client.release();
+  await waitFor(() => !g.client.busy && reqs2.length === 1, "the paw turn");
+  assert.equal(await reqs2[0].audio.text(), "fake-opus");
+  assert.ok(Number(g.tl.length) > 0);
+});

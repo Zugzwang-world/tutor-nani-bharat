@@ -20,8 +20,13 @@ import {
   SoundScene,
   SpellScene,
   ThinkingScene,
+  WordCard,
   type SpellBoard,
 } from "./scenes";
+
+type WordCue = Extract<Cue, { type: "word" }>;
+/** The word card stays this long (Nani's correction usually comes on her next turn), or until the next card. */
+const WORD_MS = 14_000;
 
 type BaseCue = Exclude<Cue, { type: "spell" } | { type: "tile" } | { type: "sound" } | { type: "bye" } | { type: "word" }>;
 
@@ -61,7 +66,7 @@ function reduce(s: WallState, a: Action): WallState {
     case "cue": {
       const c = a.cue;
       if (c.type === "bye") return s; // the page closes the session; the wall shows nothing for it
-      if (c.type === "word") return s; // TN-03: the word card is drawn by lane L3; until then the wall ignores it
+      if (c.type === "word") return s; // TN-03: the word card has its own slot (an overlay), never the view
       const n = s.n + 1;
       const next = { ...s, thinking: false, n };
       switch (c.type) {
@@ -117,6 +122,9 @@ const DEMO_STEPS: (string | "idle" | "thinking")[] = [
   "[[sound lion]]",
   "[[song]]",
   "[[call mumma]]",
+  "[[spell MOON 1 M S T]]",
+  "word:Moon:close", // TN-03: the word card beside the spelling board
+  "word:Mango:correct",
 ];
 
 const IDLE_AFTER_MS = 120_000;
@@ -185,6 +193,8 @@ export default function Wall({ bus, contained = false }: { bus?: WallBus; contai
   const [timings, setTimings] = useState<TurnTimings | null>(null);
   const [live, setLive] = useState(false);
   const [tapped, setTapped] = useState(false);
+  const [word, setWord] = useState<{ key: number; cue: WordCue } | null>(null);
+  const wordSeq = useRef(0);
   const demoRef = useRef(false);
   const rootRef = useRef<HTMLElement>(null);
   const stickersRef = useRef<string[]>([]);
@@ -210,6 +220,11 @@ export default function Wall({ bus, contained = false }: { bus?: WallBus; contai
   const pending = useRef<{ timer: ReturnType<typeof setTimeout>; cue: Cue }[]>([]);
   const onCue = useCallback(
     (cue: Cue) => {
+      // TN-03: a Learner Mode word card goes straight to its own slot, beside the scene; it never waits in the queue.
+      if (cue.type === "word") {
+        if (typeof cue.target === "string" && cue.target.trim()) setWord({ key: ++wordSeq.current, cue });
+        return;
+      }
       if (cue.type === "sound" || demoRef.current) return applyCue(cue);
       const now = performance.now();
       const at = Math.max(now, freeAt.current);
@@ -269,7 +284,10 @@ export default function Wall({ bus, contained = false }: { bus?: WallBus; contai
       const st = DEMO_STEPS[i % DEMO_STEPS.length];
       if (st === "idle") dispatch({ t: "idle" });
       else if (st === "thinking") dispatch({ t: "thinking", on: true });
-      else parseMarkers(st).cues.forEach(onCue);
+      else if (st.startsWith("word:")) {
+        const [, target, verdict] = st.split(":");
+        onCue({ type: "word", target, verdict: verdict as WordCue["verdict"] });
+      } else parseMarkers(st).cues.forEach(onCue);
       i++;
     };
     step();
@@ -355,6 +373,14 @@ export default function Wall({ bus, contained = false }: { bus?: WallBus; contai
     return () => clearTimeout(id);
   }, [s.flash]);
 
+  // The word card leaves by itself (a newer card replaces it at once).
+  useEffect(() => {
+    if (!word) return;
+    const key = word.key;
+    const id = setTimeout(() => setWord((w) => (w?.key === key ? null : w)), demoRef.current ? 6000 : WORD_MS);
+    return () => clearTimeout(id);
+  }, [word]);
+
   // After a long quiet spell, go back to the calm scene.
   useEffect(() => {
     if (s.view.kind === "idle" || s.thinking || demoRef.current) return;
@@ -427,6 +453,8 @@ export default function Wall({ bus, contained = false }: { bus?: WallBus; contai
       <div className="wall-stage">
         <Stage k={sceneKey}>{scene}</Stage>
       </div>
+
+      {word && <WordCard key={word.key} cue={word.cue} />}
 
       {s.speaking && (
         <div className="wall-speaking" aria-hidden>

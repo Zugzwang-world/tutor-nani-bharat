@@ -166,15 +166,15 @@ export function useToy(opts: { bus?: WallBus } = {}) {
 
   /** Aarav's words from Nani's line box (Flow's dictation, or a typed line): the same path as a spoken turn. */
   const say = useCallback(
-    (text: string, source: TurnSource = "typed") => {
+    (text: string, source: TurnSource = "typed", opts?: { pasteAt?: number }) => {
       if (!text.trim() || call.active()) return;
       // An open recording would send a second turn on the next tap (two brain requests, overlapping audio): drop it.
       if (talk.recording()) talk.cancel();
       clearCap();
       openSession();
-      if (awakeRef.current) return talk.say(text, source);
+      if (awakeRef.current) return talk.say(text, source, opts);
       // Words first also wake Nani (Enter or Flow's paste is a user gesture), then she hears the line.
-      guardWake(() => talk.say(text, source));
+      guardWake(() => talk.say(text, source, opts));
     },
     [call, clearCap, guardWake, openSession, talk],
   );
