@@ -1,0 +1,31 @@
+/* Chapter 2, Meet Nani: the plush beside a slider of four motion cards. Prefix sc2-. */
+.sc2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 22px; align-items: center; }
+.sc2 > p { grid-column: 1 / -1; }
+.sc2-nani { display: grid; justify-items: center; gap: 10px; }
+.sc2[data-active="true"] .sc2-plush { animation: sc2-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes sc2-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+.sc2-says { font: 600 13px/1.2 var(--sty-font-mono); color: var(--sty-nani); background: var(--sty-nani-soft); border: 1px solid color-mix(in srgb, var(--sty-nani) 40%, var(--sty-line)); padding: 6px 10px; border-radius: 12px; max-width: 150px; text-align: center; }
+.sc2-says span { display: inline-block; animation: sc2-pop 0.4s ease both; }
+@keyframes sc2-pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.sc2-slider { min-width: 0; overflow: hidden; display: block; }
+.sc2-track { min-width: 0; }
+.sc2-dots { margin-top: 12px; }
+.sc2-track { display: flex; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.sc2-card { position: relative; flex: 0 0 100%; min-width: 0; min-height: 200px; display: grid; align-content: start; gap: 10px; overflow: hidden; }
+.sc2-glyph { display: inline-grid; place-items: center; min-width: 54px; height: 54px; padding: 0 10px; border-radius: 14px; background: var(--sty-nani-soft); color: var(--sty-nani); font: 700 22px/1 var(--sty-font-head); justify-self: start; }
+.sc2-card[data-on="true"] .sc2-glyph { animation: sc2-pop 0.5s ease both; }
+.sc2-card h3 { font: 800 clamp(22px, 2vw, 30px)/1.1 var(--sty-font-head); }
+.sc2-card p { color: var(--sty-muted); font-size: 17px; }
+.sc2-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--sty-nani); transform-origin: 0 50%; animation: sc2-time 3.6s linear forwards; }
+@keyframes sc2-time { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sc2-dots { display: flex; gap: 8px; }
+.sc2-dots button { all: unset; cursor: pointer; width: 28px; height: 8px; border-radius: 4px; background: var(--sty-line); }
+.sc2-dots button[aria-selected="true"] { background: var(--sty-nani); }
+
+@media (max-width: 767px) {
+  .sc2 { grid-template-columns: minmax(0, 1fr); }
+  .sc2-nani { grid-auto-flow: column; justify-content: start; align-items: center; }
+  .sc2-plush { width: 86px; height: auto; }
+  .sc2-card { min-height: 170px; }
+}

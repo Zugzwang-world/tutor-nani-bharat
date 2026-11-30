@@ -1,0 +1,72 @@
+/* The one-minute pitch. Prefix sp-. Transform and opacity only; the scene that is on fades in. */
+.sp { display: grid; gap: 10px; }
+.sp-stage { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #1f1b16; box-shadow: 0 30px 60px -36px rgb(31 27 22 / 0.7); }
+.sp-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.sp-scene[data-on="true"] { opacity: 1; pointer-events: auto; }
+.sp-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgb(255 250 242 / 0.12); }
+.sp-progress i { display: block; height: 100%; width: 100%; background: var(--sty-nani); transform-origin: 0 50%; transform: scaleX(0); animation: sp-fill linear forwards; }
+@keyframes sp-fill { to { transform: scaleX(1); } }
+
+.sp-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sp-play { all: unset; cursor: pointer; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--sty-ink); font: 600 12px/1 var(--sty-font-mono); }
+.sp-dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-dots button { all: unset; cursor: pointer; display: block; width: 22px; height: 6px; border-radius: 3px; background: var(--sty-line); transition: background-color 0.2s ease; }
+.sp-dots button[aria-current="step"] { background: var(--sty-nani); }
+.sp-len { margin-left: auto; font: 500 12px/1 var(--sty-font-mono); color: var(--sty-muted); }
+
+/* the hook's two drawn scenes */
+.sp-hook { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: 5%; padding: 5% 6%; background: #ece4d6; color: var(--sty-ink); }
+.sp-hook-draw { position: relative; height: 100%; display: grid; place-items: center; filter: grayscale(1); }
+.sp-hook-copy { display: grid; gap: 12px; justify-items: start; }
+.sp-hook-title { font: 800 clamp(20px, 3.2vw, 46px)/1.04 var(--sty-font-head); letter-spacing: -0.02em; }
+.sp-hook-sub { font-size: clamp(12px, 1.2vw, 17px); line-height: 1.45; color: var(--sty-muted); max-width: 44ch; }
+
+.sp-phone { position: relative; width: min(56%, 200px); aspect-ratio: 9 / 18; border-radius: 22px; border: 6px solid #3b352e; background: #d7d0c4; overflow: hidden; }
+.sp-feed { display: grid; gap: 6px; padding: 6px; }
+.sp-tile { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; background: #a9a196; }
+.sp-tile i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-40%, -50%); border-left: 12px solid #ece4d6; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.sp-hook[data-run="true"] .sp-feed { animation: sp-scroll 6s linear infinite; }
+@keyframes sp-scroll { from { transform: translateY(0); } to { transform: translateY(-45%); } }
+.sp-word { position: absolute; left: 0; font: 600 13px/1 var(--sty-font-mono); color: #3b352e; background: #ece4d6; padding: 3px 6px; border-radius: 4px; opacity: 0; transform: translateX(-30%); }
+.sp-hook[data-run="true"] .sp-word { animation: sp-drift 5.4s ease-in-out infinite; }
+@keyframes sp-drift { 0% { opacity: 0; transform: translateX(-30%); } 20% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(180%); } }
+.sp-deaf { position: absolute; right: 8px; bottom: 8px; font-size: 18px; }
+
+.sp-settings { position: relative; width: min(86%, 300px); display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #f3efe8; border: 1px solid #c9c1b4; font-size: clamp(11px, 1.05vw, 14px); }
+.sp-set-h { font: 700 1.15em/1.2 var(--sty-font-head); margin-bottom: 2px; }
+.sp-set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: #e7e1d6; }
+.sp-set-row b { font-weight: 600; color: #4a4239; }
+.sp-switch { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #a9a196; }
+.sp-switch i { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.sp-hook[data-run="true"] .sp-switch i { animation: sp-flip 3.2s ease-in-out infinite; }
+@keyframes sp-flip { 0%, 45% { transform: translateX(0); } 55%, 100% { transform: translateX(16px); } }
+.sp-cursor { position: absolute; right: 10%; bottom: 6%; font-size: 20px; color: #1f1b16; transform: rotate(-120deg); }
+.sp-hook[data-run="true"] .sp-cursor { animation: sp-point 3.2s ease-in-out infinite; }
+@keyframes sp-point { 0%, 30% { transform: translate(30px, 30px) rotate(-120deg); } 50%, 100% { transform: translate(0, 0) rotate(-120deg); } }
+
+/* the third scene: the promise, in Nani's colours */
+.sp-bold { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5%; padding: 5% 7%; background: var(--sty-paper); }
+.sp-bold-plush { flex: none; width: clamp(80px, 16vw, 170px); height: auto; }
+.sp-bold-line { font: 800 clamp(20px, 3.3vw, 48px)/1.06 var(--sty-font-head); letter-spacing: -0.02em; color: var(--sty-ink); }
+.sp-bold-1 { margin-top: 10px; color: var(--sty-nani); }
+.sp-scene[data-on="true"] .sp-bold-line { animation: sp-rise 0.7s ease both; }
+.sp-scene[data-on="true"] .sp-bold-1 { animation-delay: 0.5s; }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* the montage of stills */
+.sp-still { position: absolute; inset: 0; margin: 0; background: #1f1b16; }
+.sp-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-scene[data-on="true"] .sp-still img { animation: sp-ken 5.5s ease-out both; }
+@keyframes sp-ken { from { transform: scale(1.06); } to { transform: scale(1); } }
+.sp-still figcaption { position: absolute; left: 4%; right: 4%; bottom: 7%; display: grid; gap: 6px; justify-items: start; }
+.sp-still .sty-kicker { background: var(--sty-card); padding: 4px 8px; border-radius: 6px; }
+.sp-still-cap { font: 700 clamp(15px, 2.2vw, 30px)/1.2 var(--sty-font-head); color: #fffaf2; background: rgb(31 27 22 / 0.82); padding: 8px 14px; border-radius: 10px; max-width: 32ch; }
+
+@media (max-width: 767px) {
+  .sp-hook { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); padding: 4%; gap: 4%; }
+  .sp-hook-sub { display: none; }
+  .sp-hook .sty-chip { font-size: 10px; padding: 3px 6px; }
+  .sp-phone { border-width: 4px; border-radius: 14px; }
+  .sp-word { font-size: 10px; }
+  .sp-len { display: none; }
+}
