@@ -6,8 +6,8 @@
 //   personal details (child): Indian mobile numbers, emails (also spoken: "at the rate … dot com"), a PIN code next
 //     to an address word, house and lane numbers -> "[phone]", "[email]", "[address]"
 //   hallucination (child): text on a near-silent clip (dropped), known speech-to-text boilerplate (removed), a phrase
-//     of 2 or more words repeated 3 or more times in a row (kept once), more than 4.5 words per second of detected
-//     speech (cut to 3 words per second: a model's hallucination runs on after the real words)
+//     of 2 or more words repeated 3 or more times in a row (kept once), 4 or more words at more than 4.5 words per
+//     second of detected speech (cut to 3 words per second: a model's hallucination runs on after the real words)
 //   the word list (child and Nani): crude and abusive words and phrases in Hindi, English and Hinglish, both scripts,
 //     with spellings and mishearings, kept only as hashes in guard-words.json (FNV-1a 64-bit of the salt plus the
 //     token's skeleton; 1-, 2- and 3-word sequences); censored tokens (letters with asterisks); masked "***". A token one edit away
@@ -27,6 +27,7 @@ export interface GuardOptions {
 export const RATE_MAX = 4.5; // words per second of detected speech
 export const RATE_KEEP = 3; // words per second kept when the rate check trips
 export const SILENT_SEC = 0.25; // less detected speech than this: any text is a hallucination
+export const RATE_MIN_WORDS = 4; // the rate check needs at least this many words (a short "see you" on a short clip is not one)
 
 // ---------- the skeleton and the hash (the twin must match byte for byte) ----------
 
@@ -245,7 +246,7 @@ function hallucination(text: string, o: GuardOptions, flags: GuardFlag[]): strin
     flag(flags, "hallucination", "repeat-3x");
     t = rep;
   }
-  if (o.speechSec != null && o.speechSec > 0 && countWords(t) / o.speechSec > RATE_MAX) {
+  if (o.speechSec != null && o.speechSec > 0 && countWords(t) >= RATE_MIN_WORDS && countWords(t) / o.speechSec > RATE_MAX) {
     flag(flags, "hallucination", "rate-over-4.5-wps");
     t = t.split(/\s+/).filter(Boolean).slice(0, Math.max(1, Math.ceil(o.speechSec * RATE_KEEP))).join(" ");
   }
