@@ -7,7 +7,7 @@
 
 Nani is an AI grandma who teaches Indian children aged 5 to 8 English through their home language, Hindi mixed with English, by voice and play. Parents guide her through a group chat with her AI agents, not through settings. Wispr Flow is her ears: the child speaks, Flow types his words into Nani's line box, and Nani answers. Built for Build for Bharat, Round 2 (Scaler × Wispr Flow), theme: Inclusive education.
 
-**[Live stage](https://tutor-nani-bharat.vercel.app/stage)** · **[Parents' chat](https://tutor-nani-bharat.vercel.app/)** · **[Tech pitch](https://tutor-nani-bharat.vercel.app/pitch.html)**
+**[The story](https://tutor-nani-bharat.vercel.app/story)** · **[Live stage](https://tutor-nani-bharat.vercel.app/stage)** · **[Parents' chat](https://tutor-nani-bharat.vercel.app/)** · **[Tech pitch](https://tutor-nani-bharat.vercel.app/pitch.html)**
 
 ![The stage: Nani and the wall on the left; the parents' group chat, the five agent files and the jobs board on the right](docs/assets/stage.png)
 
