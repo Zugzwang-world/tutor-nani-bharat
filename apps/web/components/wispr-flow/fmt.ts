@@ -12,6 +12,19 @@ export function pct(v: number | null | undefined, digits = 0): string | null {
   const d = v !== 0 && Math.abs(v) < 0.1 ? Math.max(digits, 1) : digits;
   return `${new Intl.NumberFormat("en", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(v * 100)}%`;
 }
+/** Strips run-internal references from sentences the JSON carries (brief ids, lane names, file paths). */
+export function publicText(s: string): string {
+  return s
+    .replace(/\s*\([^()]*\bTN-\d+[A-Z]?\b[^()]*\)/g, "")
+    .replace(/\bTN-\d+[A-Z]?(?:\s+C\d+)?\b/g, "today's plan")
+    .replace(/\bL\d+'s\s+/g, "the ")
+    .replace(/content\/[\w./-]+/g, "the shared test cases")
+    .replace(/~\/[\w./-]+/g, "the stage Mac");
+}
+/** How a score sits beside a reference: within 2 points is "on par with", never "beats". */
+export function parity(diff: number): string {
+  return Math.abs(diff) <= 0.02 ? "on par with" : diff > 0 ? "above" : "below";
+}
 /** A clean top for a share axis: 0.1, 0.2, 0.25, 0.5 or 1. */
 export function shareMax(values: (number | null | undefined)[]): number {
   const m = Math.max(0, ...values.filter((v): v is number => v != null && Number.isFinite(v)));

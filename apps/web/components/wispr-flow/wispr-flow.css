@@ -883,10 +883,10 @@
   color: var(--wf-ink-2);
   font-size: 13px;
 }
-.wf-heat tbody th {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.wf-heat tbody th .wf-bar-key,
+.wf-results tbody th .wf-bar-key {
+  display: inline-block;
+  margin-right: 8px;
 }
 .wf-heat-cell {
   text-align: center;
@@ -1005,10 +1005,22 @@
   color: var(--wf-muted);
 }
 .wf-results tbody th {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   white-space: nowrap;
+}
+/* the name column stays put while the numbers scroll sideways on a phone */
+.wf-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--wf-surface);
+}
+.wf-swipe {
+  display: none;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--wf-flow);
+  text-align: right;
 }
 .wf-results td strong {
   font-size: 17px;
@@ -1144,6 +1156,12 @@
   margin: 4px 0 0;
   color: var(--wf-ink-2);
   font-size: 15px;
+}
+.wf-hyp-note {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--wf-ink);
 }
 .wf-device {
   display: grid;
@@ -1573,6 +1591,23 @@
 }
 
 @media (max-width: 640px) {
+  .wf-swipe {
+    display: block;
+  }
+  .wf-heat .wf-sticky,
+  .wf-results .wf-sticky {
+    width: 110px;
+    min-width: 110px;
+    max-width: 110px;
+    white-space: normal;
+    font-size: 12.5px;
+    line-height: 1.25;
+    box-shadow: 2px 0 0 var(--wf-grid);
+  }
+  .wf-heat .wf-sticky .wf-tag,
+  .wf-results .wf-sticky .wf-tag {
+    margin-left: 0;
+  }
   .wf-page {
     font-size: 16px;
   }

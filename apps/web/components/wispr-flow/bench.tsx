@@ -71,6 +71,9 @@ export function KidBench({ data }: { data: WfData }) {
   const order = useMemo(() => new Map(bench.systems.map((s, i) => [s.id, i])), [bench.systems]);
   const sorted = [...cut].sort((a, b) => (order.get(a.system) ?? 99) - (order.get(b.system) ?? 99));
   const snapMax = shareMax(sorted.map((r) => r.snapRate));
+  const oursSnap = sorted.find((r) => tone(systemOf(bench, r.system)) === "ours")?.snapRate ?? null;
+  const baseSnap = sorted.find((r) => r.system.startsWith("whisper-") && r.system.endsWith("-hf"))?.snapRate ?? null;
+  const oursSnapsMore = oursSnap != null && baseSnap != null && oursSnap > baseSnap;
 
   const tipFor = (r: BenchRow) => (
     <>
@@ -151,7 +154,7 @@ export function KidBench({ data }: { data: WfData }) {
       <div className="wf-chart-pair">
         <figure className="wf-chart">
           <figcaption className="wf-chart-title">
-            Exact match on correct readings
+            Exact match on correct readings, {SET_LABEL[clipSet]}
             <span className="wf-chart-sub">Higher is better: he read it right, and the system wrote it right.</span>
           </figcaption>
           {sorted.length ? <BarList label="Exact match by system" bars={barsOf((r) => r.exact)} /> : <Empty>No system has run on this cut yet.</Empty>}
@@ -160,10 +163,13 @@ export function KidBench({ data }: { data: WfData }) {
 
         <figure className="wf-chart">
           <figcaption className="wf-chart-title">
-            Snap rate on misreads
+            Snap rate on misreads, {SET_LABEL[clipSet]}
             <span className="wf-chart-sub">
               Lower is better for a learner: the share of misreads written as the word on the card.
               {snapMax < 1 ? ` Bars run from 0 to ${pct(snapMax)}.` : ""}
+              {oursSnapsMore
+                ? " Our Kid ASR head snaps more than base Whisper: fine-tuning on correct readings teaches it to write the word he meant. That is why the Learner Judge exists."
+                : ""}
             </span>
           </figcaption>
           {sorted.length ? <BarList label="Snap rate by system" bars={barsOf((r) => r.snapRate)} max={snapMax} /> : <Empty>No system has run on this cut yet.</Empty>}
@@ -197,7 +203,8 @@ export function KidBench({ data }: { data: WfData }) {
             max={heatMetric === "snap" ? heatSnapMax : 1}
             rows={heatSystems.map((id) => {
               const s = systemOf(bench, id);
-              return { key: id, label: s?.label ?? id, tone: tone(s), tag: s?.indicative ? "indicative" : undefined };
+              const l = splitLabel(s?.label ?? id);
+              return { key: id, label: l.name, sub: l.detail, tone: tone(s), tag: s?.indicative ? "indicative" : undefined };
             })}
             cols={heatItems.map((i) => ({ key: i, label: ITEM_LABEL[i] }))}
             cell={(sys, it) => {

@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DATA = Path(os.environ.get("DATA", "/Users/hrishikesh/code/tutor-nani-bharat-data"))
+DATA = Path(os.environ.get("DATA", str(Path.home() / "code" / "tutor-nani-bharat-data")))
 ROWS = DATA / "runs" / "cloud-features.jsonl"
 OUT = REPO / "content" / "learner-judge.json"
 FA_MAX = 0.05

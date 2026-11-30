@@ -81,14 +81,14 @@ On 791 clean transcripts (clean by construction: 739 whisper-small-hf transcript
 
 <!-- source: content/wispr-bench.json → guard.latencyMs; one sentence -->
 <!-- numbers:guard-latency -->
-The synchronous checks take a median of 0.01 ms (p90 0.066 ms) per text.
+The synchronous checks take a median of 0.008 ms (p90 0.048 ms) per text.
 <!-- /numbers:guard-latency -->
 
 In the replay of held-out children, what Kid Guard flagged, by kind:
 
 <!-- source: content/learner-engine.json → guardFlags; one sentence -->
 <!-- numbers:guard-flags -->
-On real model output (every system's transcripts of the test children, leaving out the clean-by-construction set), Kid Guard raised 12 crude, 1,116 hallucination, 0 personal, 39 borderline, 0 topic flags: catches, not false alarms; the hallucination flags spot-checked were real repetition loops.
+On real model output (every system's transcripts of the test children, leaving out the clean-by-construction set), Kid Guard raised 14 crude, 1,296 hallucination, 0 personal, 52 borderline, 0 topic flags: catches, not false alarms; the hallucination flags spot-checked were real repetition loops.
 <!-- /numbers:guard-flags -->
 
 ## Limits
