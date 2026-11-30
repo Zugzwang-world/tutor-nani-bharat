@@ -91,6 +91,52 @@ Wispr Flow is the one narrow use case this build is made for: Nani's ears, and t
 - **Not yet verified.** Whether Chrome reports Flow's paste as a paste event (the page reads the input type and falls back to a short poll); how Hinglish writes one-word English lines such as "M!"; and how Flow hears a child aged 5 to 8. The `/stage?flowlog` panel logs every insertion for the founder's voice test, and real-child sessions are planned ([docs/users/](docs/users/)).
 - **Round 3 ideas, not built or tested.** A Flow API adapter on the server, so a browser would not need the desktop app (the API needs Wispr's approval for an organisation, so it stays dormant without a key); Memory reading the parents' Flow notes through Flow's MCP server; Notetaker bringing a parents' conversation into the chat.
 
+## Learner Mode for Wispr Flow
+
+A dictation tool answers "what did he say?" and fixes it. A child learning English needs a different question answered: did he say the word he was trying to say? Flow writes "Moon" when he said "mun", and a teacher needs to know he said "mun". **Learner Mode** is what Wispr Flow could put in its product to win India's children who are learning English from their home language, and Nani is the first app on it. It measures how often a dictation tool hides a child's mistake (the **snap rate**), runs a model that answers the question from the audio, and screens what a child's speech turns into before anyone sees it. A research prototype, shown on its own screen at `/wispr-flow` (the payoff after the live demo). Method, results and limits: [docs/learner/](docs/learner/); how it works: [docs/spec/learner-mode.md](docs/spec/learner-mode.md).
+
+**The five pieces.**
+
+1. **Kid Bench:** a benchmark on real Indian children reading English letters, first words and sentences, and Hindi letters and words, across OpenAI Whisper, the Vaani Hindi Whisper, ElevenLabs Scribe and an indicative Wispr Flow sample ([BENCH.md](docs/learner/BENCH.md)).
+2. **The Kid Learner Model:** OpenAI Whisper small (<!--n:LEARNER_MODEL_BASE-->openai/whisper-small<!--/n-->) with two heads: Kid ASR, a LoRA fine-tune that hears what a child meant, and the Learner Judge, which checks the target word against the audio and says correct, close or wrong. It runs on device, on the stage Mac ([MODEL_CARD.md](docs/learner/MODEL_CARD.md)).
+3. **Kid Guard:** crude words, invented text and personal details screened before anyone sees them, and on Nani's own replies ([GUARD.md](docs/learner/GUARD.md)).
+4. **The Learner Mode API and the data engine:** `POST /api/learner` in the cloud and the same contract on the Mac at `127.0.0.1:8765`; word profiles per child that improve with use, and a replay of held-out children to show it at scale.
+5. **Nani and `/wispr-flow`:** Nani corrects a word gently, once, with the audio as evidence ("Mooon, mere saath bolo"), and the screen shows all of the above.
+
+**The numbers.** Held-out children from a public dataset, in classes 1 to 3 (which stand for ages 5 to 8; no exact ages are claimed). Each is written by the bench into `content/*.json` and copied here by `node scripts/wispr/numbers.mjs`; a value not yet measured says "pending".
+
+| What | Result |
+|---|---|
+| Bench size | <!--n:LEARNER_TEST_CHILDREN-->pending<!--/n--> held-out children, <!--n:LEARNER_TEST_CLIPS-->pending<!--/n--> clips |
+| Snap rate, a dictation system on misread clips (<!--n:LEARNER_SNAP_SYSTEM-->pending<!--/n-->) | <!--n:LEARNER_SNAP_RATE-->pending<!--/n--> |
+| The Wispr Flow sample (indicative, played through a speaker) | <!--n:LEARNER_FLOW_SAMPLE-->sample pending (a founder step)<!--/n--> |
+| The Learner Judge, English sentences, test children | accuracy <!--n:LEARNER_JUDGE_ACC-->pending<!--/n-->, balanced accuracy <!--n:LEARNER_JUDGE_BAL_ACC-->pending<!--/n--> |
+| ... against the dataset paper's <!--n:LEARNER_PAPER_BASELINE-->86%<!--/n--> (a different test) | <!--n:LEARNER_JUDGE_VS_PAPER-->pending<!--/n-->; <!--n:LEARNER_JUDGE_GAP_TO_BAR-->pending<!--/n--> from the <!--n:LEARNER_FIELD_BAR-->95%<!--/n--> the paper says field use needs |
+| The judge's false alarms, and misreads it caught | <!--n:LEARNER_FALSE_ALARM-->pending<!--/n--> of correct readings judged wrong; <!--n:LEARNER_MISREADS_CAUGHT-->pending<!--/n--> of misreads caught |
+| Kid Guard, on our own red-team set and on clean transcripts | catches <!--n:LEARNER_GUARD_CATCH-->pending<!--/n-->; false alarms <!--n:LEARNER_GUARD_FALSE_ALARM-->pending<!--/n--> |
+| On device, per clip | <!--n:LEARNER_ONDEVICE_MS-->pending<!--/n--> |
+| A replay of held-out children from a public dataset | <!--n:LEARNER_ENGINE_CHILDREN-->pending<!--/n--> children, <!--n:LEARNER_ENGINE_WORDS-->pending<!--/n--> words checked, <!--n:LEARNER_ENGINE_CAUGHT-->pending<!--/n--> mistakes caught, <!--n:LEARNER_ENGINE_HIDDEN-->pending<!--/n--> of them hidden by dictation |
+| Hypotheses (written before training) | H1 the Kid ASR head beats base Whisper small: <!--n:LEARNER_H1-->pending<!--/n-->. H2 the judge beats "his text equals the prompt": <!--n:LEARNER_H2-->pending<!--/n-->. H3 snap rates reported: <!--n:LEARNER_H3-->pending<!--/n-->. H4 Kid Guard on the red-team set: <!--n:LEARNER_H4-->pending<!--/n-->. H5 (stretch) per-child gains: <!--n:LEARNER_H5-->pending<!--/n--> |
+
+The paper's 86% is a different test from ours (it tells whether a child is at sentence level, from a commercial service's transcript, on a split the paper does not state), so the comparison is for reference and is not like for like. All of this is on one dataset, with the examiner's mark as the only truth on a misread clip; the limits are in [BENCH.md](docs/learner/BENCH.md) and the model card.
+
+**Run it.** One command reruns everything, from the manifest to the numbers:
+
+```bash
+uv run scripts/learner/run.py all
+node scripts/wispr/numbers.mjs   # copies the numbers into this page and the deck
+```
+
+The stages can also run on their own. The on-device service for the demo is `uv run scripts/learner/serve.py` (it answers at `http://127.0.0.1:8765/check`); the page reaches it from `pnpm dev`, and from the production page Chrome may block or ask, in which case the cloud judge answers.
+
+**The data.** The licence requires this credit line wherever the numbers show:
+
+> <!--n:LEARNER_CREDIT-->Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0.<!--/n-->
+
+The ASER dataset is at https://github.com/PrathamOrg/ASER-Dataset; its licence is CC BY-NC-SA 4.0 (non-commercial, credit, share-alike), and it asks to be cited as D. Agarwal, J. Gupchup and N. Baghel, "A Dataset for Measuring Reading Levels In India At Scale", ICASSP 2020, DOI 10.1109/ICASSP40776.2020.9053380. **No audio is in this repo,** and none is played on any page: the clips, the manifest (which carries device IDs) and the trained weights stay on the stage Mac in a folder outside the repo, off git and off Vercel. The numbers and the code are here. Wispr Flow would retrain with the same recipe on its own consented data ([model card](docs/learner/MODEL_CARD.md)).
+
+**For Wispr Flow, an honest note on age.** Flow's consumer terms set the minimum age at 13 in the United States and 16 elsewhere, and its business terms say the service is not for children under 13 (read on 30 Nov 2026, [docs/LOOKUPS.md](docs/LOOKUPS.md)). So a child of 5 to 8 cannot hold a Flow account today. What we propose, a Learner Mode switch and a profile for a child held by a parent, needs Flow to change its terms. See the "For Wispr Flow" section of [BENCH.md](docs/learner/BENCH.md).
+
 ## Run it yourself
 
 ### With Docker, no keys (one command)
@@ -205,6 +251,7 @@ Sized in children, not rupees (we have no pricing). Three circles, from the wide
 - Nani's voice is an ElevenLabs library voice ("Dulari Didi") standing in for the family's own grandma, whose voice is not cloned yet.
 - In the vision Nani lives in a soft toy and the wall is a projector or TV that belongs to it. This build has no hardware: the child's side runs in the browser (`/toy`, `/home-base`, and both together on `/stage`).
 - The earlier weeks in the progress report are sample history; today is live.
+- Learner Mode for Wispr Flow is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: its weights stay on the stage Mac, its Wispr Flow sample is pending until the founder runs it (and is only indicative when it is), and Flow's own terms do not allow an account for a child of 5 to 8 (see the section above).
 - Flow has not yet been tested with a child's voice or with Hinglish one-word lines. The founder's voice test and the real-child sessions come first; the paw is the fallback if Flow cannot carry a child (DECISIONS 45).
 
 ## Built with Claude Code and Wispr Flow
@@ -219,8 +266,8 @@ The founder dictates his work to Claude Code through Wispr Flow, so the product 
 | [`content`](content) | All demo content: settings, models and voice (`demo.config.json`), the seed files and chat (`seed.json`), the sample progress history, the pre-made audio list, the agent profiles, and the kid-word list for Flow's Dictionary (`kid-words.json`). |
 | [`agent/templates`](agent/templates) | One-line first sketches of the five files; the live versions come from `content/seed.json`. |
 | [`supabase`](supabase) | The baseline migration (five tables, the public `audio` bucket, Realtime) and the project config. |
-| [`scripts`](scripts) | `audio/` makes the pre-made audio, `progress/` writes the sample history, `selftest/` runs the stage script against a live URL; `wispr/` writes Flow's two import files and fills the README's numbers; `deck/` and `video/` build the submission deck and video. |
-| [`docs`](docs) | How it works ([spec/](docs/spec/)), the contracts, checked facts, the pitch brief, self-test results, the Flow files and suggestions ([wispr/](docs/wispr/)), the real-user kit ([users/](docs/users/)), the deck and video plans, and the thinking partner's notes. |
+| [`scripts`](scripts) | `audio/` makes the pre-made audio, `progress/` writes the sample history, `selftest/` runs the stage script against a live URL; `wispr/` writes Flow's two import files and fills the README's numbers; `learner/` is Learner Mode's data, bench, training and on-device service (`run.py all`); `deck/` and `video/` build the submission deck and video. |
+| [`docs`](docs) | How it works ([spec/](docs/spec/)), the contracts, checked facts, the pitch brief, self-test results, the Flow files and suggestions ([wispr/](docs/wispr/)), Learner Mode's model card, bench and guard ([learner/](docs/learner/)), the real-user kit ([users/](docs/users/)), the deck and video plans, and the thinking partner's notes. |
 | [`.claude`](.claude) | The Claude Code setup: the expert agent, commands and settings. |
 
 ## License
