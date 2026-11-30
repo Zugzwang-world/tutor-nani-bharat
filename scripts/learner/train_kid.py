@@ -246,7 +246,7 @@ def evaluate(a, model, processor, rows, dev, base_dtype):
 
 def dev_subset(a, out):
     """A fixed dev subset of correct readings, stratified by language, item and seen/unseen."""
-    path = out.parent / "dev_subset.txt"
+    path = common.KID / f"dev_subset-n{a.dev_n}-s{a.seed}.txt"  # shared by small and base
     rows = common.load_manifest(a.manifest, splits="dev", correct=1)
     assert all(r["split"] == "dev" for r in rows)
     if path.exists():
@@ -353,7 +353,7 @@ def main():
         state = load_into(model, opt, rf)
         scaler.scale = state.get("scale", scaler.scale)
         common.log(f"resumed from {rf} at step {state['step']} (epoch {state['epoch']}, pos {state['pos']})")
-    log = CsvLog(common.KID / f"{a.model}-train.csv")
+    log = CsvLog(out.parent / f"{out.name}-train.csv")
     log.row(step=state["step"], epoch=state["epoch"], note=f"start {a.precision} batch {a.batch} lr {a.lr} "
             f"r{a.rank} a{a.alpha} clips {len(ds)} dev {len(dev_rows)}")
     end = common.deadline(a.stop_at)

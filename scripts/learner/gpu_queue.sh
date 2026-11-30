@@ -6,7 +6,7 @@
 #   bash scripts/learner/gpu_queue.sh baselines  # (a) class 1-3 test: base whisper-small in transformers,
 #                                                #     whisper.cpp as shipped and prompted, Vaani (Hindi), latency
 #   bash scripts/learner/gpu_queue.sh train      # (b) the Kid ASR head, --stop-at $STOP_AT (default 16:00)
-#   bash scripts/learner/gpu_queue.sh kid        # (c) the kid adapter on class 1-3 judge, dev, test with --features
+#   bash scripts/learner/gpu_queue.sh kid        # (c) the kid adapter on class 1-3 test, judge, dev with --features
 #   bash scripts/learner/gpu_queue.sh more       # (d) the dev baselines, then every system on class 4-5 test
 #   bash scripts/learner/gpu_queue.sh timing     # C1: 50 training steps
 #
@@ -76,11 +76,11 @@ case "${1:-}" in
   kid)
     need "$DATA/manifest/READY"
     need "$ADAPTER/adapter_model.safetensors"
-    note "QUEUE kid (c): $ADAPTER on class 1-3 judge, dev, test"
+    note "QUEUE kid (c): $ADAPTER on class 1-3 test, judge, dev"
     K="--model $KID_MODEL --adapter $ADAPTER --features"
     job "kid-$KID_MODEL-test"  $HF $K $T13 --run "kid-$KID_MODEL-test"
-    job "kid-$KID_MODEL-dev"   $HF $K --split dev --classes 1-3 --run "kid-$KID_MODEL-dev"
     job "kid-$KID_MODEL-judge" $HF $K --split judge --classes 1-3 --run "kid-$KID_MODEL-judge"
+    job "kid-$KID_MODEL-dev"   $HF $K --split dev --classes 1-3 --run "kid-$KID_MODEL-dev"
     job "lat-kid-$KID_MODEL"   $HF --model "$KID_MODEL" --adapter "$ADAPTER" $T13 --latency-sample 50 --run "lat-kid-$KID_MODEL"
     note "QUEUE kid done"
     ;;
