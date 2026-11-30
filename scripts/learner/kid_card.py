@@ -133,6 +133,19 @@ def training_block(P, man, model):
 # ------------------------------------------------------------------ hypotheses
 
 def h1(S, man_by, runs, base_id):
+    """H1 as the brief states it: against untuned OpenAI Whisper SMALL (transformers, same decoding), which
+    decides `held`; then against the head's own untuned base size (whisper-base, TN-03 C1) when it differs."""
+    first = "whisper-small-hf" if "whisper-small-hf" in runs else base_id
+    held, res, out = h1_one(S, man_by, runs, first)
+    if base_id != first and base_id in runs and held is not None:
+        _, res2, out2 = h1_one(S, man_by, runs, base_id)
+        tail = res2.split(": ", 1)[1] if ": " in res2 else res2
+        res += " Against the head's own untuned base size: " + tail
+        out = {"small": out, "base": out2}
+    return held, res, out
+
+
+def h1_one(S, man_by, runs, base_id):
     kid, base = runs.get("kid-asr"), runs.get(base_id)
     if not kid or not base:
         return None, f"not measured yet: {'the Kid ASR head' if not kid else base_id} has no test rows", None
@@ -288,7 +301,8 @@ def main():
     H["H5"] = (None, "not run: the stretch was cut for today (TN-03R)")
     claims = dict(CLAIMS)
     if model == "base":  # TN-03 C1: the timing chose whisper-base, so H1's baseline is the untuned whisper-base
-        claims["H1"] = claims["H1"].replace("OpenAI Whisper small", "OpenAI Whisper base (the model the timing chose, TN-03 C1)")
+        claims["H1"] += (" The head itself is Whisper base + LoRA, the size the timing chose (TN-03 C1); it is also "
+                         "compared with untuned Whisper base.")
     hyps = [{"id": k, "claim": claims[k], "held": v[0], "result": v[1]} for k, v in H.items()]
 
     kid_rows = [r for r in (bench or {}).get("rows", []) if r["system"] == "kid-asr"]
