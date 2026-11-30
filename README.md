@@ -109,7 +109,7 @@ A dictation tool answers "what did he say?" and fixes it. A child learning Engli
 |---|---|
 | Bench size | <!--n:LEARNER_TEST_CHILDREN-->pending<!--/n--> held-out children, <!--n:LEARNER_TEST_CLIPS-->pending<!--/n--> clips |
 | Snap rate, a dictation system on misread clips (<!--n:LEARNER_SNAP_SYSTEM-->pending<!--/n-->) | <!--n:LEARNER_SNAP_RATE-->pending<!--/n--> |
-| Snap rate, the Wispr Flow sample (indicative, <!--n:LEARNER_FLOW_SAMPLE_N-->pending<!--/n--> played through a speaker) | <!--n:LEARNER_FLOW_SNAP_RATE-->pending<!--/n--> |
+| The Wispr Flow sample (indicative, played through a speaker) | <!--n:LEARNER_FLOW_SAMPLE-->sample pending (a founder step)<!--/n--> |
 | The Learner Judge, English sentences, test children | accuracy <!--n:LEARNER_JUDGE_ACC-->pending<!--/n-->, balanced accuracy <!--n:LEARNER_JUDGE_BAL_ACC-->pending<!--/n--> |
 | ... against the dataset paper's <!--n:LEARNER_PAPER_BASELINE-->86%<!--/n--> (a different test) | <!--n:LEARNER_JUDGE_VS_PAPER-->pending<!--/n-->; <!--n:LEARNER_JUDGE_GAP_TO_BAR-->pending<!--/n--> from the <!--n:LEARNER_FIELD_BAR-->95%<!--/n--> the paper says field use needs |
 | The judge's false alarms, and misreads it caught | <!--n:LEARNER_FALSE_ALARM-->pending<!--/n--> of correct readings judged wrong; <!--n:LEARNER_MISREADS_CAUGHT-->pending<!--/n--> of misreads caught |
@@ -251,7 +251,7 @@ Sized in children, not rupees (we have no pricing). Three circles, from the wide
 - Nani's voice is an ElevenLabs library voice ("Dulari Didi") standing in for the family's own grandma, whose voice is not cloned yet.
 - In the vision Nani lives in a soft toy and the wall is a projector or TV that belongs to it. This build has no hardware: the child's side runs in the browser (`/toy`, `/home-base`, and both together on `/stage`).
 - The earlier weeks in the progress report are sample history; today is live.
-- Learner Mode for Wispr Flow is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: its weights stay on the stage Mac, its Flow numbers are an indicative sample, and Flow's own terms do not allow an account for a child of 5 to 8 (see the section above).
+- Learner Mode for Wispr Flow is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: its weights stay on the stage Mac, its Wispr Flow sample is pending until the founder runs it (and is only indicative when it is), and Flow's own terms do not allow an account for a child of 5 to 8 (see the section above).
 - Flow has not yet been tested with a child's voice or with Hinglish one-word lines. The founder's voice test and the real-child sessions come first; the paw is the fallback if Flow cannot carry a child (DECISIONS 45).
 
 ## Built with Claude Code and Wispr Flow

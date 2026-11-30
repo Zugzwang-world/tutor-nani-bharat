@@ -31,7 +31,7 @@ There are two judges behind one contract.
 
 **Three verdicts.** `correct`, `close` and `wrong`. The "wrong" threshold is chosen on the dev children so that false alarms (a correct reading judged wrong) stay low, and that rate is reported. Between the two thresholds the verdict is `close`, and Nani says "phir se bolo". She never says a child is wrong unless the judge is sure, and the wall never shows "close" as wrong.
 
-**The data splits behind them** (children, never clips; classes 1 to 3, Hindi RJ and UP): `asr` trains the Kid ASR head; `judge` trains the two judges only, on children the head never saw, so the judge does not learn from clips the head has already fitted; `dev` picks checkpoints and thresholds; `test` is looked at once, at the end. Classes 4 and 5 (`extra`) are for training only. The reasons and numbers are in [BENCH.md](../learner/BENCH.md).
+**The data splits behind them** (children, never clips; classes 1 to 3, Hindi RJ and UP): `asr` trains the Kid ASR head; `judge` trains the two judges only, on children the head never saw, so the judge does not learn from clips the head has already fitted; `dev` picks checkpoints and thresholds; `test` is looked at once, at the end. Classes 4 and 5 (`extra`) were for training only, and were deleted to free disk after the restart, so this run does not use them. The reasons and numbers are in [BENCH.md](../learner/BENCH.md).
 
 ## The learner client's order
 
@@ -99,4 +99,4 @@ Every number on `/wispr-flow`, in the README, the deck and the video comes from 
 
 ## What it is not
 
-A research prototype. The weights stay on the stage Mac under the dataset's non-commercial licence. Nobody under 16 can be a Wispr Flow user under Flow's own terms in India ([LOOKUPS.md](../LOOKUPS.md)), so this is a proposal for Flow to take up, not a feature it can switch on today. The Flow numbers are an indicative sample of 50 clips, played through speakers.
+A research prototype. The weights stay on the stage Mac under the dataset's non-commercial licence. Nobody under 16 can be a Wispr Flow user under Flow's own terms in India ([LOOKUPS.md](../LOOKUPS.md)), so this is a proposal for Flow to take up, not a feature it can switch on today. The Wispr Flow sample (50 clips played through speakers, indicative) is pending: a founder step.

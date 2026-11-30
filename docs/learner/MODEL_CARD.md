@@ -1,11 +1,11 @@
 <!--
-GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block between
-`<!-- numbers:NAME -->` and `<!-- /numbers:NAME -->` from the JSON file named on the line above it, writes "pending"
-while a value is null, and touches nothing else. Never type a number inside a block or anywhere else in this file.
-Each block is one sentence or one Markdown table, as its source line says. (The README's numbers use a different marker,
-`<!--n:KEY-->`, which `node scripts/wispr/numbers.mjs` fills; do not mix the two.)
-Block names in this file:
-  training, dataset, heldout-prompts, asr-rows, judge-test, judge-dev, hypotheses, misread-share, weights, onDevice
+GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block from the JSON file named in the
+source comment just above it. A block is the text between an opening HTML comment `numbers:NAME` and its closing twin
+`/numbers:NAME`. The script writes "pending" while a value is null and touches nothing else. Never type a number inside a
+block or anywhere else in this file. A block is one sentence or one Markdown table, as its source comment says; a table row
+carries n clips, n children and the condition. (The README and the deck get their numbers from another marker, n:KEY, which
+`node scripts/wispr/numbers.mjs` fills; the two are never mixed.)
+Block names in this file, in order: training, dataset, heldout-prompts, asr-rows, judge-test, judge-dev, hypotheses, misread-share, weights, onDevice
 -->
 
 # The Kid Learner Model: model card
@@ -49,7 +49,7 @@ The ASER dataset, from Pratham, collected in 2019: children reading aloud in a f
 
 What we used:
 
-- **Children in classes 1 to 3** from the Hindi RJ and Hindi UP folders (Rajasthan and Uttar Pradesh). Classes 4 and 5 only as extra training data, never as test. No Marathi.
+- **Children in classes 1 to 3** from the Hindi RJ and Hindi UP folders (Rajasthan and Uttar Pradesh). Classes 4 and 5 were set aside as extra training data, never as test, and after the Mac restarted were deleted to free disk, so this run does not use them. No Marathi.
 - **English:** capital letters, small letters, words (three-letter words such as sun, cat and man) and sentences. **Hindi:** letters and words. No paragraphs or stories.
 - **Converted** from the dataset's AMR-WB clips to 16 kHz mono WAV.
 - **Anonymised.** Children are `k-0001` and so on; the map back to the dataset's zip names stays in a private file. The dataset's JSON carries device IDs, which are never committed.
@@ -135,11 +135,11 @@ pending
 - **Classes 1 to 3 stand for "ages 5 to 8", and no exact age is claimed.** The dataset's `ageGroup` field is unreliable (it has buckets such as "less than 5 years" and "15-18years", against a README that says 6 to 14), so we filter on `studClass`. In the sample, children in classes 1 to 3 were mostly aged 7 to 10, some 5 to 7, a few younger or older.
 - **The paper's test set differs from ours.** The dataset paper's 86% is for telling whether a child is at sentence level, from a commercial speech-to-text service's output and confidence, with a random forest, on a split the paper does not state. Our judge answers a different question, per clip, on held-out children. We show both numbers side by side because the paper gives the only reference point, and we never present it as a like-for-like win.
 - **The spot check of 14 clips is not evidence.** The scout's first look at whisper.cpp and the Vaani model on 14 clips from two children was only a first look. We never quote it as a result.
-- **One dataset, one app, one year.** Test children come from the same collection as the training children: same app, same field assessment, same examiners, two states. We have no test on another dataset or in a classroom. The Wispr Flow sample (50 clips played through a speaker) is the only out-of-distribution check, and it is indicative.
+- **One dataset, one app, one year.** Test children come from the same collection as the training children: same app, same field assessment, same examiners, two states. We have no test on another dataset or in a classroom. The Wispr Flow sample (50 clips played through a speaker) would be the only out-of-distribution check; it is pending, a founder step, and indicative when it is run.
 - **Reading aloud, not talking.** The clips are a child reading a prompt. Nani's turns are conversation. We have not tested the model on a child talking to Nani.
 - **Accent is not mistake, and we cannot separate them.** The examiner's mark decides. If examiners were lenient or strict about Indian-English pronunciation, the model learned that.
 - **Letters and words only for Hindi, and no Marathi.**
-- **Sending clips to a commercial service.** The baselines send test clips to ElevenLabs Scribe (and the Flow sample sends 50 clips through Flow's cloud transcription, with its "Improve the model" setting off). Under the "never send audio anywhere but the call that checks it" rule that is allowed. Whether non-commercial research on a hackathon is within the licence is our reading, not legal advice; ElevenLabs' retention of API audio was not checked; and Flow's default for Dictation Cloud Storage is not stated on its page ([LOOKUPS.md](../LOOKUPS.md)).
+- **Sending clips to a commercial service.** The baselines send test clips to ElevenLabs Scribe (and the Flow sample, if it is run, sends 50 clips through Flow's cloud transcription, with its "Improve the model" setting off). Under the "never send audio anywhere but the call that checks it" rule that is allowed. Whether non-commercial research on a hackathon is within the licence is our reading, not legal advice; ElevenLabs' retention of API audio was not checked; and Flow's default for Dictation Cloud Storage is not stated on its page ([LOOKUPS.md](../LOOKUPS.md)).
 - **Size.** About 1,800 children in classes 1 to 3 is extrapolated from a sample of 240, and the exact counts are in the dataset block above.
 
 ## The licence, and what it means
@@ -147,7 +147,7 @@ pending
 The data is CC BY-NC-SA 4.0: use for non-commercial purposes only, credit required, and anything shared that is built from it carries the same licence. Our reading, not legal advice:
 
 - The audio, the clips cut from it and the trained weights stay out of git and off Vercel. They live on this Mac in a folder outside the repo.
-- The weights are a research demo under that licence. We upload them to Hugging Face, under CC BY-NC-SA 4.0, only if a token is already on the Mac; otherwise it is a founder ask.
+- The weights are a research demo under that licence. They are not uploaded anywhere: publishing weights trained on children's voices is public and hard to undo, so an upload to Hugging Face, under CC BY-NC-SA 4.0, is the founder's decision (DECISIONS 89).
 - This repo's code is MIT. The code is not built from the data; the weights are.
 - The credit line and the paper's citation, given at the top of this card, go wherever these numbers go: the README, `/wispr-flow`, the deck and the video.
 

@@ -1,12 +1,11 @@
 <!--
-GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block between
-`<!-- numbers:NAME -->` and `<!-- /numbers:NAME -->` from the JSON file named on the line above it, writes "pending"
-while a value is null, and touches nothing else. Never type a number inside a block or anywhere else in this file.
-A block is one sentence or one Markdown table, as its source line says; every table row carries n clips, n children and the condition.
-(The README's numbers use a different marker, `<!--n:KEY-->`, which `node scripts/wispr/numbers.mjs` fills; do not mix the two.)
-Block names in this file:
-  dataset, heldout-prompts, misread-share, systems, headline, rows-en, rows-hi, snap, flow-sample, examples,
-  judge-test, judge-paper, hypotheses, engine
+GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block from the JSON file named in the
+source comment just above it. A block is the text between an opening HTML comment `numbers:NAME` and its closing twin
+`/numbers:NAME`. The script writes "pending" while a value is null and touches nothing else. Never type a number inside a
+block or anywhere else in this file. A block is one sentence or one Markdown table, as its source comment says; a table row
+carries n clips, n children and the condition. (The README and the deck get their numbers from another marker, n:KEY, which
+`node scripts/wispr/numbers.mjs` fills; the two are never mixed.)
+Block names in this file, in order: dataset, heldout-prompts, misread-share, systems, headline, rows-en, rows-hi, snap, examples, judge-test, judge-paper, hypotheses, engine, flow-sample
 -->
 
 # Kid Bench
@@ -35,7 +34,7 @@ The ASER dataset: children aged 6 to 14 reading in a field assessment in 2019, w
 pending
 <!-- /numbers:dataset -->
 
-- **Split by child, never by clip.** Children are split 70% train, 10% dev and 20% test, stratified by class and region. The training share is cut again into `asr` (trains the Kid ASR head) and `judge` (trains the judges only, on children the head never saw). Classes 4 and 5, if the training needed more clips, are training only and never test.
+- **Split by child, never by clip.** Children are split 70% train, 10% dev and 20% test, stratified by class and region. The training share is cut again into `asr` (trains the Kid ASR head) and `judge` (trains the judges only, on children the head never saw). Classes 4 and 5 were set aside as extra training data and never as test; after the Mac restarted they were deleted to free disk, so this run does not use them.
 - **A manifest** has one row per clip: an anonymised child ID, class, region, language, item type, `que_id`, `que_text`, `isCorrect`, the split, whether the prompt is held out, and the duration. `noOfMistakes` is never used per clip: it is a section total and `200` is a placeholder.
 - **Held-out prompts.** The English prompts are few: 24 capital letters, 23 small letters, 28 three-letter words and 22 sentences. About a fifth of the words and of the letters are held out of all training.
 - **Two test conditions,** reported apart on every metric: **new children on seen prompts**, and **new children on unseen prompts**. The second shows whether a system learned to hear English or only learned these prompts.
@@ -65,9 +64,9 @@ Each is run on the same held-out children, with the same normalisation.
 - **Whisper small through whisper.cpp with the item's text as the prompt** (`--prompt`), which is what a naive app would do. It shows that biasing raises accuracy and the snap rate together.
 - **Whisper large-v3-turbo at q5_0,** only if the disk stays above the floor.
 - **The Vaani Hindi Whisper small,** for the Hindi items, in transformers on MPS. (Apache-2.0, trained on about 718 hours of Hindi; [LOOKUPS.md](../LOOKUPS.md).)
-- **ElevenLabs `scribe_v3`,** without keyterms, and again with that item's text as the keyterm.
+- **ElevenLabs `scribe_v3`,** without keyterms, and again with that item's text as the keyterm. Scribe runs on a fixed, balanced subset of the clips (every misread clip and as many correct ones, per language and item type, with a cap), so its n and its class balance differ from the other systems; every row carries its own n and the subset is named in its condition.
 - **The Kid ASR head** (ours).
-- **Wispr Flow,** an indicative sample, below.
+- **Wispr Flow,** an indicative sample of 50 clips, below. **It has not been run: it is pending, a founder step.**
 
 <!-- source: content/wispr-bench.json → systems[].{label,kind,runtime,indicative,note}; Markdown table, one row per system that ran (a system that did not run is not listed) -->
 <!-- numbers:systems -->
@@ -180,9 +179,9 @@ Every held-out test child, replayed through Learner Mode in order: the words mas
 pending
 <!-- /numbers:engine -->
 
-## The Wispr Flow sample
+## The Wispr Flow sample (pending: a founder step)
 
-Wispr Flow has no bulk API available to us (its API is by approval only, [LOOKUPS.md](../LOOKUPS.md)), so the sample is a live loopback and is marked **indicative**.
+Wispr Flow has no bulk API available to us (its API is by approval only, [LOOKUPS.md](../LOOKUPS.md)), so the sample is a live loopback and is marked **indicative**. **Status, 30 Nov 2026: not run.** The brief that resumed the run after the Mac restarted cut the loopback unless the founder sits at the Mac and runs it attended. So everything below says how the sample is taken, the block at the end says "pending", and `/wispr-flow` shows Flow as "sample pending". The founder's step is to press Flow's key for each of the 50 clips on the capture page; nothing else is needed from him.
 
 - **The clips:** 50 from the test children: 20 letters, 15 words and 15 sentences, half read correctly and half misread.
 - **The loop, for each clip:** press Flow's key, play the clip with `afplay` at a moderate volume through the Mac's speakers, press the key again, wait for the paste or a timeout, and go to the next clip. The paste lands on a capture page (`/wispr-flow/bench`) that logs each paste with its clip ID and timestamps and sends nothing to Nani. The page plays no audio.
@@ -202,11 +201,11 @@ pending
 - **Classes 1 to 3 stand for ages 5 to 8,** no exact age is claimed, and the dataset's `ageGroup` field is not used because it contradicts its own README.
 - **Letters are rarely misread,** so letter results rest on few misreads. Words and sentences carry the snap rate.
 - **The 14-clip spot check is not evidence.** It was a first look at two systems, and no result is quoted from it.
-- **One dataset, one year, two states, one app.** Test children are in the same collection as the training children. The only out-of-distribution check is the indicative Flow sample.
+- **One dataset, one year, two states, one app.** Test children are in the same collection as the training children. The only out-of-distribution check would be the indicative Flow sample, which is pending.
 - **Reading aloud, not talking** to a grandma. We have not tested any system on conversation.
-- **Sending clips to commercial services** (Scribe for the baselines and the cloud judge; Flow for the sample) is non-commercial research on a hackathon: our reading of the licence, not legal advice. ElevenLabs' retention of API audio was not checked.
+- **Sending clips to commercial services** (Scribe for the baselines and the cloud judge; Flow for the sample) is non-commercial research on a hackathon: our reading of the licence, not legal advice. ElevenLabs' retention of API audio was not checked, and the Flow sample, if it is run, passes 50 clips through Flow's cloud transcription.
 - **A run on this Mac.** Latency is for an Apple M4 with 24 GB, on MPS. It says nothing about a phone.
-- **The Flow numbers** are 50 clips through a speaker, in one setting, on one day.
+- **The Flow sample,** when it is run, is 50 clips through a speaker, in one setting, on one day.
 
 ## The licence
 
@@ -223,4 +222,4 @@ What Flow could ship, and how, with the facts that bear on each. A proposal from
 5. **Kid Guard as a post-processing step.** What a child's speech turns into is screened before anyone sees it: crude words, invented text and personal details ([GUARD.md](GUARD.md)).
 6. **The recipe, and the data engine.** Flow can train its own Kid Learner Model on consented data from parents, with the code in this repo ([MODEL_CARD.md](MODEL_CARD.md)). Our weights prove the recipe on public research data under a non-commercial licence; they are not what Flow would ship.
 
-**What the evidence is, and is not.** The bench shows how often each system hides a child's mistake, and whether a model can recover it, on children in a public dataset. It does not show that a child learns faster, that Flow's own model has the problem outside our 50 indicative clips, or that parents want it. Real users are planned, not done.
+**What the evidence is, and is not.** The bench shows how often each system hides a child's mistake, and whether a model can recover it, on children in a public dataset. It does not show that a child learns faster, that Flow's own model has the problem (the Flow sample is pending, and would be only 50 indicative clips), or that parents want it. Real users are planned, not done.

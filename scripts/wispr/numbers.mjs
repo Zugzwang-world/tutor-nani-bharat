@@ -59,6 +59,7 @@ const judge = readJson("content/learner-judge.json") ?? {};
 const engine = readJson("content/learner-engine.json") ?? {};
 
 const PENDING = "pending";
+const SAMPLE_PENDING = "sample pending (a founder step)"; // the Wispr Flow loopback sample is run by the founder at the Mac (TN-03R)
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const pct = (v) => (isNum(v) ? `${(Math.round(v * 1000) / 10).toFixed(1).replace(/\.0$/, "")}%` : PENDING);
 const count = (v) => (isNum(v) ? v.toLocaleString("en-US") : PENDING);
@@ -91,7 +92,8 @@ const LEARNER_KEYS = {
   LEARNER_TEST_CLIPS: [count(headline.clips), "wispr-bench.json headline.clips"],
   LEARNER_SNAP_RATE: [pct(headline.snapRate), "wispr-bench.json headline.snapRate"],
   LEARNER_SNAP_SYSTEM: [headline.snapSystem ? sysLabel(headline.snapSystem) : PENDING, "wispr-bench.json headline.snapSystem (label from systems[])"],
-  LEARNER_FLOW_SNAP_RATE: [flowRow ? pct(flowRow.snapRate) : PENDING, 'wispr-bench.json rows, system "wispr-flow", lang en, item "all" else most misreads'],
+  LEARNER_FLOW_SAMPLE: [flowRow ? `${pct(flowRow.snapRate)} snap rate on ${count(flowRow.nClips)} clips (indicative, played through a speaker)` : SAMPLE_PENDING, "the two keys below, in one phrase; until the founder has run the sample it reads \"sample pending (a founder step)\""],
+  LEARNER_FLOW_SNAP_RATE: [flowRow ? pct(flowRow.snapRate) : PENDING,'wispr-bench.json rows, system "wispr-flow", lang en, item "all" else most misreads'],
   LEARNER_FLOW_SAMPLE_N: [flowRow ? `${count(flowRow.nClips)} clips` : PENDING, "the same row's nClips"],
   LEARNER_JUDGE_ACC: [pct(headline.judgeAcc), "wispr-bench.json headline.judgeAcc (English sentences, test children)"],
   LEARNER_JUDGE_BAL_ACC: [pct(headline.judgeBalancedAcc), "wispr-bench.json headline.judgeBalancedAcc"],
@@ -138,7 +140,7 @@ for (const rel of FILES) {
 }
 
 console.log(`${CHECK ? "checked" : "filled"} ${filled} number markers in ${FILES.join(", ")}; ${Object.keys(numbers).length} numbers in docs/deck/numbers.json`);
-const pendingLearner = Object.entries(LEARNER_KEYS).filter(([, [v]]) => v === PENDING).map(([k]) => k);
+const pendingLearner = Object.entries(LEARNER_KEYS).filter(([, [v]]) => v === PENDING || v === SAMPLE_PENDING).map(([k]) => k);
 console.log(`learner numbers: ${Object.keys(LEARNER_KEYS).length - pendingLearner.length} of ${Object.keys(LEARNER_KEYS).length} measured (bench status: ${bench.status ?? "no file"})${pendingLearner.length ? `; pending: ${pendingLearner.join(", ")}` : ""}`);
 for (const s of stale) console.log(`stale: ${s}`);
 if (CHECK && stale.length) process.exit(1);

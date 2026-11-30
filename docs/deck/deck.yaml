@@ -83,10 +83,10 @@ slides:
     bullets:
       - "Real Indian children reading aloud, from the public ASER dataset: {{LEARNER_TEST_CHILDREN}} held-out children and {{LEARNER_TEST_CLIPS}} clips on the test side. English letters, words and sentences; Hindi letters and words."
       - "Split by child, never by clip, with two test conditions: new children on prompts seen in training, and on prompts held out."
-      - "Systems: OpenAI Whisper small and base, the Vaani Hindi Whisper, ElevenLabs Scribe with and without the target word, our Kid ASR head, and an indicative Wispr Flow sample ({{LEARNER_FLOW_SAMPLE_N}} played through a speaker; snap rate {{LEARNER_FLOW_SNAP_RATE}})."
+      - "Systems: OpenAI Whisper small and base, the Vaani Hindi Whisper, ElevenLabs Scribe with and without the target word, our Kid ASR head, and a Wispr Flow sample, 50 clips played through a speaker: {{LEARNER_FLOW_SAMPLE}}."
       - "Hypotheses, written before training. H1, the Kid ASR head beats base Whisper small: {{LEARNER_H1}}. H2, the judge beats \"his text equals the prompt\": {{LEARNER_H2}}. H3, snap rates reported: {{LEARNER_H3}}. H4, Kid Guard: {{LEARNER_H4}}. H5, per-child gains (stretch): {{LEARNER_H5}}."
       - "{{LEARNER_CREDIT}}"
-    notes: "Say plainly which hypotheses did not hold. The Flow sample is indicative: 50 clips through a speaker, in one setting, on one day. The 14-clip spot check is never evidence."
+    notes: "Say plainly which hypotheses did not hold. The Flow sample is a founder step and reads \"sample pending\" until it is run; once run it is indicative: 50 clips through a speaker, in one setting, on one day. Do not ship the slide with it pending unless you say so on the slide. The 14-clip spot check is never evidence."
 
   - layout: Title and Content
     title: The judge against the dataset paper
@@ -203,7 +203,7 @@ slides:
     title: Round 3 and honest notes
     bullets:
       - "Round 3 ideas, not built or tested: a Flow API adapter on the server (needs Wispr's approval), Flow notes read through Flow's MCP server, and Notetaker bringing a parents' conversation into the chat."
-      - "Learner Mode is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: the weights stay on the stage Mac, the Flow numbers are an indicative sample, and Flow's own terms do not allow an account for a child of 5 to 8."
+      - "Learner Mode is a research prototype on a public dataset of Indian children's reading, under a non-commercial licence: the weights stay on the stage Mac, the Wispr Flow sample is pending until it is run (and indicative when it is), and Flow's own terms do not allow an account for a child of 5 to 8."
       - "Nani's voice is a library stand-in, not a clone of the family's grandma."
       - "The earlier weeks in the progress report are sample history; today is live."
       - "This build has no hardware: the child's side runs in the browser."

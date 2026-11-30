@@ -1,12 +1,12 @@
 <!--
-GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block between
-`<!-- numbers:NAME -->` and `<!-- /numbers:NAME -->` from the JSON file named on the line above it, writes "pending"
-while a value is null, and touches nothing else. Never type a number inside a block or anywhere else in this file.
-A block is one sentence or one Markdown table, as its source line says.
-(The README's numbers use a different marker, `<!--n:KEY-->`, which `node scripts/wispr/numbers.mjs` fills; do not mix the two.)
+GENERATED BLOCKS. The bench script (`uv run scripts/learner/run.py all`) fills each block from the JSON file named in the
+source comment just above it. A block is the text between an opening HTML comment `numbers:NAME` and its closing twin
+`/numbers:NAME`. The script writes "pending" while a value is null and touches nothing else. Never type a number inside a
+block or anywhere else in this file. A block is one sentence or one Markdown table, as its source comment says; a table row
+carries n clips, n children and the condition. (The README and the deck get their numbers from another marker, n:KEY, which
+`node scripts/wispr/numbers.mjs` fills; the two are never mixed.)
 This file never quotes a crude word, a mishearing or an invented phrase: it describes them. Keep it so; the gate greps the repo.
-Block names in this file:
-  guard-redteam, guard-clean, guard-latency, guard-flags
+Block names in this file, in order: guard-redteam, guard-clean, guard-latency, guard-flags
 -->
 
 # Kid Guard

@@ -50,5 +50,6 @@
   "LEARNER_ENGINE_CHILDREN": "pending",
   "LEARNER_ENGINE_WORDS": "pending",
   "LEARNER_ENGINE_CAUGHT": "pending",
-  "LEARNER_ENGINE_HIDDEN": "pending"
+  "LEARNER_ENGINE_HIDDEN": "pending",
+  "LEARNER_FLOW_SAMPLE": "sample pending (a founder step)"
 }

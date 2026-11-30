@@ -37,14 +37,14 @@ Open the second tab. Say what you point at, then read the number off the page; n
 
 20. **The hero.** The three numbers at the top: the snap rate, the judge against the dataset paper's 86%, and the children and clips tested. Say: "This is how often a dictation tool hides a child's mistake, and this is whether a model can win it back."
 21. **What dictation hides.** The three text examples: the target, what each system wrote, the verdict. Say: "Moon is one of them. He said mun and every system wrote Moon, except ours." (Only say this if the example on the page shows it.)
-22. **Kid Bench.** One chart, the Kid ASR head against base Whisper small, English letters and words, classes 1 to 3, and the condition written under it: new children, seen prompts and unseen prompts. Point at the Wispr Flow bar and say it is an indicative sample of 50 clips played through a speaker.
+22. **Kid Bench.** One chart, the Kid ASR head against base Whisper small, English letters and words, classes 1 to 3, and the condition written under it: new children, seen prompts and unseen prompts. Point at the Wispr Flow entry. Until the founder has run the 50-clip sample it reads "sample pending": say so, and do not describe a number. Once it has been run, say it is indicative: 50 clips played through a speaker.
 23. **The Kid Learner Model.** Its two heads, and that it runs on the Mac, so the child's audio stays there. Point at the on-device latency.
 24. **The judge.** Its accuracy against 86% (and against the 95% the paper says field use needs), the false-alarm rate, and the hypotheses: say plainly which held and which did not. Say that the paper's test is a different one.
 25. **Kid Guard.** What it blocks and how well it did on our red-team set, and the false alarms on clean transcripts. Never read an example out loud; the page describes them.
 26. **At scale.** The replay of held-out children: "a replay of held-out children from a public dataset", with the words mastered, the mistakes caught and the number of those that a dictation tool had hidden.
 27. **Live.** Scroll to the strip. Point at the Moon check from step 17.
 28. **For Wispr Flow.** What Flow could ship, in the order on the page. Say the honest line out loud: "Flow's own terms put the age floor at 16 in India, so this is a proposal for Flow to take up, not a switch it can flip today."
-29. **The footer.** The credit line: Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0. And the honest notes: a research prototype, weights that stay on the Mac, the Flow numbers indicative.
+29. **The footer.** The credit line: Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0. And the honest notes: a research prototype, weights that stay on the Mac, the Flow sample pending (or indicative, once run).
 
 The order follows the page as TN-03 5.5 describes it. If the page as built orders its sections differently, follow the page and renumber.
 
