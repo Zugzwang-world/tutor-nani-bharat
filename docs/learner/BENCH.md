@@ -77,6 +77,7 @@ Each is run on the same held-out children, with the same normalisation.
 | OpenAI Whisper small (whisper.cpp, as shipped) | open | whisper.cpp with Metal, this Mac | no |  |
 | ElevenLabs Scribe v3 (no keyterms) | cloud | ElevenLabs API | no |  |
 | ElevenLabs Scribe v3 (the item's text as keyterm) | cloud | ElevenLabs API | no | The dictation shape: the expected word is given as context. |
+| Kid ASR head (ours: Whisper base + LoRA) | ours | transformers on MPS, this Mac | no |  |
 <!-- /numbers:systems -->
 
 ## The metrics
@@ -177,6 +178,20 @@ Letters, words and sentences, classes 1 to 3, new children, seen and unseen prom
 | scribe-keyterm | English words | class1-3 | all | 128 | 31 | 53 / 75 | 62.3% | 0.924 | - | 6.7% | 0.8% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | English sentences | class1-3 | all | 29 | 11 | 16 / 13 | 87.5% | 0.125 | - | 38.5% | 0.0% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | all items | class1-3 | all | 262 | 67 | 121 / 141 | 54.5% | 1.752 | - | 9.2% | 1.5% | 931 ms (p90 1419) | Scribe subset (balanced); partial run |
+| kid-asr | capital letters | class1-3 | all | 1,403 | 287 | 1,124 / 279 | 81.1% | 0.244 | 81.1% | 8.2% | 0.4% | - | test children |
+| kid-asr | small letters | class1-3 | all | 960 | 195 | 831 / 129 | 78.1% | 0.250 | 78.1% | 7.8% | 0.1% | - | test children |
+| kid-asr | letters | class1-3 | all | 2,363 | 288 | 1,955 / 408 | 79.8% | 0.246 | 79.8% | 8.1% | 0.3% | - | test children |
+| kid-asr | English words | class1-3 | all | 578 | 121 | 321 / 257 | 79.1% | 0.154 | - | 16.7% | 0.7% | - | test children |
+| kid-asr | English sentences | class1-3 | all | 136 | 39 | 81 / 55 | 86.4% | 0.075 | - | 25.4% | 2.9% | - | test children |
+| kid-asr | all items | class1-3 | all | 3,077 | 290 | 2,357 / 720 | 80.0% | 0.228 | - | 12.5% | 0.5% | - | test children |
+| kid-asr | all items | class1-3 | seen | 2,493 | 289 | 1,899 / 594 | 86.6% | 0.135 | - | 14.0% | 0.6% | - | test children |
+| kid-asr | all items | class1-3 | unseen | 584 | 244 | 458 / 126 | 52.4% | 0.615 | - | 5.6% | 0.2% | - | test children |
+| kid-asr | capital letters | class1-3 | all | 220 | 147 | 110 / 110 | 80.0% | 0.427 | 80.0% | 8.2% | 1.4% | - | Scribe subset (balanced) |
+| kid-asr | small letters | class1-3 | all | 218 | 130 | 109 / 109 | 77.1% | 0.266 | 77.1% | 8.3% | 0.5% | - | Scribe subset (balanced) |
+| kid-asr | letters | class1-3 | all | 438 | 219 | 219 / 219 | 78.5% | 0.347 | 78.5% | 8.2% | 0.9% | - | Scribe subset (balanced) |
+| kid-asr | English words | class1-3 | all | 514 | 121 | 257 / 257 | 79.8% | 0.150 | - | 16.7% | 0.8% | - | Scribe subset (balanced) |
+| kid-asr | English sentences | class1-3 | all | 110 | 39 | 55 / 55 | 85.5% | 0.102 | - | 25.4% | 3.6% | - | Scribe subset (balanced) |
+| kid-asr | all items | class1-3 | all | 1,062 | 255 | 531 / 531 | 79.8% | 0.227 | - | 14.1% | 1.1% | - | Scribe subset (balanced) |
 <!-- /numbers:rows-en -->
 
 ### Hindi, by system
@@ -209,6 +224,14 @@ Letters and words. Whether each system writes Devanagari or Roman letters is its
 | scribe-keyterm | Hindi letters | class1-3 | all | 47 | 28 | 26 / 21 | 0.0% | 4.654 | 0.0% | 0.0% | 81.8% | 0.0% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | Hindi words | class1-3 | all | 59 | 26 | 32 / 27 | 62.5% | 0.812 | - | 7.4% | 87.8% | 0.0% | - | Scribe subset (balanced); partial run |
 | scribe-keyterm | all items | class1-3 | all | 106 | 44 | 58 / 48 | 34.5% | 2.534 | - | 4.2% | 85.7% | 0.0% | 978 ms (p90 1506) | Scribe subset (balanced); partial run |
+| kid-asr | Hindi letters | class1-3 | all | 812 | 168 | 610 / 202 | 65.6% | 0.397 | 65.6% | 11.9% | 100.0% | 0.6% | - | test children |
+| kid-asr | Hindi words | class1-3 | all | 605 | 130 | 308 / 297 | 61.4% | 0.253 | - | 3.7% | 100.0% | 3.3% | - | test children |
+| kid-asr | all items | class1-3 | all | 1,417 | 220 | 918 / 499 | 64.2% | 0.349 | - | 7.0% | 100.0% | 1.8% | - | test children |
+| kid-asr | all items | class1-3 | seen | 1,098 | 219 | 706 / 392 | 78.6% | 0.216 | - | 8.9% | 100.0% | 1.7% | - | test children |
+| kid-asr | all items | class1-3 | unseen | 319 | 182 | 212 / 107 | 16.0% | 0.790 | - | 0.0% | 100.0% | 1.9% | - | test children |
+| kid-asr | Hindi letters | class1-3 | all | 218 | 119 | 109 / 109 | 71.6% | 0.330 | 71.6% | 12.8% | 100.0% | 0.5% | - | Scribe subset (balanced) |
+| kid-asr | Hindi words | class1-3 | all | 220 | 108 | 110 / 110 | 58.2% | 0.259 | - | 5.5% | 100.0% | 4.1% | - | Scribe subset (balanced) |
+| kid-asr | all items | class1-3 | all | 438 | 184 | 219 / 219 | 64.8% | 0.294 | - | 9.1% | 100.0% | 2.3% | - | Scribe subset (balanced) |
 <!-- /numbers:rows-hi -->
 
 ### The snap rate, by system (H3)
@@ -228,6 +251,8 @@ On clips the examiner marked misread, English words and sentences first. The Kid
 | ElevenLabs Scribe v3 (no keyterms) | Hindi | 48 | 44 | 0.0% | Scribe subset (balanced); partial run |
 | ElevenLabs Scribe v3 (the item's text as keyterm) | English | 141 | 67 | 9.2% | Scribe subset (balanced); partial run |
 | ElevenLabs Scribe v3 (the item's text as keyterm) | Hindi | 48 | 44 | 4.2% | Scribe subset (balanced); partial run |
+| Kid ASR head (ours: Whisper base + LoRA) | English | 720 | 290 | 12.5% | test children |
+| Kid ASR head (ours: Whisper base + LoRA) | Hindi | 499 | 220 | 7.0% | test children |
 <!-- /numbers:snap -->
 
 ### What dictation hides: examples
@@ -265,9 +290,9 @@ H1 to H5, written before training (the claims are in [MODEL_CARD.md](MODEL_CARD.
 <!-- numbers:hypotheses -->
 | Hypothesis | Held | Result |
 | --- | --- | --- |
-| H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper base (the model the timing chose, TN-03 C1) in the same runtime with the same decoding. | not tested | not measured yet: the Kid ASR head has no test rows |
+| H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper base (the model the timing chose, TN-03 C1) in the same runtime with the same decoding. | yes | Held. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on words only, since on letters it scores the format, not the hearing): on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 15.9% (word CER 2.963) for the untuned OpenAI Whisper base (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 36.7% (word CER 3.393). |
 | H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet). The judge has not run yet, so the misreads it recovers are pending. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. The judge has not run yet, so the misreads it recovers are pending. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->

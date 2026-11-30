@@ -81,7 +81,7 @@ On 791 clean transcripts (clean by construction: 739 whisper-small-hf transcript
 
 <!-- source: content/wispr-bench.json → guard.latencyMs; one sentence -->
 <!-- numbers:guard-latency -->
-The synchronous checks take a median of 0.028 ms (p90 0.188 ms) per text.
+The synchronous checks take a median of 0.008 ms (p90 0.051 ms) per text.
 <!-- /numbers:guard-latency -->
 
 In the replay of held-out children, what Kid Guard flagged, by kind:

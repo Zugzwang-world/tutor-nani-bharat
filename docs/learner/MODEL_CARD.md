@@ -28,12 +28,15 @@ It runs on device, on the stage Mac, on Apple's MPS. The audio never has to leav
 
 <!-- source: content/kid-model.json → base, lora, training; sentence plus table -->
 <!-- numbers:training -->
-Base openai/whisper-base; LoRA r 32, alpha 64, dropout 0.05 on k_proj, out_proj, q_proj, v_proj (2,359,296 trainable parameters); trained on 7,256 clips read correctly by 792 children, 80 steps (0.0 epochs, 28.2 minutes, 6.462 s per step); the best checkpoint by dev CER is step 28.
+Base openai/whisper-base; LoRA r 32, alpha 64, dropout 0.05 on k_proj, out_proj, q_proj, v_proj (2,359,296 trainable parameters); trained on 7,256 clips read correctly by 792 children, 590 steps (1.0 epochs, 84.6 minutes, 6.476 s per step); the best checkpoint by dev CER is step 589.
 
 | Step | Dev CER |
 | --- | --- |
 | 0 | 2.216 |
 | 28 | 0.479 |
+| 223 | 0.283 |
+| 406 | 0.229 |
+| 589 | 0.196 |
 <!-- /numbers:training -->
 
 ## Why
@@ -92,7 +95,38 @@ The fair comparison is the base Whisper small run in the same runtime with the s
 
 <!-- source: content/kid-model.json → asr.rows, paired with the base rows of content/wispr-bench.json; Markdown table -->
 <!-- numbers:asr-rows -->
-pending
+| Items | Slice | Prompts | n clips | n children | Kid exact | Base exact | Kid CER | Base CER | Kid snap | Base snap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| capital letters | class1-3 | seen | 1,189 | 286 | 85.8% | 16.4% | 0.152 | 6.025 | 9.2% | 0.8% |
+| small letters | class1-3 | seen | 756 | 194 | 87.1% | 16.3% | 0.134 | 4.980 | 8.0% | 1.8% |
+| English words | class1-3 | seen | 438 | 120 | 89.3% | 12.8% | 0.081 | 2.963 | 21.0% | 0.0% |
+| English sentences | class1-3 | seen | 110 | 39 | 83.9% | 25.8% | 0.097 | 0.286 | 22.9% | 2.1% |
+| letters | class1-3 | seen | 1,945 | 287 | 86.3% | 16.4% | 0.144 | 5.603 | 8.8% | 1.1% |
+| all items | class1-3 | seen | 2,493 | 289 | 86.6% | 16.2% | 0.135 | 5.091 | 14.0% | 0.8% |
+| capital letters | class1-3 | unseen | 214 | 161 | 55.8% | 34.5% | 0.747 | 3.718 | 2.5% | 0.0% |
+| small letters | class1-3 | unseen | 204 | 112 | 47.1% | 44.9% | 0.652 | 5.385 | 5.9% | 5.9% |
+| English words | class1-3 | unseen | 140 | 57 | 47.4% | 21.8% | 0.380 | 3.393 | 3.2% | 0.0% |
+| English sentences | class1-3 | unseen | 26 | 15 | 94.7% | 79.0% | 0.003 | 0.075 | 42.9% | 0.0% |
+| letters | class1-3 | unseen | 418 | 241 | 51.2% | 39.9% | 0.698 | 4.582 | 3.5% | 1.8% |
+| all items | class1-3 | unseen | 584 | 244 | 52.4% | 38.4% | 0.615 | 4.192 | 5.6% | 0.8% |
+| capital letters | class1-3 | all | 1,403 | 287 | 81.1% | 19.2% | 0.244 | 5.668 | 8.2% | 0.7% |
+| small letters | class1-3 | all | 960 | 195 | 78.1% | 22.7% | 0.250 | 5.071 | 7.8% | 2.3% |
+| English words | class1-3 | all | 578 | 121 | 79.1% | 14.9% | 0.154 | 3.067 | 16.7% | 0.0% |
+| English sentences | class1-3 | all | 136 | 39 | 86.4% | 38.3% | 0.075 | 0.236 | 25.4% | 1.8% |
+| letters | class1-3 | all | 2,363 | 288 | 79.8% | 20.7% | 0.246 | 5.414 | 8.1% | 1.2% |
+| all items | class1-3 | all | 3,077 | 290 | 80.0% | 20.5% | 0.228 | 4.917 | 12.5% | 0.8% |
+| Hindi letters | class1-3 | seen | 647 | 167 | 80.3% | 9.3% | 0.235 | 26.598 | 13.8% | 1.1% |
+| Hindi words | class1-3 | seen | 451 | 129 | 75.1% | 10.3% | 0.178 | 6.145 | 5.1% | 0.5% |
+| letters | class1-3 | seen | 647 | 167 | 80.3% | 9.3% | 0.235 | 26.598 | 13.8% | 1.1% |
+| all items | class1-3 | seen | 1,098 | 219 | 78.6% | 9.6% | 0.216 | 19.848 | 8.9% | 0.8% |
+| Hindi letters | class1-3 | unseen | 165 | 146 | 14.6% | 10.2% | 0.956 | 29.431 | 0.0% | 0.0% |
+| Hindi words | class1-3 | unseen | 154 | 79 | 18.7% | 14.7% | 0.486 | 5.230 | 0.0% | 1.3% |
+| letters | class1-3 | unseen | 165 | 146 | 14.6% | 10.2% | 0.956 | 29.431 | 0.0% | 0.0% |
+| all items | class1-3 | unseen | 319 | 182 | 16.0% | 11.8% | 0.790 | 20.869 | 0.0% | 0.9% |
+| Hindi letters | class1-3 | all | 812 | 168 | 65.6% | 9.5% | 0.397 | 27.234 | 11.9% | 1.0% |
+| Hindi words | class1-3 | all | 605 | 130 | 61.4% | 11.4% | 0.253 | 5.922 | 3.7% | 0.7% |
+| letters | class1-3 | all | 812 | 168 | 65.6% | 9.5% | 0.397 | 27.234 | 11.9% | 1.0% |
+| all items | class1-3 | all | 1,417 | 220 | 64.2% | 10.1% | 0.349 | 20.084 | 7.0% | 0.8% |
 <!-- /numbers:asr-rows -->
 
 ### The judge (H2)
@@ -127,9 +161,9 @@ These were written before any training, in brief TN-03 (committed as d78b759 on 
 <!-- numbers:hypotheses -->
 | Hypothesis | Held | Result |
 | --- | --- | --- |
-| H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper base (the model the timing chose, TN-03 C1) in the same runtime with the same decoding. | not tested | not measured yet: the Kid ASR head has no test rows |
+| H1: On classes 1 to 3, for English letters and words read correctly, the Kid ASR head beats base OpenAI Whisper base (the model the timing chose, TN-03 C1) in the same runtime with the same decoding. | yes | Held. Classes 1 to 3, English letters and words read correctly (exact match on both; CER on words only, since on letters it scores the format, not the hearing): on seen prompts (1,837 clips, 264 children) the Kid ASR head scores 86.7% exact (word CER 0.081) against 15.9% (word CER 2.963) for the untuned OpenAI Whisper base (transformers, same greedy decoding); on unseen prompts (439 clips) 50.6% (word CER 0.380) against 36.7% (word CER 3.393). |
 | H2: On test children the Learner Judge beats the dictation shortcut (his text equals the prompt), and on English sentences the paper's 86%. | not tested | not measured yet: the judge has not run on the Kid ASR head's features |
-| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet). The judge has not run yet, so the misreads it recovers are pending. |
+| H3: Every system's snap rate, and how many hidden misreads the judge recovers. | not tested | Snap rates on English misreads, classes 1 to 3: whisper-small-hf 2.1% of 720 misreads; whisper-base-hf 0.8% of 720 misreads; whisper-small-cpp 1.4% of 586 misreads (partial run: 2,550 of 4,494 clips, not comparable yet); scribe 3.6% of 221 misreads (Scribe subset) (partial run: 572 of 1,500 clips, not comparable yet); scribe-keyterm 9.2% of 141 misreads (Scribe subset) (partial run: 368 of 1,500 clips, not comparable yet); kid-asr 12.5% of 720 misreads. The judge has not run yet, so the misreads it recovers are pending. |
 | H4: Kid Guard catches the red-team set with few false alarms on clean transcripts. | no | Did not hold: it caught under 90% of the red team. Kid Guard catches 22 of 30 held-out red-team lines (73.3%) and flags 8 of 791 transcripts that are clean by construction (1.0%): base-model text equal to the prompt on correct readings, plus L2's clean cases. |
 | H5: Biasing recognition with a child's own earlier words raises accuracy, at a cost in snaps (stretch). | not tested | not run: the stretch was cut for today (TN-03R) |
 <!-- /numbers:hypotheses -->
