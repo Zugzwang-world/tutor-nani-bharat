@@ -88,6 +88,7 @@ await addBypass(context, url);
 
 // ---------------------------------------------------------------- --record: Nani's own sound and the page log, with wall times
 let recSayN = 0;
+let recClipN = 0;
 const recAppend = (file, o) => {
   try {
     appendFileSync(path.join(recDir, file), JSON.stringify(o) + "\n");
@@ -107,6 +108,19 @@ function recPush(kind, d) {
       recAppend("says.ndjson", { n: recSayN, file, i: d.i, text: d.text, wall: d.wall / 1000, load: loads });
     } catch (e) {
       log(`[record] say: ${String(e.message || e).slice(0, 160)}`);
+    }
+  } else if (kind === "clip") {
+    try {
+      const bytes = Buffer.from(String(d.audio || ""), "base64");
+      if (!bytes.length) return;
+      recClipN++;
+      const name = String(d.url || "").split("?")[0].split("/").pop().replace(/[^a-z0-9_.-]+/gi, "_").slice(-60) || "clip";
+      const file = `clips/${String(recClipN).padStart(3, "0")}-${name}`;
+      mkdirSync(path.join(recDir, "clips"), { recursive: true });
+      writeFileSync(path.join(recDir, file), bytes);
+      recAppend("clips.ndjson", { n: recClipN, file, url: d.url, wall: d.wall / 1000, load: loads });
+    } catch (e) {
+      log(`[record] clip: ${String(e.message || e).slice(0, 160)}`);
     }
   } else if (kind === "ev") {
     recAppend("events.ndjson", { ...d, wall: d.wall / 1000, load: loads });
@@ -163,6 +177,17 @@ if (recDir) {
             }
             if (buf.trim()) handle(buf);
           })().catch(() => {});
+        } else if (u && m === "GET" && /^audio\//i.test(res.headers.get("content-type") || "")) {
+          // A clip the page fetched to play (a routine reminder's voice, a pre-made line): saved with the time it arrived.
+          const c = res.clone();
+          c.arrayBuffer()
+            .then((ab) => {
+              const b = new Uint8Array(ab);
+              let s = "";
+              for (let k = 0; k < b.length; k += 0x8000) s += String.fromCharCode.apply(null, b.subarray(k, k + 0x8000));
+              if (typeof window.__recPush === "function") window.__recPush("clip", { wall: Date.now(), url: u, audio: btoa(s) });
+            })
+            .catch(() => {});
         }
       } catch {}
       return res;
