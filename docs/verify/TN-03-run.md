@@ -46,7 +46,8 @@ Frozen worktree `/Users/hrishikesh/code/tutor-nani-bharat-gpu` at 51cf0b9 (lane/
 
 - **Timing (L1a, 12:53 to 13:20):** whisper-small 9.45 s a step at batch 8 (about 144 min an epoch; batch 16 out of memory), whisper-base 6.23 s at batch 16 (about 47 min an epoch, loss 3.24 to 0.76 in 50 steps, 8.8 GB). C1 → whisper-base.
 - **Baselines (13:25 to 14:21, class 1 to 3 test):** transformers whisper-small 4,494 clips in 1,344 s; transformers whisper-base 4,494 in 445 s; whisper.cpp as shipped stopped at 2,550 (battery). Scribe (L2, cloud): 1,065 clips without keyterms (judge 313, dev 180, test 572) and 368 with the keyterm.
-- **Training:** whisper-base LoRA from 14:21, `--stop-at 16:00`.
+- **Training:** whisper-base LoRA from 14:21. The first 28 steps were slow (memory pressure after the baselines were cut: about 3.8 GB of swap); from step 40, 6.1 to 6.6 s a step. Dev CER on the fixed 320-clip dev subset: step 0 (plain whisper-base) 2.216 (English 1.077, Hindi 5.788, EM 0.119); step 28 0.479; step 223 0.283; step 406 0.229; **step 589 0.196 (seen prompts 0.108, unseen 0.353; English 0.143, Hindi 0.364; EM 0.647)**. Stopped at 15:46 after the step-589 evaluation (about 1.3 epochs of 454 steps), not 16:00, because the Mac was still on battery (21%, about 45 minutes left) and the evaluation had to finish first.
+- **Kid ASR evaluation:** from 15:46 (class 1 to 3 test, judge, dev, with the judge features; then a latency sample). The leftover baselines (whisper.cpp prompted, Vaani, the other latency samples, the rest of whisper.cpp as shipped) run only on AC power.
 
 ## Gates
 
