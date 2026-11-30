@@ -13,7 +13,8 @@ import { sectionLines } from "@/lib/files-pure";
 import { parseJobs, summarizeJobs } from "@/lib/jobs";
 import { cueToMarker } from "@/lib/markers";
 import type { ChangeGroup } from "@/lib/agents/changes";
-import { BOTS, type AgentFile, type BoardState, type FileName, type NaniEvent, type Turn } from "@/lib/types";
+import { BOTS, type AgentFile, type BoardState, type FileName, type GuardFlag, type LearnerTurnCheck, type NaniEvent, type Turn } from "@/lib/types";
+import { learnerLines } from "./guard-turn";
 
 const CHILD = config.childName;
 const NANI = config.grandmaName;
@@ -28,7 +29,11 @@ export interface TurnPromptInput {
   lastEventFresh: boolean; // no talk turn since that event: the child is probably answering it
   clockOffsetMs: number; // demo clock offset, for the event's time
   clock: ClockParts;
-  childText: string;
+  childText: string; // Kid Guard's text_safe, never the raw words
+  /** TN-03: Kid Guard's flags on his words (the prompt says something was hidden, never what). Optional. */
+  guardFlags?: GuardFlag[];
+  /** TN-03: the page's latest Learner Mode word checks, newest last (the `learner` field). Optional. */
+  learner?: LearnerTurnCheck[];
 }
 
 export function buildTurnPrompt(input: TurnPromptInput): BrainMessage[] {
@@ -118,7 +123,9 @@ export function userTurn(i: TurnPromptInput): string {
     lastEventSection(i.lastEvent, i.lastEventFresh, i.clockOffsetMs),
     timeSection(i.clock),
     followSection(i.changes, i.unused),
+    wordCheckSection(i.learner),
     `${CHILD} said: "${i.childText.trim()}"`,
+    guardNote(i.guardFlags),
     "(Follow the parents' changes and today's plan first. If he roared or made a sound, cheer it: [[cheer EMOJI]]. Then at most two short sentences and one question. Bring up an earlier day only if he says hello or asks.)",
   ]
     .filter(Boolean)
@@ -190,6 +197,21 @@ export function lastEventSection(ev: NaniEvent | null, fresh = false, offsetMs =
     return `${head}\nJust now, at ${at}, you reminded ${CHILD}: "${ev.text}"\nHis words below are probably his answer: reply to that first (praise him warmly if he did it), then carry on.`;
   }
   return `${head}\nJust now, at ${at}: ${ev.kind} "${ev.text}".`;
+}
+
+/**
+ * TN-03: Learner Mode heard how he said today's words (his voice, checked by the judge). One line per check:
+ * `Word check: Moon — he said "mun" (close)`. No checks: nothing (the prompt is unchanged).
+ */
+export function wordCheckSection(checks: LearnerTurnCheck[] | undefined): string {
+  if (!checks?.length) return "";
+  return `## Word checks (Learner Mode heard his voice)\n${learnerLines(checks).join("\n")}`;
+}
+
+/** TN-03: Kid Guard hid part of his words. The prompt never carries what it hid. No flags: nothing. */
+export function guardNote(flags: GuardFlag[] | undefined): string {
+  if (!flags?.length) return "";
+  return `(Kid Guard hid part of what ${CHILD} said, shown as *** or [phone]. Never guess it or say it back. Answer kindly, then go back to play.)`;
 }
 
 export function timeSection(c: ClockParts): string {

@@ -1,0 +1,291 @@
+{
+ "version": 1,
+ "status": "partial",
+ "engine": "cloud",
+ "trainedOn": "Scribe v3 transcripts (no keyterms) of the judge children's clips (313 clips, 57 children)",
+ "features": [
+  "cer",
+  "wer",
+  "phon_dist",
+  "phon_exact",
+  "exact",
+  "len_ratio",
+  "found_word",
+  "letter_match",
+  "hindi_bridge",
+  "empty",
+  "log_dur",
+  "item_CL",
+  "item_SL",
+  "item_W",
+  "item_S",
+  "item_L",
+  "item_WD",
+  "lang_hi"
+ ],
+ "scaler": {
+  "mean": [
+   1.127975,
+   1.086262,
+   1.022098,
+   0.140575,
+   0.134185,
+   -0.042804,
+   0.16262,
+   0.070288,
+   0.0,
+   0.399361,
+   1.215488,
+   0.191693,
+   0.162939,
+   0.239617,
+   0.019169,
+   0.175719,
+   0.210863,
+   0.386581
+  ],
+  "std": [
+   0.642847,
+   0.561465,
+   0.623156,
+   0.347583,
+   0.340851,
+   1.038976,
+   0.366891,
+   0.255631,
+   1.0,
+   0.489767,
+   0.576221,
+   0.393633,
+   0.36931,
+   0.426849,
+   0.13712,
+   0.380581,
+   0.407921,
+   0.486966
+  ]
+ },
+ "weights": {
+  "bias": -0.130413,
+  "coef": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.117289,
+   0.366172,
+   0.432555,
+   0.0,
+   -0.880448,
+   -0.720742,
+   0.068411,
+   -0.218874,
+   -0.066382,
+   -0.09555,
+   0.03156,
+   0.204278,
+   0.195785
+  ]
+ },
+ "thresholds": {
+  "wrong": 0.270925,
+  "correct": 0.321511
+ },
+ "evidence": {
+  "cerMax": 0.34
+ },
+ "metrics": {
+  "test": {
+   "condition": "test children (held out), Scribe v3 without keyterms on raw clips; the credit-limited Scribe subset: whole children, English words and sentences first",
+   "nClips": 572,
+   "nChildren": 110,
+   "nCorrect": 303,
+   "nMisread": 269,
+   "accuracy": 0.6836,
+   "balancedAccuracy": 0.6974,
+   "falseAlarmRate": 0.0561,
+   "misreadCaught": 0.9294,
+   "verdicts": {
+    "correct": 160,
+    "close": 278,
+    "wrong": 134
+   },
+   "confusion": [
+    {
+     "label": "correct",
+     "verdict": "correct",
+     "n": 141
+    },
+    {
+     "label": "correct",
+     "verdict": "close",
+     "n": 145
+    },
+    {
+     "label": "correct",
+     "verdict": "wrong",
+     "n": 17
+    },
+    {
+     "label": "misread",
+     "verdict": "correct",
+     "n": 19
+    },
+    {
+     "label": "misread",
+     "verdict": "close",
+     "n": 133
+    },
+    {
+     "label": "misread",
+     "verdict": "wrong",
+     "n": 117
+    }
+   ],
+   "byItem": {
+    "CL": {
+     "n": 55,
+     "accuracy": 0.6364,
+     "balancedAccuracy": 0.6552
+    },
+    "SL": {
+     "n": 51,
+     "accuracy": 0.6078,
+     "balancedAccuracy": 0.5903
+    },
+    "W": {
+     "n": 297,
+     "accuracy": 0.7037,
+     "balancedAccuracy": 0.7185
+    },
+    "S": {
+     "n": 63,
+     "accuracy": 0.8254,
+     "balancedAccuracy": 0.8303
+    },
+    "L": {
+     "n": 47,
+     "accuracy": 0.4681,
+     "balancedAccuracy": 0.5192
+    },
+    "WD": {
+     "n": 59,
+     "accuracy": 0.7119,
+     "balancedAccuracy": 0.7228
+    }
+   },
+   "shortcut": [
+    {
+     "system": "scribe",
+     "balancedAccuracy": 0.6287,
+     "n": 572
+    },
+    {
+     "system": "scribe-keyterm",
+     "balancedAccuracy": 0.7005,
+     "n": 368,
+     "judgeOnSameClips": 0.6754,
+     "scribeOnSameClips": 0.6323
+    }
+   ]
+  },
+  "dev": {
+   "condition": "dev children (thresholds picked here), Scribe v3 without keyterms on raw clips",
+   "nClips": 180,
+   "nChildren": 39,
+   "nCorrect": 96,
+   "nMisread": 84,
+   "accuracy": 0.7056,
+   "balancedAccuracy": 0.7188,
+   "falseAlarmRate": 0.0417,
+   "misreadCaught": 0.9167,
+   "verdicts": {
+    "correct": 57,
+    "close": 85,
+    "wrong": 38
+   },
+   "confusion": [
+    {
+     "label": "correct",
+     "verdict": "correct",
+     "n": 50
+    },
+    {
+     "label": "correct",
+     "verdict": "close",
+     "n": 42
+    },
+    {
+     "label": "correct",
+     "verdict": "wrong",
+     "n": 4
+    },
+    {
+     "label": "misread",
+     "verdict": "correct",
+     "n": 7
+    },
+    {
+     "label": "misread",
+     "verdict": "close",
+     "n": 43
+    },
+    {
+     "label": "misread",
+     "verdict": "wrong",
+     "n": 34
+    }
+   ],
+   "byItem": {
+    "CL": {
+     "n": 19,
+     "accuracy": 0.5263,
+     "balancedAccuracy": 0.625
+    },
+    "SL": {
+     "n": 14,
+     "accuracy": 0.5714,
+     "balancedAccuracy": 0.5417
+    },
+    "W": {
+     "n": 93,
+     "accuracy": 0.7204,
+     "balancedAccuracy": 0.7367
+    },
+    "S": {
+     "n": 25,
+     "accuracy": 0.96,
+     "balancedAccuracy": 0.9688
+    },
+    "L": {
+     "n": 11,
+     "accuracy": 0.2727,
+     "balancedAccuracy": 0.5
+    },
+    "WD": {
+     "n": 18,
+     "accuracy": 0.8333,
+     "balancedAccuracy": 0.85
+    }
+   },
+   "shortcut": [
+    {
+     "system": "scribe",
+     "balancedAccuracy": 0.686,
+     "n": 180
+    }
+   ]
+  }
+ },
+ "generatedAt": "2026-11-30T07:53:14Z",
+ "command": "uv run scripts/learner/cloud_judge.py",
+ "notes": [
+  "status partial: the Scribe batch stopped at the ElevenLabs reserve, so the judge, dev and test sets are subsets (whole children).",
+  "English sentences on their own: accuracy 0.8254 (n = 63) next to the ASER paper's 86% (its test set differs) and the 95% it says field use needs.",
+  "shortcut: 'Scribe's text equals the prompt' as the judge; scribe-keyterm is on the test clips that also have a keyterm pass.",
+  "text features held to their sensible sign; dropped and refitted: phon_dist, phon_exact, cer, exact, wer. The unconstrained model's dev balanced accuracy was 0.7202.",
+  "never 'correct' without textual evidence (prompt or letter matched, word found, or CER <= 0.34): it stays 'close'."
+ ],
+ "credit": "Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0."
+}

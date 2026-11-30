@@ -10,14 +10,28 @@
 // - The echo guard drops a dictation that is Nani's own voice heard back (lib/hearing/echo.ts); a real dictation
 //   while she talks stops her and sends.
 // - The badge by the box: ready, listening, got his words, sent.
+// - Kid Guard (TN-03): what a person sees of his words is screened. While Flow's paste waits for its quiet gap the
+//   box shows the masked text over the raw one (the raw value stays in the field, untouched, so the paste watcher and
+//   the send are unchanged), and the page log's insert and echoDrop text is the masked text.
 // Page log events from here: insert, echoDrop (and flowKey from lib/hearing/flow-key.ts).
 import { useEffect, useRef, useState } from "react";
 import { watchDictation, type InsertInfo } from "@/lib/hearing/dictation";
 import { EchoGuard } from "@/lib/hearing/echo";
 import { watchFlowKey } from "@/lib/hearing/flow-key";
 import { focusHome, isNaniLine, isTextField, LINE_ATTR } from "@/lib/hearing/focus";
+import { guardText } from "@/lib/learner/guard";
 import { naniLog } from "@/lib/nani-log";
 import "./hearing.css";
+
+/** Kid Guard's synchronous screen (never throws by contract; if it does, show nothing of his words). */
+function screened(text: string): string {
+  if (!text) return text;
+  try {
+    return guardText(text, { who: "child" }).text_safe;
+  } catch {
+    return "";
+  }
+}
 
 /** A dictation sends this long after the last insertion (folds Flow's trailing Enter or a second paste). */
 export const QUIET_MS = 400;
@@ -37,8 +51,8 @@ const BADGE: Record<Badge, string> = {
 };
 
 export interface LineBoxProps {
-  /** One send: the box's text and where it came from. */
-  onSend: (text: string, source: LineSource) => void;
+  /** One send: the box's text, where it came from, and (Flow) when his words landed (the shadow cut ends there). */
+  onSend: (text: string, source: LineSource, info: { pasteAt?: number }) => void;
   /** Stop Nani now (the Flow key, or a real dictation while she talks). */
   onBargeIn: () => void;
   /** Nani is talking now (her reply, a fallback line or a reminder). */
@@ -55,6 +69,19 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
   const [guard] = useState(() => new EchoGuard());
   const [badge, setBadge] = useState<Badge>("ready");
   const [hasText, setHasText] = useState(false);
+  // Kid Guard's text over the raw value, only when it differs (a crude word or a phone number in his words).
+  const [masked, setMasked] = useState<string | null>(null);
+  const refresh = () => {
+    const v = ref.current?.value ?? "";
+    setHasText(!!v.trim());
+    const s = screened(v);
+    setMasked(s === v ? null : s);
+  };
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
+  const pasteAt = useRef<number | undefined>(undefined); // the last dictation's landing time
 
   // Latest props for the listeners, which are set up once.
   const props = useRef({ onSend, onBargeIn });
@@ -95,11 +122,14 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
       const text = el.value.trim();
       if (!text) return;
       const source: LineSource = flowPending.current ? "flow" : "typed";
+      const at = source === "flow" ? pasteAt.current : undefined;
       flowPending.current = false;
+      pasteAt.current = undefined;
       el.value = "";
       setHasText(false);
+      setMasked(null);
       showBadgeRef.current("sent", SENT_MS);
-      props.current.onSend(text, source);
+      props.current.onSend(text, source, { pasteAt: at });
       focusHome();
     };
   });
@@ -109,8 +139,8 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
     const el = ref.current;
     if (!el) return;
     const onInsert = (i: InsertInfo) => {
-      naniLog({ t: "insert", at: i.at, inputType: i.inputType, text: i.text, dictation: i.dictation });
-      setHasText(!!el.value.trim());
+      naniLog({ t: "insert", at: i.at, inputType: i.inputType, text: screened(i.text), dictation: i.dictation });
+      refreshRef.current();
       if (!i.dictation) {
         // He is typing (or fixing Flow's words): no auto-send; Enter sends.
         if (quiet.current) clearTimeout(quiet.current);
@@ -118,15 +148,16 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
         return;
       }
       if (guard.isEcho(i.text)) {
-        naniLog({ t: "echoDrop", text: i.text });
+        naniLog({ t: "echoDrop", text: screened(i.text) });
         const rest = el.value.replace(i.text, "");
         el.value = rest.trim() ? rest : "";
-        setHasText(!!el.value.trim());
+        refreshRef.current();
         showBadgeRef.current("echo", SENT_MS);
         return;
       }
       if (guard.isTalking) props.current.onBargeIn();
       flowPending.current = true;
+      pasteAt.current = i.at;
       showBadgeRef.current("landed");
       if (quiet.current) clearTimeout(quiet.current);
       quiet.current = setTimeout(() => sendNowRef.current(), QUIET_MS);
@@ -170,11 +201,12 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
   return (
     <div className="hear-line" data-look={look}>
       <div className="hear-form">
+        <span className="hear-field" data-masked={masked !== null || undefined}>
         <input
           ref={ref}
           {...{ [LINE_ATTR]: "" }}
           defaultValue=""
-          onInput={() => setHasText(!!ref.current?.value.trim())}
+          onInput={() => refresh()}
           onKeyDown={(e) => {
             // Enter sends at once (a typed line, or Flow's "press enter" inside the quiet gap); an empty box ignores it.
             if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
@@ -196,6 +228,12 @@ export function LineBox({ onSend, onBargeIn, naniTalking, naniSaying, placeholde
           spellCheck={false}
           enterKeyHint="send"
         />
+        {masked !== null && (
+          <span className="hear-mask" aria-hidden>
+            {masked}
+          </span>
+        )}
+        </span>
         <button type="button" className="hear-send" disabled={!hasText} onMouseDown={(e) => e.preventDefault()} onClick={() => sendNowRef.current()}>
           Say
         </button>

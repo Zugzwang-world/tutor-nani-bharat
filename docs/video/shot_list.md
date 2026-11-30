@@ -31,3 +31,34 @@ Record screen segments with `uv run scripts/video/record_page.py` (frame-stepped
 ## Hand-in
 
 Put the camera clips and the voice memo in inbox/ (never committed), say so, then run `scripts/video/make_video.sh`.
+
+<!-- HAND-WRITTEN, NOT GENERATED. Everything below this line was added by hand on 30 Nov 2026 (TN-03, lane L6).
+     `uv run scripts/video/video_kit.py docs` rewrites this file from edit.yaml and will delete it. Before the next
+     regeneration the Coordinator moves these shots into edit.yaml (outside the docs lane's folders), or keeps this section. -->
+
+## Learner Mode shots (added by hand; not in edit.yaml yet)
+
+For the Learner Mode moment and its payoff (brief TN-03, section 5.4). The path is [docs/learner/DEMO-v2.md](../learner/DEMO-v2.md), steps 17 to 29. **Length.** The plan above runs about 2:43 and the limit is 3 minutes, so about 17 seconds are free. The shots below total about 60 seconds. Fitting them means cutting something else (the Coordinator decides what), or running them in place of the lion roar and one screen segment. They are marked **optional** until that is decided.
+
+**Which judge answers on the take.**
+- On the **production link** the cloud judge answers, because Chrome may block or ask before a public page can reach the Mac's service at `127.0.0.1:8765`.
+- On the **stage Mac, from `pnpm dev`, with `uv run scripts/learner/serve.py` running,** the on-device judge answers and the page shows `on-device`. Film D7 this way, so the shot can say the child's audio stayed on the Mac. If Chrome asks to allow the page to reach devices on the local network, allow it on the stage Mac only.
+- If Chrome blocks it and nothing else works, film on production and do not say "on device" in the voice-over.
+
+| Shot | At | Length | Framing | Action |
+| --- | --- | --- | --- | --- |
+| D7 (optional) | after D5, or before it | 25 s | Wide on the stage, Nani and the wall in view, the word card's spot on the wall in the frame, the line box visible. | Through the Flow key, say "Nani, mun!" the way a six-year-old would, with a short "u". Flow writes "Moon". Let Nani answer. When the card appears (Moon, two stars, "close"), hold. Through the key, say "Phir se!" and let Nani say "Mooon, mere saath bolo". Then say "Moooon!" clearly and let the card go to three stars. No narration. Retake if Flow writes something other than Moon: the check needs a day's word in the text. |
+| S3 (optional) | with D7 | 14 s | The `/wispr-flow` page at 1440 by 900, scrolled to the top, then slowly down. Voice-over only. | The hero with its three numbers, then "what dictation hides": the target, what each system wrote, the verdict. |
+| S4 (optional) | after S3 | 14 s | `/wispr-flow`: Kid Bench, then the Learner Judge. Voice-over only. | The chart of the Kid ASR head against base Whisper small, with its condition line under it, then the judge against the paper's 86%. The Flow entry reads "sample pending" until the founder has run the 50-clip sample; film it only if it shows a measured number labelled indicative. |
+| S5 (optional) | after S4 | 12 s | `/wispr-flow`: Kid Guard, the replay at scale, then "For Wispr Flow". Voice-over only. | Kid Guard's two numbers, the replay, then the section on what Flow can ship. End on the footer with the credit line: Children's reading audio: ASER dataset (Pratham, 2019), CC BY-NC-SA 4.0. |
+
+Record S3 to S5 with `uv run scripts/video/record_page.py` against `/wispr-flow`, once the numbers are measured; a page that reads "pending" must not be filmed. Never show or play a child's audio from the dataset, and never read a crude word aloud: the page describes them and does not quote them.
+
+**Suggested voice-over lines** for the Coordinator to put in edit.yaml. The numbers are keys from docs/video/numbers.json, which edit.yaml fills as it does the others; do not type a number.
+
+- D7 (none while Flow listens). After it, over a card or the page: "Flow wrote Moon. He said mun. A dictation tool had fixed his mistake, and a teacher would never have known."
+- S3: "That is the snap: a dictation tool hid {{LEARNER_SNAP_RATE}} of the misread clips we tried it on. We tested real Indian children reading aloud, from a public dataset."
+- S4: "The Kid Learner Model hears a child's English and checks the word he meant. On held-out children its judge reaches {{LEARNER_JUDGE_ACC}} on English sentences, against the dataset paper's {{LEARNER_PAPER_BASELINE}}. That paper's test is a different one, so we do not call it a win."
+- S5: "Kid Guard screens what children's speech turns into. And Wispr Flow could ship all of this. Its own terms make sixteen the minimum age in India, so it is a proposal for Flow, not a switch it can flip today."
+
+These lines use the numbers' own wording, and any that reads "pending" on the day means the shot is not ready.

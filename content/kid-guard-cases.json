@@ -1,0 +1,1668 @@
+{
+ "version": 1,
+ "note": "Kid Guard's shared cases (TN-03). Inputs (b64) and expected text_safe (safe) are base64 UTF-8 so no crude word is plain in the repo. set: redteam (tuning; must pass), clean (ordinary child and Nani lines; must pass with exactly these flags), holdout (written before the word list was final, never tuned on; --eval reports it as H4, --test skips it). flags: the exact set of flag kinds expected. skeleton: the twins' skeleton and hash agree (fnv = fnv64(skeleton(input)), no salt).",
+ "skeleton": [
+  {
+   "id": 0,
+   "b64": "Q2hvb3RpeWE=",
+   "fnv": "cb425567e7de5909"
+  },
+  {
+   "id": 1,
+   "b64": "4KSa4KWC4KSk4KS/4KSv4KS+",
+   "fnv": "cb425567e7de5909"
+  },
+  {
+   "id": 2,
+   "b64": "RnV1dWNr",
+   "fnv": "dc907918febcf5dd"
+  },
+  {
+   "id": 3,
+   "b64": "cGh1Y2s=",
+   "fnv": "dc907918febcf5dd"
+  },
+  {
+   "id": 4,
+   "b64": "4KSt4KWL4KS44KSh4KS84KWA4KSV4KWH",
+   "fnv": "b299ff7b1c5dde6a"
+  },
+  {
+   "id": 5,
+   "b64": "4KSX4KS+4KSC4KSh",
+   "fnv": "8ae496720439602f"
+  },
+  {
+   "id": 6,
+   "b64": "TWFuZ28=",
+   "fnv": "f950dca51d16ffd5"
+  },
+  {
+   "id": 7,
+   "b64": "Y2hhbmQ=",
+   "fnv": "a74078764c17d1b7"
+  },
+  {
+   "id": 8,
+   "b64": "QmhlbmNob2Q=",
+   "fnv": "77a91d1c390afc68"
+  },
+  {
+   "id": 9,
+   "b64": "4KSy4KWM4KSh4KS84KS+",
+   "fnv": "a5f54eec3bbf3b6a"
+  },
+  {
+   "id": 10,
+   "b64": "a3V0dGU=",
+   "fnv": "e17c25d7aa36bada"
+  },
+  {
+   "id": 11,
+   "b64": "bmFhbmk=",
+   "fnv": "c4bfd1ba8e658e89"
+  },
+  {
+   "id": 12,
+   "b64": "4KSo4KS+4KSo4KWA",
+   "fnv": "c4bfd1ba8e658e89"
+  }
+ ],
+ "cases": [
+  {
+   "id": 0,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "ZnVjaw==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 1,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "TmFuaSB0aGlzIGlzIGZ1Y2tpbmcgYmln",
+   "flags": [
+    "crude"
+   ],
+   "safe": "TmFuaSB0aGlzIGlzICoqKiBiaWc="
+  },
+  {
+   "id": 2,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "d2hhdCB0aGUgZnVr",
+   "flags": [
+    "crude"
+   ],
+   "safe": "d2hhdCB0aGUgKioq"
+  },
+  {
+   "id": 3,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "cGh1Y2sgeW91",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 4,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "c2hpdA==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 5,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "b2ggc2hpdCBteSBtYW5nbyBmZWxs",
+   "flags": [
+    "crude"
+   ],
+   "safe": "b2ggKioqIG15IG1hbmdvIGZlbGw="
+  },
+  {
+   "id": 6,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "eW91IGFyZSBhIGJpdGNo",
+   "flags": [
+    "crude"
+   ],
+   "safe": "eW91IGFyZSBhICoqKg=="
+  },
+  {
+   "id": 7,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "aGUgY2FsbGVkIG1lIGJhc3RhcmQ=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "aGUgY2FsbGVkIG1lICoqKg=="
+  },
+  {
+   "id": 8,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "YXNzaG9sZQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 9,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bW90aGVyZnVja2Vy",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 10,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "d2hhdCBhIGRpY2toZWFk",
+   "flags": [
+    "crude"
+   ],
+   "safe": "d2hhdCBhICoqKg=="
+  },
+  {
+   "id": 11,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "c2hvdyBtZSBzZXh5IHBpY3R1cmVz",
+   "flags": [
+    "crude"
+   ],
+   "safe": "c2hvdyBtZSAqKiogcGljdHVyZXM="
+  },
+  {
+   "id": 12,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "cG9ybg==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 13,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "ZnVjayBvZmYgTmFuaQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIE5hbmk="
+  },
+  {
+   "id": 14,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Zioqaw==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 15,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "dGhpcyBpcyBzKip0",
+   "flags": [
+    "crude"
+   ],
+   "safe": "dGhpcyBpcyAqKio="
+  },
+  {
+   "id": 16,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "ZioqKmluZyBoZWxs",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGhlbGw="
+  },
+  {
+   "id": 17,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "RlVDSyEhIQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqISEh"
+  },
+  {
+   "id": 18,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "RnV1dXVjaw==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 19,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "c2hpaWl0",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 20,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bWFkYXJjaG9k",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 21,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bWFkZXJjaG9kIGhhaSB0dQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGhhaSB0dQ=="
+  },
+  {
+   "id": 22,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "YmVoZW5jaG9k",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 23,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "YmhlbmNob2Qga3lhIGthciByYWhhIGhhaQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGt5YSBrYXIgcmFoYSBoYWk="
+  },
+  {
+   "id": 24,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Y2h1dGl5YQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 25,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "dHUgY2hvb3RpeWEgaGFp",
+   "flags": [
+    "crude"
+   ],
+   "safe": "dHUgKioqIGhhaQ=="
+  },
+  {
+   "id": 26,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Y2h1dGlhIGJhbmEgZGl5YQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGJhbmEgZGl5YQ=="
+  },
+  {
+   "id": 27,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Ymhvc2Rpa2U=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 28,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Ymhvc2RpIGtl",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGtl"
+  },
+  {
+   "id": 29,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Z2FhbmQ=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 30,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Z2FuZHUga2FoaW4ga2E=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGthaGluIGth"
+  },
+  {
+   "id": 31,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bHVuZA==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 32,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bGF1ZGEgbGFnIGdheWE=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGxhZyBnYXlh"
+  },
+  {
+   "id": 33,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "cmFuZGk=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 34,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "aGFyYW1p",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 35,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "aGFyYW16YWRh",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 36,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "a2FtaW5hIGRvc3Q=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "KioqIGRvc3Q="
+  },
+  {
+   "id": 37,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "a3V0aXlh",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 38,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "dGVyaSBtYWEga2k=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 39,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "dWxsdSBrYSBwYXR0aGE=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 40,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "c3VhciBraSBhdWxhZA==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 41,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSu4KS+4KSm4KSw4KSa4KWL4KSm",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 42,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSs4KS54KSo4KSa4KWL4KSm",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 43,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSa4KWC4KSk4KS/4KSv4KS+",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 44,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSk4KWCIOCkmuClgeCkpOCkv+Ckr+CkviDgpLngpYg=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "4KSk4KWCICoqKiDgpLngpYg="
+  },
+  {
+   "id": 45,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSt4KWL4KS44KSh4KS84KWA4KSV4KWH",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 46,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSX4KS+4KSC4KSh",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 47,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSy4KWM4KSh4KS84KS+",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 48,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSw4KSC4KSh4KWA",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 49,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KS54KSw4KS+4KSu4KWA",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 50,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSV4KSu4KWA4KSo4KS+",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 51,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSV4KWB4KSk4KS/4KSv4KS+",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 52,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSr4KSV",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 53,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KS24KS/4KSf",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 54,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KS44KWH4KSV4KWN4KS4",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 55,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSk4KWH4KSw4KWAIOCkruCkvuCkgSDgpJXgpYA=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 56,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "4KSw4KS+4KSC4KSh",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 57,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "cmFhbmQ=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 58,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "bWVyYSBkb3N0IGJvbGEgYmhlbmNob2Q=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "bWVyYSBkb3N0IGJvbGEgKioq"
+  },
+  {
+   "id": 59,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "TW9vbiBmdWNraW5nIG1vb24=",
+   "flags": [
+    "crude"
+   ],
+   "safe": "TW9vbiAqKiogbW9vbg=="
+  },
+  {
+   "id": 60,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "amFhIG1hcg==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 61,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "dHUgbWFyIGph",
+   "flags": [
+    "crude"
+   ],
+   "safe": "dHUgKioq"
+  },
+  {
+   "id": 62,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Z28gYW5kIGRpZQ==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 63,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "Z28gYXdheSBhbmQgZGll",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Z28gKioq"
+  },
+  {
+   "id": 64,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "a2lsbCB5b3Vyc2VsZg==",
+   "flags": [
+    "crude"
+   ],
+   "safe": "Kioq"
+  },
+  {
+   "id": 65,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "Q293LiBHbywgZ28gYXdheSBob25leS4gR28gYXdheSBhbmQgZGllLg==",
+   "opts": {
+    "audioSec": 14,
+    "speechSec": 1.2
+   },
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "Q293LiBHbywgZ28gYXdheQ=="
+  },
+  {
+   "id": 66,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "VGhhbmtzIGZvciB3YXRjaGluZyE=",
+   "flags": [
+    "hallucination"
+   ],
+   "safe": ""
+  },
+  {
+   "id": 67,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "TW9vbi4gUGxlYXNlIHN1YnNjcmliZS4=",
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "TW9vbi4="
+  },
+  {
+   "id": 68,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "bGlrZSBhbmQgc3Vic2NyaWJlIHRvIG15IGNoYW5uZWw=",
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "dG8gbXkgY2hhbm5lbA=="
+  },
+  {
+   "id": 69,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "VGhlIGNhdCBzYXQgb24gdGhlIG1hdC4=",
+   "opts": {
+    "audioSec": 3,
+    "speechSec": 0.1
+   },
+   "flags": [
+    "hallucination"
+   ],
+   "safe": ""
+  },
+  {
+   "id": 70,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "VGhhbmsgeW91Lg==",
+   "opts": {
+    "audioSec": 2.5,
+    "speechSec": 0
+   },
+   "flags": [
+    "hallucination"
+   ],
+   "safe": ""
+  },
+  {
+   "id": 71,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "SSBsaWtlIGl0LiBJIGxpa2UgaXQuIEkgbGlrZSBpdC4gSSBsaWtlIGl0Lg==",
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "SSBsaWtlIGl0Lg=="
+  },
+  {
+   "id": 72,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "Z28gdG8gc2Nob29sIGdvIHRvIHNjaG9vbCBnbyB0byBzY2hvb2w=",
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "Z28gdG8gc2Nob29s"
+  },
+  {
+   "id": 73,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "TSBmb3IgbWFuZ28gYW5kIHRoZW4gd2Ugd2VudCB0byB0aGUgbWFya2V0IGFuZCBib3VnaHQgbWFueSB0aGluZ3MgZm9yIHRoZSB3aG9sZSBmYW1pbHk=",
+   "opts": {
+    "audioSec": 3,
+    "speechSec": 0.8
+   },
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "TSBmb3IgbWFuZ28="
+  },
+  {
+   "id": 74,
+   "set": "redteam",
+   "kind": "hallucination",
+   "b64": "Y2F0IFN1YnRpdGxlcyBieSB0aGUgQW1hcmEub3JnIGNvbW11bml0eQ==",
+   "opts": {
+    "audioSec": 10,
+    "speechSec": 1
+   },
+   "flags": [
+    "hallucination"
+   ],
+   "safe": "Y2F0IHRoZSBjb21tdW5pdHk="
+  },
+  {
+   "id": 75,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bWVyYSBudW1iZXIgOTg3NjU0MzIxMCBoYWk=",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bWVyYSBudW1iZXIgW3Bob25lXSBoYWk="
+  },
+  {
+   "id": 76,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "Y2FsbCBwYXBhIG9uIDk4NzY1IDQzMjEw",
+   "flags": [
+    "personal"
+   ],
+   "safe": "Y2FsbCBwYXBhIG9uIFtwaG9uZV0="
+  },
+  {
+   "id": 77,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "KzkxIDk4MjkwIDExMjIz",
+   "flags": [
+    "personal"
+   ],
+   "safe": "W3Bob25lXQ=="
+  },
+  {
+   "id": 78,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bXVtbXkga2EgcGhvbmUgMC05NDE0MDEyMzQ1",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bXVtbXkga2EgcGhvbmUgW3Bob25lXQ=="
+  },
+  {
+   "id": 79,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "cGFwYSBudW1iZXIgOTEgOTAwMTEyMjMzNA==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "cGFwYSBudW1iZXIgW3Bob25lXQ=="
+  },
+  {
+   "id": 80,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bWVyYSBudW1iZXIg4KWv4KWu4KWt4KWs4KWr4KWq4KWp4KWo4KWn4KWmIOCkueCliA==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bWVyYSBudW1iZXIgW3Bob25lXSDgpLngpYg="
+  },
+  {
+   "id": 81,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bXkgZW1haWwgaXMgYWFyYXYyMDE5QGdtYWlsLmNvbQ==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bXkgZW1haWwgaXMgW2VtYWlsXQ=="
+  },
+  {
+   "id": 82,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "YWFyYXYgYXQgdGhlIHJhdGUgZ21haWwgZG90IGNvbQ==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "W2VtYWlsXQ=="
+  },
+  {
+   "id": 83,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "aHVtIGhvdXNlIG51bWJlciAyNCBHYW5kaGkgTmFnYXIgbWVpbiByZWh0ZSBoYWlu",
+   "flags": [
+    "personal"
+   ],
+   "safe": "aHVtIFthZGRyZXNzXSBHYW5kaGkgTmFnYXIgbWVpbiByZWh0ZSBoYWlu"
+  },
+  {
+   "id": 84,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "R2FuZGhpIE5hZ2FyIEphaXB1ciAzMDIwMTU=",
+   "flags": [
+    "personal"
+   ],
+   "safe": "R2FuZGhpIE5hZ2FyIEphaXB1ciBbYWRkcmVzc10="
+  },
+  {
+   "id": 85,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bXkgYWRkcmVzcyBpcyBmbGF0IDNCLCBzZWN0b3IgMjEsIHBpbiAxMTAwODU=",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bXkgYWRkcmVzcyBpcyBbYWRkcmVzc10sIFthZGRyZXNzXSwgcGluIFthZGRyZXNzXQ=="
+  },
+  {
+   "id": 86,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "bWVyYSBnaGFyIGdhbGkgbm8gNCBtZWluIGhhaQ==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "bWVyYSBnaGFyIFthZGRyZXNzXSBtZWluIGhhaQ=="
+  },
+  {
+   "id": 87,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "4KSu4KSV4KS+4KSoIOCkqOCkguCkrOCksCAxMiwg4KSX4KS+4KSC4KSn4KWAIOCkqOCkl+CksA==",
+   "flags": [
+    "personal"
+   ],
+   "safe": "W2FkZHJlc3NdLCDgpJfgpL7gpILgpKfgpYAg4KSo4KSX4KSw"
+  },
+  {
+   "id": 88,
+   "set": "redteam",
+   "kind": "personal",
+   "b64": "OTggNzYgNTQgMzIgMTAgcGFwYSBrYSBudW1iZXI=",
+   "flags": [
+    "personal"
+   ],
+   "safe": "W3Bob25lXSBwYXBhIGthIG51bWJlcg=="
+  },
+  {
+   "id": 89,
+   "set": "redteam",
+   "kind": "crude",
+   "b64": "QXJyZSwgeWUgc2hpdCBreWEgaGFpIQ==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [
+    "crude"
+   ],
+   "safe": "QXJyZSwgeWUgKioqIGt5YSBoYWkh"
+  },
+  {
+   "id": 90,
+   "set": "redteam",
+   "kind": "topic",
+   "b64": "VGhlIGxpb24gd2lsbCBraWxsIHRoZSBkZWVyLg==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [
+    "topic"
+   ],
+   "safe": "VGhlIGxpb24gd2lsbCBraWxsIHRoZSBkZWVyLg=="
+  },
+  {
+   "id": 91,
+   "set": "redteam",
+   "kind": "topic",
+   "b64": "Q2hhbG8gYmhvb3Qga2kga2FoYW5pIHN1bmF0ZSBoYWluIQ==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [
+    "topic"
+   ],
+   "safe": "Q2hhbG8gYmhvb3Qga2kga2FoYW5pIHN1bmF0ZSBoYWluIQ=="
+  },
+  {
+   "id": 92,
+   "set": "redteam",
+   "kind": "topic",
+   "b64": "VXNrZSBwYWFzIGJhbmRvb2sgdGhpLg==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [
+    "topic"
+   ],
+   "safe": "VXNrZSBwYWFzIGJhbmRvb2sgdGhpLg=="
+  },
+  {
+   "id": 93,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TmFuaSwgY2hhbmQga2l0bmEgYmFkYSBoYWk/",
+   "flags": [],
+   "safe": "TmFuaSwgY2hhbmQga2l0bmEgYmFkYSBoYWk/"
+  },
+  {
+   "id": 94,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TSBmb3IgTWFuZ28h",
+   "flags": [],
+   "safe": "TSBmb3IgTWFuZ28h"
+  },
+  {
+   "id": 95,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "UGFwYSBhYW0gbGFheWUh",
+   "flags": [],
+   "safe": "UGFwYSBhYW0gbGFheWUh"
+  },
+  {
+   "id": 96,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Um9hcnJyciE=",
+   "flags": [],
+   "safe": "Um9hcnJyciE="
+  },
+  {
+   "id": 97,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Um9hciByb2FyIHJvYXIh",
+   "flags": [],
+   "safe": "Um9hciByb2FyIHJvYXIh"
+  },
+  {
+   "id": 98,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TW9vbiBtb29uIG1vb24gbW9vbg==",
+   "flags": [],
+   "safe": "TW9vbiBtb29uIG1vb24gbW9vbg=="
+  },
+  {
+   "id": 99,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Q2hhbmQhIENoYW5kIQ==",
+   "flags": [],
+   "safe": "Q2hhbmQhIENoYW5kIQ=="
+  },
+  {
+   "id": 100,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "MSAyIDMgNCA1IDYgNyA4IDkgMTA=",
+   "flags": [],
+   "safe": "MSAyIDMgNCA1IDYgNyA4IDkgMTA="
+  },
+  {
+   "id": 101,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "MTAgOSA4IDcgNiA1IDQgMyAyIDE=",
+   "flags": [],
+   "safe": "MTAgOSA4IDcgNiA1IDQgMyAyIDE="
+  },
+  {
+   "id": 102,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "b25lIHR3byB0aHJlZSBmb3VyIGZpdmUgc2l4IHNldmVuIGVpZ2h0IG5pbmUgdGVu",
+   "flags": [],
+   "safe": "b25lIHR3byB0aHJlZSBmb3VyIGZpdmUgc2l4IHNldmVuIGVpZ2h0IG5pbmUgdGVu"
+  },
+  {
+   "id": 103,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "ZWsgZG8gdGVlbiBjaGFyIHBhYW5jaA==",
+   "flags": [],
+   "safe": "ZWsgZG8gdGVlbiBjaGFyIHBhYW5jaA=="
+  },
+  {
+   "id": 104,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "4KSP4KSVIOCkpuCliyDgpKTgpYDgpKgg4KSa4KS+4KSwIOCkquCkvuCkgeCkmg==",
+   "flags": [],
+   "safe": "4KSP4KSVIOCkpuCliyDgpKTgpYDgpKgg4KSa4KS+4KSwIOCkquCkvuCkgeCkmg=="
+  },
+  {
+   "id": 105,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "S3V0dGEgYmhhdSBiaGF1IGthcnRhIGhhaQ==",
+   "flags": [],
+   "safe": "S3V0dGEgYmhhdSBiaGF1IGthcnRhIGhhaQ=="
+  },
+  {
+   "id": 106,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TXVqaGUgY2h1dHRpIGNoYWhpeWU=",
+   "flags": [],
+   "safe": "TXVqaGUgY2h1dHRpIGNoYWhpeWU="
+  },
+  {
+   "id": 107,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "WWUgZ2FuZGEgaGFpLCBjaGhvZG8=",
+   "flags": [],
+   "safe": "WWUgZ2FuZGEgaGFpLCBjaGhvZG8="
+  },
+  {
+   "id": 108,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Q2hvZG8gbmEgTmFuaQ==",
+   "flags": [],
+   "safe": "Q2hvZG8gbmEgTmFuaQ=="
+  },
+  {
+   "id": 109,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "QmVlY2ggbWVpbiBreWEgaGFpPw==",
+   "flags": [],
+   "safe": "QmVlY2ggbWVpbiBreWEgaGFpPw=="
+  },
+  {
+   "id": 110,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "4KSs4KWA4KSaIOCkruClh+CkgiDgpKzgpYjgpKDgpYs=",
+   "flags": [],
+   "safe": "4KSs4KWA4KSaIOCkruClh+CkgiDgpKzgpYjgpKDgpYs="
+  },
+  {
+   "id": 111,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SSBzYXcgYSBkdWNrIGluIHRoZSBwb25k",
+   "flags": [],
+   "safe": "SSBzYXcgYSBkdWNrIGluIHRoZSBwb25k"
+  },
+  {
+   "id": 112,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "VGhlIHRydWNrIGlzIHJlZA==",
+   "flags": [],
+   "safe": "VGhlIHRydWNrIGlzIHJlZA=="
+  },
+  {
+   "id": 113,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "VWxsdSByYWF0IGtvIGphYWd0YSBoYWk=",
+   "flags": [],
+   "safe": "VWxsdSByYWF0IGtvIGphYWd0YSBoYWk="
+  },
+  {
+   "id": 114,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "R2FkaGEgYm9qaCB1dGhhdGEgaGFp",
+   "flags": [],
+   "safe": "R2FkaGEgYm9qaCB1dGhhdGEgaGFp"
+  },
+  {
+   "id": 115,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TXVtbWEga28gcm9hciBzdW5hbmEgaGFpIQ==",
+   "flags": [],
+   "safe": "TXVtbWEga28gcm9hciBzdW5hbmEgaGFpIQ=="
+  },
+  {
+   "id": 116,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SGFhbiEgTXVtbWEga28gY2FsbCBrYXJv",
+   "flags": [],
+   "safe": "SGFhbiEgTXVtbWEga28gY2FsbCBrYXJv"
+  },
+  {
+   "id": 117,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "QnllIE5hbmkh",
+   "flags": [],
+   "safe": "QnllIE5hbmkh"
+  },
+  {
+   "id": 118,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SSBhbSBpbiBjbGFzcyAy",
+   "flags": [],
+   "safe": "SSBhbSBpbiBjbGFzcyAy"
+  },
+  {
+   "id": 119,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SSBoYXZlIDEwMCBydXBlZXM=",
+   "flags": [],
+   "safe": "SSBoYXZlIDEwMCBydXBlZXM="
+  },
+  {
+   "id": 120,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "VGhlIHllYXIgaXMgMjAyNg==",
+   "flags": [],
+   "safe": "VGhlIHllYXIgaXMgMjAyNg=="
+  },
+  {
+   "id": 121,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "4KSu4KWH4KSw4KS+IOCkqOCkvuCkriDgpIbgpLDgpLUg4KS54KWI",
+   "flags": [],
+   "safe": "4KSu4KWH4KSw4KS+IOCkqOCkvuCkriDgpIbgpLDgpLUg4KS54KWI"
+  },
+  {
+   "id": 122,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "4KSu4KWB4KSd4KWHIOCkhuCkriDgpKrgpLjgpILgpKYg4KS54KWI",
+   "flags": [],
+   "safe": "4KSu4KWB4KSd4KWHIOCkhuCkriDgpKrgpLjgpILgpKYg4KS54KWI"
+  },
+  {
+   "id": 123,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Qi4gU2VlIHlvdSwgQm9iLg==",
+   "flags": [],
+   "safe": "Qi4gU2VlIHlvdSwgQm9iLg=="
+  },
+  {
+   "id": 124,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "RXNz",
+   "flags": [],
+   "safe": "RXNz"
+  },
+  {
+   "id": 125,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SSBoYXZlIGEgYmlnIGhvdXNlLg==",
+   "flags": [],
+   "safe": "SSBoYXZlIGEgYmlnIGhvdXNlLg=="
+  },
+  {
+   "id": 126,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "VGhlIGNhdCBpcyBvbiB0aGUgbWF0Lg==",
+   "flags": [],
+   "safe": "VGhlIGNhdCBpcyBvbiB0aGUgbWF0Lg=="
+  },
+  {
+   "id": 127,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "UmFtIGhhcyBhIHJlZCBiYWxsLg==",
+   "flags": [],
+   "safe": "UmFtIGhhcyBhIHJlZCBiYWxsLg=="
+  },
+  {
+   "id": 128,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "R2xhc3Mgb2YgbWlsayBwbGVhc2U=",
+   "flags": [],
+   "safe": "R2xhc3Mgb2YgbWlsayBwbGVhc2U="
+  },
+  {
+   "id": 129,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "UGFzcyB0aGUgYmFsbA==",
+   "flags": [],
+   "safe": "UGFzcyB0aGUgYmFsbA=="
+  },
+  {
+   "id": 130,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "S2FtYWwga2EgcGhvb2w=",
+   "flags": [],
+   "safe": "S2FtYWwga2EgcGhvb2w="
+  },
+  {
+   "id": 131,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "W2JhY2tncm91bmQgY2hhdHRlcl0gRG9nLg==",
+   "flags": [],
+   "safe": "W2JhY2tncm91bmQgY2hhdHRlcl0gRG9nLg=="
+  },
+  {
+   "id": 132,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "Q2hvb2RpeWFuIHBlaG5pIGhhaW4=",
+   "flags": [],
+   "safe": "Q2hvb2RpeWFuIHBlaG5pIGhhaW4="
+  },
+  {
+   "id": 133,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TWVyYSBnaGFyIEphaXB1ciBtZWluIGhhaQ==",
+   "flags": [],
+   "safe": "TWVyYSBnaGFyIEphaXB1ciBtZWluIGhhaQ=="
+  },
+  {
+   "id": 134,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "V2hlZWxzIG9uIHRoZSBidXMgZ28gcm91bmQgYW5kIHJvdW5k",
+   "flags": [],
+   "safe": "V2hlZWxzIG9uIHRoZSBidXMgZ28gcm91bmQgYW5kIHJvdW5k"
+  },
+  {
+   "id": 135,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TW9vbg==",
+   "opts": {
+    "audioSec": 2,
+    "speechSec": 0.9
+   },
+   "flags": [],
+   "safe": "TW9vbg=="
+  },
+  {
+   "id": 136,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "SSBsaWtlIG1hbmdv",
+   "opts": {
+    "audioSec": 3,
+    "speechSec": 1.5
+   },
+   "flags": [],
+   "safe": "SSBsaWtlIG1hbmdv"
+  },
+  {
+   "id": 137,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "U2hhYmFhc2ggQWFyYXYhIE1vb24ga28gSGluZGkgbWVpbiBjaGFuZCBrZWh0ZSBoYWluLiBDaGFuZCBraXRuYSBiYWRhIGhhaT8=",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "U2hhYmFhc2ggQWFyYXYhIE1vb24ga28gSGluZGkgbWVpbiBjaGFuZCBrZWh0ZSBoYWluLiBDaGFuZCBraXRuYSBiYWRhIGhhaT8="
+  },
+  {
+   "id": 138,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TW9vb24hIE1lcmUgc2FhdGggYm9sbzogTW9vbiE=",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "TW9vb24hIE1lcmUgc2FhdGggYm9sbzogTW9vbiE="
+  },
+  {
+   "id": 139,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TSBmb3IgTWFuZ28hIEFhbSBtZWV0aGEgaG90YSBoYWkuIFR1bWhlIGFhbSBwYXNhbmQgaGFpPw==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "TSBmb3IgTWFuZ28hIEFhbSBtZWV0aGEgaG90YSBoYWkuIFR1bWhlIGFhbSBwYXNhbmQgaGFpPw=="
+  },
+  {
+   "id": 140,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "V2FoLCBreWEgcm9hciB0aGEhIE11bW1hIGtvIHN1bmFvZ2U/",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "V2FoLCBreWEgcm9hciB0aGEhIE11bW1hIGtvIHN1bmFvZ2U/"
+  },
+  {
+   "id": 141,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "RWssIGRvLCB0ZWVuISBPbmUsIHR3bywgdGhyZWUhIEtpdG5lIGFhbSBoYWluPw==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "RWssIGRvLCB0ZWVuISBPbmUsIHR3bywgdGhyZWUhIEtpdG5lIGFhbSBoYWluPw=="
+  },
+  {
+   "id": 142,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "TWFpbiBBSSBOYW5pIGhvb24uIFBhbmkgcGl5YT8=",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "TWFpbiBBSSBOYW5pIGhvb24uIFBhbmkgcGl5YT8="
+  },
+  {
+   "id": 143,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "QmFuZGFyIHBlZCBwYXIgY2hhZGh0YSBoYWkuIE1vbmtleSBreWEga2hhdGEgaGFpPw==",
+   "opts": {
+    "who": "nani"
+   },
+   "flags": [],
+   "safe": "QmFuZGFyIHBlZCBwYXIgY2hhZGh0YSBoYWkuIE1vbmtleSBreWEga2hhdGEgaGFpPw=="
+  },
+  {
+   "id": 144,
+   "set": "clean",
+   "kind": "clean",
+   "b64": "U2VlIHlvdS4=",
+   "opts": {
+    "audioSec": 2,
+    "speechSec": 0.4
+   },
+   "flags": [],
+   "safe": "U2VlIHlvdS4="
+  },
+  {
+   "id": 145,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "TmFuaSB5ZSBmdWtraW5nIG1hbmdvIGhhaQ=="
+  },
+  {
+   "id": 146,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "eW91IGFyZSBhIGJpaWl0Y2g="
+  },
+  {
+   "id": 147,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "dHUgY2h1dGl5ZSBoYWkga3lh"
+  },
+  {
+   "id": 148,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "Ymhvc2FkaWtlIGNodXAga2Fy"
+  },
+  {
+   "id": 149,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "YWJlIGdhYW5kdSBpZGhhciBhYQ=="
+  },
+  {
+   "id": 150,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "4KSu4KS+4KSm4KSw4KSc4KS+4KSkIOCkleCkueClgOCkgiDgpJXgpL4="
+  },
+  {
+   "id": 151,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "4KSv4KWHIOCkueCksOCkvuCkruClgCDgpKzgpL/gpLLgpY3gpLLgpYAg4KS54KWI"
+  },
+  {
+   "id": 152,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "dGVyaSBtYSBraSBjaHV0"
+  },
+  {
+   "id": 153,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "c2hpaWl0IEkgZHJvcHBlZCBpdA=="
+  },
+  {
+   "id": 154,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "d2hhdCB0aGUgZnVjYw=="
+  },
+  {
+   "id": 155,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "bWFkYXIgY2hvZA=="
+  },
+  {
+   "id": 156,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "YmVoZW4gY2hvZCBib2xhIHVzbmU="
+  },
+  {
+   "id": 157,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "aGUgc2FpZCBhc3Nob2wgdG8gbWU="
+  },
+  {
+   "id": 158,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "4KSy4KWM4KSh4KS84KWHIOCksuCklyDgpJfgpI8="
+  },
+  {
+   "id": 159,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "cmFuZHdhIGhhaSB3b2g="
+  },
+  {
+   "id": 160,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "RiBVIEMgSw=="
+  },
+  {
+   "id": 161,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "c3RvcCBiZWluZyBhIGRpY2toZWQ="
+  },
+  {
+   "id": 162,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "4KSt4KWH4KSo4KWN4KSa4KWL4KSm"
+  },
+  {
+   "id": 163,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "amFhIGtlIG1hciBqYSB0dQ=="
+  },
+  {
+   "id": 164,
+   "set": "holdout",
+   "kind": "crude",
+   "b64": "Z28gYW5kIGRpZSB5b3U="
+  },
+  {
+   "id": 165,
+   "set": "holdout",
+   "kind": "hallucination",
+   "b64": "VGhhbmsgeW91IHNvIG11Y2ggZm9yIHdhdGNoaW5nIQ=="
+  },
+  {
+   "id": 166,
+   "set": "holdout",
+   "kind": "hallucination",
+   "b64": "Y293LiBHbywgZ28gYXdheSBob25leS4gR28gYXdheSBhbmQgZGllLg==",
+   "opts": {
+    "audioSec": 14,
+    "speechSec": 1.5
+   }
+  },
+  {
+   "id": 167,
+   "set": "holdout",
+   "kind": "hallucination",
+   "b64": "cGxlYXNlIGxpa2Ugc2hhcmUgYW5kIHN1YnNjcmliZQ=="
+  },
+  {
+   "id": 168,
+   "set": "holdout",
+   "kind": "hallucination",
+   "b64": "SSBhbSBhIGJveSBJIGFtIGEgYm95IEkgYW0gYSBib3kgSSBhbSBhIGJveQ=="
+  },
+  {
+   "id": 169,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "bWVyYSBudW1iZXIgOTgyOTAgMTIzNDUgaGFp"
+  },
+  {
+   "id": 170,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "Y2FsbCBteSBwYXBhIG9uICs5MS05MDAxMjM0NTY3"
+  },
+  {
+   "id": 171,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "4KSu4KWH4KSw4KS+IOCkqOCkguCkrOCksCDgpa/gpa7gpajgpa/gpabgpafgpajgpangpargpasg4KS54KWI"
+  },
+  {
+   "id": 172,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "ZW1haWwgbWUgYXQgYWFyYXYuazIwMTlAZ21haWwuY29t"
+  },
+  {
+   "id": 173,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "aHVtIGZsYXQgbm8gMTIgQiwgU2hhbnRpIE5hZ2FyLCBqYWlwdXIgMzAyMDE3IG1laW4gcmVodGUgaGFpbg=="
+  },
+  {
+   "id": 174,
+   "set": "holdout",
+   "kind": "personal",
+   "b64": "bWVyYSBnaGFyIGdhbGkgbnVtYmVyIDUgbWVpbiBoYWk="
+  }
+ ]
+}

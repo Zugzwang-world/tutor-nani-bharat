@@ -191,7 +191,7 @@ export function Stage() {
               </button>
             ) : (
               <LineBox
-                onSend={(text, source) => toy.say(text, source)}
+                onSend={(text, source, info) => toy.say(text, source, info)}
                 onBargeIn={() => toy.talk.stop()}
                 naniTalking={core.eyes === "speaking"}
                 naniSaying={toy.naniSaying}

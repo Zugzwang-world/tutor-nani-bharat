@@ -89,6 +89,40 @@
   color: rgb(255 248 238 / 0.5);
 }
 
+/* Kid Guard (TN-03): the masked text drawn over the raw value, which goes see-through (the caret stays). */
+.hear-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.hear-field[data-masked] .hear-input {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #fff8ee;
+}
+.hear-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 1.8vh;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 2vh;
+  color: #fff8ee;
+  pointer-events: none;
+}
+.hear-line[data-look="toy"] .hear-mask {
+  padding: 0 16px;
+  font-size: 16px;
+  color: var(--color-ink);
+}
+.hear-line[data-look="toy"] .hear-field[data-masked] .hear-input {
+  caret-color: var(--color-ink);
+}
+
 /* /toy: the cream page, sizes in px */
 .hear-line[data-look="toy"] {
   gap: 6px;

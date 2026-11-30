@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "status": "placeholder",
+  "label": "a replay of held-out children from a public dataset",
+  "children": null,
+  "wordsChecked": null,
+  "mastered": null,
+  "inProgress": null,
+  "mistakesCaught": null,
+  "hiddenByDictation": null,
+  "dictionarySuggestions": null,
+  "guardFlags": null,
+  "masteryCurve": null,
+  "children_examples": null
+}

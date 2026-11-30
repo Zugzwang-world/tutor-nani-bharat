@@ -105,11 +105,14 @@ export async function resetToSeed(child: string): Promise<{ files: number; messa
   return { files: rows.files.length, messages: rows.chat.length, progressDays: progress, shiftDays: rows.shiftDays };
 }
 
-/** Progress report history: drops every progress day for the child, then restores the moved sample history. */
+/** Progress report history: drops every progress day for the child (and its Learner Mode profile), then restores the moved sample history. */
 async function resetProgress(child: string, days: SeedRows["progressDays"]): Promise<number> {
   const sb = supabaseAdmin();
   const { error } = await sb.from("progress_days").delete().eq("child_id", child);
   if (error) throw new Error(`reset progress_days: ${error.message}`);
+  // TN-03: the child's Learner Mode word profile lives in rows keyed "<child>:learner" (docs/CONTRACTS.md, "Learner Mode").
+  const { error: le } = await sb.from("progress_days").delete().eq("child_id", `${child}:learner`);
+  if (le) throw new Error(`reset learner profile: ${le.message}`);
   if (!days.length) return 0;
   const { error: pe } = await sb.from("progress_days").insert(days);
   if (pe) throw new Error(`seed progress_days: ${pe.message}`);
