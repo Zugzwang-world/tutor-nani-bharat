@@ -59,3 +59,11 @@ Open floor: anyone taps Nani and asks anything, or taps any bubble.
 ## Without keys (the Docker run)
 
 `docker compose up` with no `.env`, then http://localhost:3000. Every page renders from the seed in memory, and the voice, brain and database features say "key not set". The live path above needs the keys, so judges walk it on the production URL.
+
+## DEMO v2 (TN-03): the learner moment and the Wispr Flow payoff
+
+The story leads with Wispr Flow, but the demo still walks a live Nani session first (agreed story 1, 30 Nov). The full script, with what to say and what can go wrong, is `docs/learner/DEMO-v2.md`.
+
+1. **Steps 1 to 16 as above,** through Flow, on `/stage?shadow=1`. The 15-step gate stays as it is; the new steps are reported, not gated.
+2. **The learner moment (17 to 19).** Aarav says "Nani, mun!"; Flow writes "Moon"; Learner Mode checks the audio and the wall shows a Moon word card, two stars, "close" (never "wrong"). On his next line Nani says "Mooon! Mere saath bolo: Moon!"; when he says it clearly, three stars and praise by name. On production the cloud judge answers; on the stage Mac with `pnpm dev` and `uv run scripts/learner/serve.py`, the on-device judge does (the video).
+3. **The payoff, `/wispr-flow`:** the snap rate, Kid Bench, the Kid Learner Model and its hypotheses, the Learner Judge against the paper's 86%, Kid Guard, the replay at scale, the live strip with the Moon check, what Flow can ship, and the credit line.

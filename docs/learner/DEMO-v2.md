@@ -1,10 +1,10 @@
-# Demo path v2 (the Coordinator's draft)
+# Demo path v2
 
 A draft of the next [DEMO.md](../thinking-partner/DEMO.md), written 30 Nov 2026 from brief TN-03, section 5.4, and the contract. The Coordinator moves it into DEMO.md when the lanes have merged and the steps below have been walked once. **Steps 1 to 16 are exactly as in DEMO.md** and are not repeated here. The **15-step gate stays as it is**: steps 1 to 15 gate, step 16 is reported. **Steps 17 to 19 (the learner moment) and the payoff are reported, not gated.**
 
 ## Setup, on top of DEMO.md's
 
-- The same Chrome, full screen, on `/stage`; the same Flow settings (Hinglish, cleanup None, one key). The one setup tap that unlocks sound and the mic is also what starts the shadow recording, so Learner Mode has the audio to check; nothing more to press.
+- The same Chrome, full screen, on **`/stage?shadow=1`** (the shadow recording is opt-in: without `?shadow=1` a Flow line gets no word check, which is how the 15-step gate runs); the same Flow settings (Hinglish, cleanup None, one key). The one setup tap that unlocks sound and the mic also starts the shadow recording, so Learner Mode has the audio to check. A paw turn is always checked.
 - **`/wispr-flow` in a second tab,** ready for the payoff. Its live strip shows each check a few seconds after it happens.
 - **Which judge answers.**
   - On the **production link** (what a judge opens), the cloud judge answers, because Chrome may block or ask before a public page can reach the Mac's service at `127.0.0.1:8765`. The check works with keys and says "key not set" without them; the page shows `engine: cloud`.
