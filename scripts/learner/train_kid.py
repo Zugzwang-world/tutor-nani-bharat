@@ -165,6 +165,7 @@ def build(a, dev):
         if p_.requires_grad:
             p_.data = p_.data.float()
     model.to(dev)
+    model.train()  # from_pretrained returns eval mode: no checkpointing, no LoRA dropout
     n_train = sum(p_.numel() for p_ in model.parameters() if p_.requires_grad)
     n_all = sum(p_.numel() for p_ in model.parameters())
     return model, processor, base_dtype, n_train, n_all
