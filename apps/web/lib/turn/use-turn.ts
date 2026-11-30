@@ -139,7 +139,12 @@ export function useTurn(core: TurnCore, opts: TurnOptions = {}) {
       mask: maskChild,
       learner: {
         check: (req) => checkLearner(req),
-        cut: (w) => shadow.cut(w),
+        cut: (w) => {
+          const c = shadow.cut(w);
+          // Sizes only, never the audio: the founder's voice test reads this line in the console.
+          console.log(`[shadow] ${w.source} cut: ${c ? `${c.audioSec.toFixed(2)} s window, ${c.speechSec.toFixed(2)} s speech, ${c.audio.size} bytes` : "none"}`);
+          return c;
+        },
       },
     });
     clientRef.current = client;
