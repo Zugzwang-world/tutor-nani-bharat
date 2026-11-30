@@ -204,7 +204,7 @@ export function Notes({ data }: { data: WfData }) {
           </li>
         ) : (
           <li>
-            The Wispr Flow sample is pending. When it runs, its numbers are indicative: test clips played through the
+            The Wispr Flow sample was not run in this round. When it runs, its numbers are indicative: test clips played through the
             Mac&apos;s speakers into Flow, set to Hinglish, not Flow&apos;s own pipeline.
           </li>
         )}

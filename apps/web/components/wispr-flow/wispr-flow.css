@@ -346,7 +346,6 @@
   height: 8px;
   border-radius: 50%;
   background: var(--wf-ours);
-  animation: wf-breathe 2.4s ease-in-out infinite;
 }
 @keyframes wf-breathe {
   50% {

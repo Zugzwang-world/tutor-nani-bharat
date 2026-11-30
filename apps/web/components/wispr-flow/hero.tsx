@@ -97,7 +97,7 @@ export function Hero({ data }: { data: WfData }) {
           <Stat
             value={int(h.children)}
             label={<>held-out children tested, in classes 1 to 3</>}
-            sub={h.clips != null ? <>{int(h.clips)} clips of them reading English and Hindi aloud</> : <>Clips: measuring</>}
+            sub={h.clips != null ? <>{int(h.clips)} clips of them reading English and Hindi aloud</> : <>Clips: not run</>}
           />
         </div>
       </div>
@@ -138,7 +138,7 @@ function ExampleCard({ ex, data }: { ex: BenchExample; data: WfData }) {
       </ul>
       <footer className="wf-ex-foot">
         <span className="wf-ex-sys">Learner Judge</span>
-        {ex.judge ? <Verdict v={ex.judge.verdict} score={`score ${pct(ex.judge.score)}`} /> : <span className="wf-measuring">measuring</span>}
+        {ex.judge ? <Verdict v={ex.judge.verdict} score={`score ${pct(ex.judge.score)}`} /> : <span className="wf-measuring">not run</span>}
       </footer>
     </article>
   );
