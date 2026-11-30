@@ -22,7 +22,7 @@ Run TN-05 is done. The submission pack is ready. The form is next: the founder u
 - **The deck:** `out/deck/deck.pdf`, 22 pages, 818 KB, also at `/story/deck.pdf`. Unmeasured numbers read "not run". There is a story slide with the QR, and the real-user slide says plainly that no children have used Nani yet.
 - **The form's values:** `docs/submission.md`. The YouTube link is still to come.
 - **Final checks:**
-  - The recorded 15-step run on production scored 14 of 15 plus step 16. Step 8 failed twice: the +2 h repeat water reminder (OPEN 44).
+  - The recorded 15-step run on production scored 14 of 15 plus step 16. Step 8 failed twice: the +2 h repeat water reminder. It passed at TN-04, and the cause is unconfirmed (OPEN 44).
   - The Docker no-keys check on a fresh clone passed all 11 lines.
   - The key scan of every ref's whole history is clean.
   - Round 2's own code: 50,241 lines added in `apps/` and `scripts/` since 27 Nov.
@@ -43,7 +43,7 @@ Run TN-05 is done. The submission pack is ready. The form is next: the founder u
 
 ## Blockers
 
-- **ElevenLabs:** 5,755 characters left, and the quota resets on 18 Dec (OPEN 43). The founder's call stands: no top-up.
+- **ElevenLabs:** 3,366 characters left at 23:18, and the quota resets on 18 Dec (OPEN 43). The founder's call stands: no top-up.
 
 ## Founder asks
 

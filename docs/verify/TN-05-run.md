@@ -14,7 +14,7 @@ Run of 30 Nov 2026, from 22:41 to 23:26 IST, from the brief `docs/briefs/TN-05-s
 
 ## The final checks (TN-05 section 10.5)
 
-- **15-step run, recorded:** `selftest.py script --via flow --runs 1 --record` on production at 2809fd0. Result: 14 of 15 plus step 16. Step 8 failed: "exactly one more water reminder after +2 h, no burst" found 0. Rerunning steps 6 to 8 alone at 23:04 gave the same result (6 and 7 passed, 8 failed with 0 reminders). The water reminder's repeat after +2 h did not fire on the headless toy page in either run. Steps 1 to 7 and 9 to 16 passed. This is the final 15-step result.
+- **15-step run, recorded:** `selftest.py script --via flow --runs 1 --record` on production at 2809fd0. Result: 14 of 15 plus step 16. Step 8 failed: "exactly one more water reminder after +2 h, no burst" found 0. Rerunning steps 6 to 8 alone at 23:04 gave the same result (6 and 7 passed, 8 failed with 0 reminders). The water reminder's repeat after +2 h did not fire on the headless toy page in either run. It passed in the TN-04 baseline, and no reminder code changed since. The cause is unconfirmed: the new recorder, or other keyed Nani pages on the shared Supabase (OPEN 44). Steps 1 to 7 and 9 to 16 passed. This is the final 15-step result.
 - **Build:** `pnpm --filter web build` passes on main after each merge.
 - **Story smoke, with keys:** `node scripts/selftest/story-smoke.mjs http://localhost:3200` on a local production build of 0188371. All 19 lines passed: /story and ?chapter=1 to 6 at 1440x900 and 390x844, and the old pages /, /stage, /toy, /home-base and /wispr-flow.
 - **Story smoke, no keys:** the same check on a build with no `.env.local` (port 3201). All lines passed.
@@ -35,6 +35,7 @@ Run of 30 Nov 2026, from 22:41 to 23:26 IST, from the brief `docs/briefs/TN-05-s
 ## Close (section 12, on the founder's word)
 
 - 23:14: production reset to the seed.
+- 23:18: ElevenLabs had 3,366 characters left.
 - 23:16: the video was copied to the founder's Downloads as `Tutor-Nani-Bharat-demo-1080p.mp4` (1920x1080, 49 MB), with `Tutor-Nani-Bharat-YouTube-text.txt` beside it holding the title and description. The founder uploads it to YouTube himself, as unlisted.
 - The form at the founder's dashboard is filled in Chrome:
   - Build type: extension of Round 1. Project name, theme Inclusive education and state Maharashtra.
