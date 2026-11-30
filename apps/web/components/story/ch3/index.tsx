@@ -79,10 +79,10 @@ export default {
     open: [{ href: "/stage", text: "Open the stage" }],
     still: "ch3.jpg",
   },
-  doIt: DO_IT_LIVE
-    ? story.lines3.map((line) => ({
-        label: live ? `Do it for me: "${line}"` : `Do it for me: ${NEEDS_LIVE}`,
-        run: (frame: HTMLIFrameElement) => (live ? sendLine(frame, line) : Promise.reject(new Error(NEEDS_LIVE))),
-      }))
-    : undefined,
+  // Built without keys: one step that says it needs the live link (and does nothing).
+  doIt: !DO_IT_LIVE
+    ? undefined
+    : live
+      ? story.lines3.map((line) => ({ label: `Do it for me: "${line}"`, run: (frame: HTMLIFrameElement) => sendLine(frame, line) }))
+      : [{ label: `Do it for me: ${NEEDS_LIVE}`, run: () => Promise.reject(new Error(NEEDS_LIVE)) }],
 } satisfies ChapterModule;
