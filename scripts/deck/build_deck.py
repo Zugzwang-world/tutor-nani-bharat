@@ -26,6 +26,8 @@ deck.yaml (see docs/deck/deck.yaml):
         image_pos: [8.2, 1.9, 4.2]    # optional: x, y, width (and height) in inches, to place the picture exactly
         body_box: [0.8, 1.85, 7.0, 5.0]  # optional: x, y, width, height in inches, to narrow the text
         size: 16                         # optional: bullet font size in points, for a slide with more words
+        when_image: {image: out/shots/ch2.png, image_pos: [7.6, 2.0, 5.1], body_box: [0.8, 1.85, 6.6, 5.0], size: 15}
+                                         # optional: these keys apply only if the picture file exists (the chapter screenshots)
         notes: "What to say"
 
 Some templates (a Google Slides export is often like this) keep their design on EXAMPLE SLIDES rather than in layouts: a header
@@ -172,6 +174,9 @@ def clone_decor(src, dst) -> None:
 
 
 def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples: list) -> None:
+    extra = spec.get("when_image")  # a picture that may not exist yet: used, with its layout changes, only if the file is there
+    if extra and (root / extra["image"]).is_file():
+        spec = {**{k: v for k, v in spec.items() if k != "when_image"}, **extra}
     base = None
     if "base" in spec:
         n = int(spec["base"])

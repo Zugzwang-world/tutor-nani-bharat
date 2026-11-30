@@ -1,7 +1,8 @@
 #!/bin/bash
 # The whole deck build, one command, and a check that must pass before the PDF replaces the old one.
 #
-#   scripts/deck/final.sh [DEST]      DEST defaults to out/deck/deck.pdf in this checkout
+#   scripts/deck/final.sh [DEST [PUBLIC]]   DEST defaults to out/deck/deck.pdf in this checkout; PUBLIC, if given, gets the same checked file
+#                                           (for example apps/web/public/story/deck.pdf)
 #
 # Steps: the numbers (node scripts/wispr/numbers.mjs, the one source), the template if it is missing, the .pptx, the PDF
 # (Quick Look + headless Chromium, shrunk under 10 MB with its text kept as text), then the checks below. DEST is replaced
@@ -65,4 +66,5 @@ need 'Addressable market'
 cp "$PDF" "$DEST.new" || fail "cannot write $DEST.new"
 pdfinfo "$DEST.new" > /dev/null 2>&1 || { rm -f "$DEST.new"; fail "the copy does not open"; }
 mv "$DEST.new" "$DEST"
+if [ -n "${2:-}" ]; then cp "$DEST" "$2" || fail "cannot write $2"; fi
 echo "final.sh: OK: $DEST, $PAGES pages, $((BYTES / 1024)) KB, text kept as text, checks passed"
